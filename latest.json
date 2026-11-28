@@ -565,16 +565,16 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf"
     },
     {
-      "path": "web/dist/assets/index-CgccJhNa.js",
-      "sha256": "041747a6559cdbbcb5f26e150239bddb5c8243d3dbc01ccba38fdda6f25dca27",
-      "size": 933830,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-CgccJhNa.js"
-    },
-    {
       "path": "web/dist/assets/index-Cng5SsKP.css",
       "sha256": "dbc0c7d7f85ccc2aae7ce3423a5227693442ad4ad30584d19f9f14fd3ff61515",
       "size": 193756,
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-Cng5SsKP.css"
+    },
+    {
+      "path": "web/dist/assets/index-CylHlDRv.js",
+      "sha256": "17bb984635c80a497da0a3462fb3e3a1fa1677b1f980d99406668139c193a242",
+      "size": 933881,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-CylHlDRv.js"
     },
     {
       "path": "web/dist/bg/bg-abstract-20261108-160041-0.png",
@@ -608,7 +608,7 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "243f6a3f52f3caab70ef7a5cb39aac0884dd5371cec5e12e263cb0f827b9000e",
+      "sha256": "6d2d283beb2a10b6428565affad8bec1d2212e3ae0f35bdd2d5b89be80bde896",
       "size": 694,
       "url": "https://gaoshu-update.onrender.com/web/dist/index.html"
     }
