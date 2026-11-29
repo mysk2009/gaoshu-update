@@ -8,11 +8,13 @@ external ``runtime/app`` tree is broken.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import logging
 import os
 import re
 import shutil
+import socket
 import sys
 import threading
 import time
@@ -20,14 +22,19 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
 SCHEMA_VERSION = 1
 ALLOWED_PREFIXES = ("app/", "web/dist/")
+# 根目录下允许单独更新的文件（精确匹配，不做前缀放行）
+ALLOWED_ROOT_FILES = ("remote_update.py",)
 WEB_DIST_PREFIX = "web/dist/"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 MAX_MANIFEST_BYTES = 512 * 1024
 USER_AGENT = "GaoshuTiku-Updater/1"
+DOWNLOAD_IDLE_TIMEOUT_SECONDS = 90
+STATUS_STALE_TIMEOUT_SECONDS = 10 * 60
 
 _log = logging.getLogger("gaoshu.updater")
 _install_root_override = None
@@ -35,6 +42,8 @@ _runtime_root_override = None
 _status_lock = threading.RLock()
 _worker_lock = threading.Lock()
 _worker = None
+_worker_stop_requested = threading.Event()
+_active_download_response = None
 _restart_requested = threading.Event()
 _UNSET = object()
 _IN_PROGRESS_STATES = frozenset(
@@ -47,6 +56,14 @@ class UpdateError(RuntimeError):
 
 
 class OfflineError(UpdateError):
+    pass
+
+
+class _DownloadStalledError(OfflineError):
+    pass
+
+
+class _UpdateCancelled(Exception):
     pass
 
 
@@ -334,11 +351,16 @@ def get_status():
         if not isinstance(status, dict):
             status = _default_status()
         running = _worker_is_alive()
-        if status.get("state") in _IN_PROGRESS_STATES and not running:
+        in_progress = status.get("state") in _IN_PROGRESS_STATES
+        stale = in_progress and _status_is_stale(status)
+        if in_progress and (not running or stale):
+            if running:
+                _request_worker_stop()
             status = _set_status(
                 state="interrupted",
                 message="上次更新中断，可以重新检查",
                 progress=0,
+                error="",
             )
         status["currentVersion"] = current_version()
         status["configured"] = bool(load_config()["manifest_url"])
@@ -365,6 +387,42 @@ def _worker_is_alive():
         return bool(_worker and _worker.is_alive())
 
 
+def _status_is_stale(status, now=None):
+    raw = str(status.get("updatedAt") or "").strip()
+    if not raw:
+        return False
+    try:
+        updated_at = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    if updated_at.tzinfo is None:
+        updated_at = updated_at.replace(tzinfo=current.tzinfo)
+    try:
+        age = current - updated_at.astimezone(timezone.utc)
+    except (OverflowError, TypeError, ValueError):
+        return False
+    return age.total_seconds() > STATUS_STALE_TIMEOUT_SECONDS
+
+
+def _request_worker_stop():
+    _worker_stop_requested.set()
+    with _worker_lock:
+        response = _active_download_response
+    if response is not None:
+        try:
+            response.close()
+        except Exception:
+            pass
+
+
+def _raise_if_worker_stopped():
+    if _worker_stop_requested.is_set():
+        raise _UpdateCancelled()
+
+
 def _manifest_file(path):
     if str(path).startswith(WEB_DIST_PREFIX):
         relative = PurePosixPath(path).relative_to("web/dist").parts
@@ -388,7 +446,10 @@ def _validate_relative_path(raw):
         or path.is_absolute()
         or ".." in path.parts
         or "." in path.parts
-        or not any(text.startswith(prefix) for prefix in ALLOWED_PREFIXES)
+        or not (
+            any(text.startswith(prefix) for prefix in ALLOWED_PREFIXES)
+            or text in ALLOWED_ROOT_FILES
+        )
     ):
         raise UpdateError("清单包含不允许的文件路径：%s" % raw)
     return path.as_posix()
@@ -488,31 +549,82 @@ def _compare(remote):
     new_paths = {item["path"] for item in remote["files"]}
     removed = sorted(
         path for path in old_paths - new_paths
-        if path and any(path.startswith(prefix) for prefix in ALLOWED_PREFIXES)
+        if path and (
+            any(path.startswith(prefix) for prefix in ALLOWED_PREFIXES)
+            or path in ALLOWED_ROOT_FILES
+        )
     )
     version_changed = str(previous.get("version") or "") != remote["version"]
     return changed, removed, version_changed or bool(changed or removed)
 
 
 def _download_file(item, destination, progress_cb):
+    global _active_download_response
     request = urllib.request.Request(item["url"], headers={"User-Agent": USER_AGENT})
     digest = hashlib.sha256()
     written = 0
+    last_progress = time.monotonic()
     os.makedirs(os.path.dirname(destination), exist_ok=True)
     try:
-        with urllib.request.urlopen(request, timeout=20) as response, open(destination, "wb") as out:
-            while True:
-                chunk = response.read(256 * 1024)
-                if not chunk:
-                    break
-                written += len(chunk)
-                if written > item["size"]:
-                    raise UpdateError("下载内容超过清单声明的大小：%s" % item["path"])
-                digest.update(chunk)
-                out.write(chunk)
-                progress_cb(len(chunk))
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        raise OfflineError("下载 %s 失败：%s" % (item["path"], exc))
+        with urllib.request.urlopen(
+            request, timeout=DOWNLOAD_IDLE_TIMEOUT_SECONDS
+        ) as response, open(destination, "wb") as out:
+            last_progress = time.monotonic()
+            with _worker_lock:
+                _active_download_response = response
+            try:
+                _raise_if_worker_stopped()
+                # read1 returns as soon as any data arrives, so a slow trickle
+                # still refreshes the application-level progress clock.
+                read = getattr(response, "read1", None) or response.read
+                while True:
+                    _raise_if_worker_stopped()
+                    chunk = read(256 * 1024)
+                    now = time.monotonic()
+                    if now - last_progress >= DOWNLOAD_IDLE_TIMEOUT_SECONDS:
+                        raise _DownloadStalledError(
+                            "下载 %s 无响应，请稍后重试" % item["path"]
+                        )
+                    if not chunk:
+                        break
+                    last_progress = now
+                    written += len(chunk)
+                    if written > item["size"]:
+                        raise UpdateError(
+                            "下载内容超过清单声明的大小：%s" % item["path"]
+                        )
+                    digest.update(chunk)
+                    out.write(chunk)
+                    progress_cb(len(chunk))
+            finally:
+                with _worker_lock:
+                    if _active_download_response is response:
+                        _active_download_response = None
+    except _UpdateCancelled:
+        raise
+    except _DownloadStalledError:
+        raise
+    except (
+        urllib.error.URLError,
+        TimeoutError,
+        socket.timeout,
+        OSError,
+        ValueError,
+        http.client.HTTPException,
+    ) as exc:
+        _raise_if_worker_stopped()
+        stalled = (
+            isinstance(exc, (TimeoutError, socket.timeout))
+            or time.monotonic() - last_progress >= DOWNLOAD_IDLE_TIMEOUT_SECONDS
+        )
+        if stalled:
+            raise _DownloadStalledError(
+                "下载 %s 无响应，请稍后重试" % item["path"]
+            ) from exc
+        raise OfflineError("下载 %s 失败：%s" % (item["path"], exc)) from exc
+    except Exception:
+        _raise_if_worker_stopped()
+        raise
     if written != item["size"]:
         raise UpdateError("下载大小不符：%s" % item["path"])
     actual = digest.hexdigest()
@@ -617,6 +729,7 @@ def _restore_entries_needed(journal):
 
 
 def _apply(remote, config, auto):
+    _raise_if_worker_stopped()
     old_manifest = _current_manifest()
     old_version = str((old_manifest or {}).get("version") or current_version())
     changed, removed, has_update = _compare(remote)
@@ -660,6 +773,7 @@ def _apply(remote, config, auto):
 
     def progress(count):
         nonlocal downloaded
+        _raise_if_worker_stopped()
         downloaded += count
         percent = min(96, int(downloaded * 96 / total_bytes)) if total_bytes else 96
         _set_status(progress=percent, downloadedBytes=downloaded)
@@ -667,12 +781,14 @@ def _apply(remote, config, auto):
     staged = []
     manifest_offset = 0
     for item in changed:
+        _raise_if_worker_stopped()
         destination = os.path.join(stage_dir, *PurePosixPath(item["path"]).parts)
         _download_file(item, destination, progress)
         staged.append((destination, item))
         manifest_offset += 1
         _set_status(message="正在下载 %d/%d" % (manifest_offset, len(changed)))
 
+    _raise_if_worker_stopped()
     _set_status(state="verifying", message="正在校验所有下载文件", progress=98)
     for destination, item in staged:
         if os.path.getsize(destination) != item["size"] or _file_sha256(destination) != item["sha256"]:
@@ -681,6 +797,7 @@ def _apply(remote, config, auto):
     all_paths = [
         item["path"] for item in remote["files"]
     ] + removed
+    _raise_if_worker_stopped()
     _set_status(state="backing_up", message="正在备份原版本", progress=99)
     backup_dir, entries, manifest_backup = _make_backup(
         old_version, all_paths, old_manifest,
@@ -757,6 +874,7 @@ def _worker_main(manifest_url, auto_apply):
     try:
         _set_status(state="checking", message="正在检查软件更新", progress=0, error="")
         remote = _fetch_manifest(manifest_url)
+        _raise_if_worker_stopped()
         changed, removed, has_update = _compare(remote)
         if not has_update:
             _set_status(
@@ -780,6 +898,15 @@ def _worker_main(manifest_url, auto_apply):
         )
         if auto_apply:
             _apply(remote, load_config(), True)
+    except _UpdateCancelled:
+        return
+    except _DownloadStalledError as exc:
+        _set_status(
+            state="failed",
+            message="更新失败，原版本未改动",
+            error=str(exc),
+            progress=0,
+        )
     except OfflineError as exc:
         _set_status(
             state="offline",
@@ -812,6 +939,7 @@ def _start_worker(manifest_url, auto_apply):
     with _worker_lock:
         if _worker and _worker.is_alive():
             return get_status()
+        _worker_stop_requested.clear()
         _worker = threading.Thread(
             target=_worker_main,
             args=(manifest_url, auto_apply),
