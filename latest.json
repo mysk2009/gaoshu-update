@@ -211,6 +211,12 @@
       "url": "https://gaoshu-update.onrender.com/app/version.py"
     },
     {
+      "path": "remote_update.py",
+      "sha256": "2467341f23eb030e3a60ebab4c00f66bb1b666b4778010ff8308415130beb2ce",
+      "size": 30915,
+      "url": "https://gaoshu-update.onrender.com/remote_update.py"
+    },
+    {
       "path": "web/dist/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2",
       "sha256": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
       "size": 28076,
