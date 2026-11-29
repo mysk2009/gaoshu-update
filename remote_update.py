@@ -35,6 +35,7 @@ MAX_MANIFEST_BYTES = 512 * 1024
 USER_AGENT = "GaoshuTiku-Updater/1"
 DOWNLOAD_IDLE_TIMEOUT_SECONDS = 90
 STATUS_STALE_TIMEOUT_SECONDS = 10 * 60
+STATUS_LOCK_TIMEOUT_SECONDS = 0.25
 
 _log = logging.getLogger("gaoshu.updater")
 _install_root_override = None
@@ -345,28 +346,68 @@ def _default_status():
     }
 
 
-def get_status():
-    with _status_lock:
+def degraded_status(state="busy", message="更新服务响应较慢，请稍后重试"):
+    """Return a fast, file-I/O-free status snapshot."""
+    return {
+        "state": state,
+        "message": message,
+        "currentVersion": "unknown",
+        "availableVersion": "",
+        "progress": 0,
+        "changedFiles": 0,
+        "downloadedBytes": 0,
+        "totalBytes": 0,
+        "checkedAt": "",
+        "backup": "",
+        "error": "",
+        "configured": None,
+        "running": None,
+        "restartPending": _restart_requested.is_set(),
+        "degraded": True,
+    }
+
+
+def get_status(timeout=STATUS_LOCK_TIMEOUT_SECONDS):
+    """Read updater status without ever waiting indefinitely for its locks."""
+    try:
+        wait_seconds = max(0.0, float(timeout))
+    except (TypeError, ValueError):
+        wait_seconds = STATUS_LOCK_TIMEOUT_SECONDS
+    deadline = time.monotonic() + wait_seconds
+    if not _status_lock.acquire(timeout=wait_seconds):
+        return degraded_status(
+            "busy", "更新器正忙，暂时无法读取状态，请稍后重试"
+        )
+    try:
         status = _read_json(_status_path(), None)
         if not isinstance(status, dict):
             status = _default_status()
-        running = _worker_is_alive()
+        running = _worker_is_alive(max(0.0, deadline - time.monotonic()))
+        if running is None:
+            return degraded_status(
+                "busy", "更新器正忙，暂时无法读取状态，请稍后重试"
+            )
         in_progress = status.get("state") in _IN_PROGRESS_STATES
         stale = in_progress and _status_is_stale(status)
         if in_progress and (not running or stale):
-            if running:
-                _request_worker_stop()
-            status = _set_status(
+            # Do not mutate the status file or stop the worker from a status
+            # read.  Either action can block behind the worker and recreate the
+            # exact request starvation this fast path is meant to prevent.
+            status = dict(status)
+            status.update(
                 state="interrupted",
                 message="上次更新中断，可以重新检查",
                 progress=0,
                 error="",
             )
-        status["currentVersion"] = current_version()
-        status["configured"] = bool(load_config()["manifest_url"])
+        status = dict(status)
+        status.setdefault("currentVersion", "unknown")
+        status.setdefault("configured", None)
         status["running"] = running
         status["restartPending"] = _restart_requested.is_set()
-        return dict(status)
+        return status
+    finally:
+        _status_lock.release()
 
 
 def _set_status(**changes):
@@ -382,9 +423,17 @@ def _set_status(**changes):
         return dict(status)
 
 
-def _worker_is_alive():
-    with _worker_lock:
+def _worker_is_alive(timeout=None):
+    if timeout is None:
+        acquired = _worker_lock.acquire()
+    else:
+        acquired = _worker_lock.acquire(timeout=max(0.0, float(timeout)))
+    if not acquired:
+        return None
+    try:
         return bool(_worker and _worker.is_alive())
+    finally:
+        _worker_lock.release()
 
 
 def _status_is_stale(status, now=None):
@@ -936,20 +985,28 @@ def _worker_main(manifest_url, auto_apply):
 
 def _start_worker(manifest_url, auto_apply):
     global _worker
+    already_running = False
     with _worker_lock:
         if _worker and _worker.is_alive():
-            return get_status()
-        _worker_stop_requested.clear()
-        _worker = threading.Thread(
-            target=_worker_main,
-            args=(manifest_url, auto_apply),
-            name="gaoshu-updater",
-            daemon=True,
-        )
-        _worker.start()
+            already_running = True
+        else:
+            _worker_stop_requested.clear()
+            _worker = threading.Thread(
+                target=_worker_main,
+                args=(manifest_url, auto_apply),
+                name="gaoshu-updater",
+                daemon=True,
+            )
+            _worker.start()
+    if already_running:
+        return get_status()
     for _ in range(20):
         status = get_status()
-        if status.get("state") == "checking":
+        if status.get("degraded") or status.get("state") in {
+            "checking",
+            "busy",
+            "unknown",
+        }:
             break
         time.sleep(0.01)
     return get_status()

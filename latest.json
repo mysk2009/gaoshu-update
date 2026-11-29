@@ -176,8 +176,8 @@
     },
     {
       "path": "app/routes_update.py",
-      "sha256": "5d77baf2750fff4b312dc49051d7b8e4d554b6487d77e27a58b6ded8a634eefa",
-      "size": 578,
+      "sha256": "7874083170f77f0f8ea9c47dd575404232244a6ec316691aaf7b2d5013b05dcc",
+      "size": 1802,
       "url": "https://gaoshu-update.onrender.com/app/routes_update.py"
     },
     {
@@ -212,8 +212,8 @@
     },
     {
       "path": "remote_update.py",
-      "size": 35861,
-      "sha256": "979a8c758de403f90e2a1044b6382ca2ba2997fe5c2d08481e2f79a51dbd8097",
+      "size": 37847,
+      "sha256": "2027ea42c008a9fc85a5d70e06b8e16a32c9c457f761633414c3dabcbbe996b6",
       "url": "https://gaoshu-update.onrender.com/remote_update.py"
     },
     {
@@ -571,16 +571,16 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf"
     },
     {
+      "path": "web/dist/assets/index-Bu95uds9.js",
+      "sha256": "946c35104122294ce4922a70e64c009cef838c93710ebf8d85b859c6b9da61d9",
+      "size": 937674,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-Bu95uds9.js"
+    },
+    {
       "path": "web/dist/assets/index-Cng5SsKP.css",
       "sha256": "dbc0c7d7f85ccc2aae7ce3423a5227693442ad4ad30584d19f9f14fd3ff61515",
       "size": 193756,
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-Cng5SsKP.css"
-    },
-    {
-      "path": "web/dist/assets/index-DqYRGEYh.js",
-      "sha256": "e21e6288d14a94e81d4087ec7f87951c3aa0cc592172514a9b64ad20c29ea742",
-      "size": 937280,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-DqYRGEYh.js"
     },
     {
       "path": "web/dist/bg/bg-abstract-20261108-160041-0.png",
@@ -614,7 +614,7 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "f7f62b104221692e7e794f93fb977609aff885af894a309de1dcc4577697fe9e",
+      "sha256": "23718f766022a9d14b59e6a9ad13e4179c3e3791dcdb20f40fa4b8966d3a67b4",
       "size": 694,
       "url": "https://gaoshu-update.onrender.com/web/dist/index.html"
     }
