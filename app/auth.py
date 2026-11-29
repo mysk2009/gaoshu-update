@@ -43,8 +43,7 @@ AUTH_RATE_WINDOW = 5 * 60
 
 
 def _last_user_path():
-    base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    return os.path.join(base, "GaoshuTiku", "last_user.json")
+    return os.path.join(os.path.dirname(db.DATA_DIR), "last_user.json")
 
 
 def save_last_user(user):
@@ -292,6 +291,15 @@ def login(nickname, password, client_ip="unknown"):
         clear_login_failures(client_ip, nickname)
         return {"user_id": u["id"], "token": make_token(u["id"], u["role"]), "role": u["role"],
                 "nickname": u["nickname"], "class_code": u["class_code"]}
+    with db.conn() as c:
+        exists = c.execute(
+            "SELECT 1 FROM users WHERE nickname=?", ((nickname or "").strip(),)
+        ).fetchone() is not None
+    if not exists:
+        raise HTTPException(404, {
+            "code": "local_nickname_not_found",
+            "message": "本机没有这个昵称",
+        })
     if login_rate_limited(client_ip, nickname):
         raise HTTPException(429, "尝试次数过多，请稍后再试", headers={"Retry-After": "300"})
     record_login_failure(client_ip, nickname)

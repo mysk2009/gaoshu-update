@@ -14,8 +14,8 @@
     },
     {
       "path": "app/auth.py",
-      "sha256": "c693d20265cce4a9b642a02736d343fdb4b3509f14a0f8f1dc509c7e91708bfc",
-      "size": 17810,
+      "sha256": "0200de5198ac525f3f869b7e17a1d6f1b7d8fe94a34d1d8f5e97cf3149477ed7",
+      "size": 18081,
       "url": "https://gaoshu-update.onrender.com/app/auth.py"
     },
     {
@@ -565,10 +565,10 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf"
     },
     {
-      "path": "web/dist/assets/index-B5es9o7P.js",
-      "sha256": "6f4f04018667ea2eef41b0a7812b78a1a1a1bc6acc565f0cb4251a1dcd38ebd4",
-      "size": 933727,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-B5es9o7P.js"
+      "path": "web/dist/assets/index-B96TWUDS.js",
+      "sha256": "f46d6ef7229f3a3ce6b38bdeb8f6f66581511f1ac5c10813b29f73f8474f4cf7",
+      "size": 936401,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-B96TWUDS.js"
     },
     {
       "path": "web/dist/assets/index-Cng5SsKP.css",
@@ -608,7 +608,7 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "b0e2a9d4b5d92880af6272caf6d347822a47339a9e99ae9c9241efd8dc165789",
+      "sha256": "65274c388c1c88ba022e16ebab088751f78bd66b5678f719fd1e0b1a77df7100",
       "size": 694,
       "url": "https://gaoshu-update.onrender.com/web/dist/index.html"
     }
