@@ -13,11 +13,24 @@ import shutil
 import sys
 
 FROZEN = bool(getattr(sys, "frozen", False))
+IS_MACOS = sys.platform == "darwin"
 
 if FROZEN:
     RES_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(sys.executable)))
 else:
     RES_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _user_app_root():
+    override = os.environ.get("GS_USER_DATA_ROOT")
+    if override:
+        return os.path.abspath(override)
+    if IS_MACOS:
+        return os.path.join(
+            os.path.expanduser("~"), "Library", "Application Support", "GaoshuTiku"
+        )
+    base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+    return os.path.join(base, "GaoshuTiku")
 
 
 def _pick_data_dir():
@@ -26,8 +39,7 @@ def _pick_data_dir():
         return env
     if not FROZEN:
         return os.path.join(RES_DIR, "data")
-    local_appdata = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    return os.path.join(local_appdata, "GaoshuTiku", "data")
+    return os.path.join(_user_app_root(), "data")
 
 
 DATA_DIR = _pick_data_dir()
@@ -37,8 +49,7 @@ SEED_FILES = ("knowledge_points.json", "questions.db", "questions.csv", "qbank_o
 
 def state_dir():
     """Writable per-user state directory (outside the bundled read-only assets)."""
-    base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    target = os.path.join(base, "GaoshuTiku")
+    target = _user_app_root()
     os.makedirs(target, exist_ok=True)
     return target
 
@@ -86,4 +97,8 @@ def ensure_runtime_files():
 
 
 def dist_dir():
+    if FROZEN and IS_MACOS:
+        target = os.path.join(_user_app_root(), "web", "dist")
+        if os.path.isdir(target):
+            return target
     return os.path.join(RES_DIR, "web", "dist")
