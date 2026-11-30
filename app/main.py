@@ -106,6 +106,14 @@ async def lifespan(app: FastAPI):
         SEED_STATE.update(state="idle", total=0, done=0, ok=0, rejected=0, message="")
     seed_if_empty()
     db.prune_import_previews()
+    try:
+        image_count = sum(
+            1 for entry in os.scandir(paths.IMAGES_DIR)
+            if entry.is_file()
+        )
+    except OSError:
+        image_count = 0
+    print("images: %d 张" % image_count, flush=True)
     tok = auth.admin_token()
     c = db.counts()
     print("[start] 题库 %d 道 / 用户 %d / 作答 %d" % (c["questions"], c["users"], c["attempts"]))
