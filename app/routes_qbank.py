@@ -16,7 +16,8 @@ from app import auth, db, qbank_images
 
 router = APIRouter()
 QBANK_FIELDS = db.QBANK_PAYLOAD_FIELDS
-REQUEST_TIMEOUT = 20
+# 云端数据库位于境外（Neon 新加坡），单请求实测 20–30 秒。
+REQUEST_TIMEOUT = 120
 
 
 def qbank_upload_attempts(user_id):

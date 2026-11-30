@@ -19,7 +19,8 @@ IMAGE_MEDIA_TYPES = {
     ".jpeg": "image/jpeg",
     ".webp": "image/webp",
 }
-IMAGE_REQUEST_TIMEOUT = 20
+# 云端数据库位于境外（Neon 新加坡），单请求实测 20–30 秒。
+IMAGE_REQUEST_TIMEOUT = 60
 
 
 def _valid_image_name(raw_name: object) -> str:

@@ -110,8 +110,8 @@
     },
     {
       "path": "app/qbank_images.py",
-      "sha256": "097338d4194319f876d11bb4cc484c61003ba1e4f3652bb711ef503863b7aa3a",
-      "size": 7311,
+      "sha256": "7b482799b9435f630b8d8b56fbf58c8f78aea3e33ee86002b182d35cbb0f589c",
+      "size": 7394,
       "url": "https://gaoshu-update.onrender.com/app/qbank_images.py"
     },
     {
@@ -176,8 +176,8 @@
     },
     {
       "path": "app/routes_qbank.py",
-      "sha256": "61d4b0b9aa3056abdc4b97f3cc2160de7bf8834714afca7ad112eff53341b71b",
-      "size": 28166,
+      "sha256": "e3bf6abbad4a241ed82516b560100c063237ab0129b56e948915474fabf0b9a4",
+      "size": 28250,
       "url": "https://gaoshu-update.onrender.com/app/routes_qbank.py"
     },
     {
@@ -583,16 +583,16 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf"
     },
     {
-      "path": "web/dist/assets/index-Dzlze_tc.js",
-      "sha256": "b40350b63d50ec0793d7fb9588f38dc0a56fa1f775eac73cb73a3001dc9892f4",
-      "size": 946620,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-Dzlze_tc.js"
+      "path": "web/dist/assets/index-8jsENnL3.js",
+      "sha256": "302f68d022f65cd194d0a8d1bfd6623ec90e9d564b6d6b65500cb1c0d2505147",
+      "size": 947861,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-8jsENnL3.js"
     },
     {
-      "path": "web/dist/assets/index-a39ohk7T.css",
-      "sha256": "633b3080208449ac3ecf620f76cfa247e2dd62fbc815a312189dacce01bc0b02",
-      "size": 196849,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-a39ohk7T.css"
+      "path": "web/dist/assets/index-BaUiA1wP.css",
+      "sha256": "b1bb6895fbd7c4f02e2d69304e6406662b29340105feffc8084e536110272404",
+      "size": 196850,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-BaUiA1wP.css"
     },
     {
       "path": "web/dist/bg/bg-abstract-20261108-160041-0.png",
@@ -626,7 +626,7 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "2b3f289d9df6f49f6a023be9962946408ad807991757a80b3ae11af151136556",
+      "sha256": "3002f6fc81519ad8effd1226bcdbce75597c1ee842f6a0bcdadb16a4345ba6ad",
       "size": 694,
       "url": "https://gaoshu-update.onrender.com/web/dist/index.html"
     }
