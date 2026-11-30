@@ -24,6 +24,7 @@ from app import (
     db,
     formula_delimiter_repair,
     import_csv,
+    import_zip,
     mathnorm,
     pdf_import,
     scan_import,
@@ -45,7 +46,7 @@ def require_admin_or_teacher(x_admin_token, authorization):
 
 UPLOAD_DIR = os.path.join(db.DATA_DIR, "_upload")
 IMPORT_SUFFIXES = (".csv", ".tsv", ".xlsx", ".xlsm", ".json", ".jsonl", ".ndjson",
-                   ".txt", ".md")
+                   ".txt", ".md", ".zip")
 PREVIEW_TTL_SECONDS = db.IMPORT_PREVIEW_RETENTION_SECONDS
 PREVIEW_EXPIRED_MESSAGE = (
     "预览已过期，记录仍在，可点击「重新加载预览」继续，无需重新拖入文件。"
@@ -210,10 +211,81 @@ def _legacy_preview_items(questions):
     ))
 
 
+def _preview_image_names(items):
+    imported = []
+    missing = []
+    rejected = []
+    for item in items:
+        images = item.get("images_found")
+        if images is None:
+            images = item.get("images")
+        if isinstance(images, (list, tuple)):
+            imported.extend(str(value) for value in images if str(value or "").strip())
+        elif str(images or "").strip():
+            imported.extend(
+                part.strip()
+                for part in str(images).split(",")
+                if part.strip()
+            )
+        missing.extend(item.get("images_missing") or [])
+        rejected.extend(item.get("images_rejected") or [])
+    return {
+        "images_imported": len(list(dict.fromkeys(imported))),
+        "images_missing": list(dict.fromkeys(str(value) for value in missing)),
+        "images_rejected": list(dict.fromkeys(str(value) for value in rejected)),
+    }
+
+
+def _annotate_preview_images(items):
+    for item in items:
+        images = item.get("images")
+        if isinstance(images, (list, tuple)):
+            count = len([value for value in images if str(value or "").strip()])
+        elif str(images or "").strip():
+            count = len([part for part in str(images).split(",") if part.strip()])
+        else:
+            count = 0
+        item["images_count"] = count
+        item.setdefault("images_found", list(images) if isinstance(images, (list, tuple)) else [])
+        item.setdefault("images_missing", [])
+        item.setdefault("images_rejected", [])
+
+
+def _apply_image_report(report, image_report):
+    items = report.get("items") or []
+    _annotate_preview_images(items)
+    for item in items:
+        image_meta = (image_report.get("line_images") or {}).get(str(item.get("line")))
+        if not image_meta:
+            continue
+        item["images_found"] = list(image_meta.get("images") or item.get("images") or [])
+        item["images_count"] = int(image_meta.get("images_count") or 0)
+        item["images_missing"] = list(image_meta.get("images_missing") or [])
+        item["images_rejected"] = list(image_meta.get("images_rejected") or [])
+    report.update({
+        "images_imported": int(image_report.get("images_imported") or 0),
+        "images_missing": list(image_report.get("images_missing") or []),
+        "images_rejected": list(image_report.get("images_rejected") or []),
+    })
+    return report
+
+
+def _ensure_image_report(report):
+    items = report.get("items") or []
+    _annotate_preview_images(items)
+    summary = _preview_image_names(items)
+    report.setdefault("images_imported", summary["images_imported"])
+    report.setdefault("images_missing", summary["images_missing"])
+    report.setdefault("images_rejected", summary["images_rejected"])
+    return report
+
+
 def _preview_response(value):
     items = _normalize_nested_formula_statuses(
         value.get("items") or _legacy_preview_items(value["questions"])
     )
+    _annotate_preview_images(items)
+    image_report = _preview_image_names(items)
     return {
         "token": value["token"],
         "file": value["filename"],
@@ -223,6 +295,7 @@ def _preview_response(value):
         "need_new_count": int(value.get("need_new_count") or 0),
         "sheets_read": list(value.get("sheets_read") or []),
         "sheets_skipped": list(value.get("sheets_skipped") or []),
+        **image_report,
     }
 
 
@@ -759,9 +832,23 @@ def _attach_kp_suggestions(report, key, base, model):
 async def admin_import(file: UploadFile = File(...), x_admin_token: Optional[str] = Header(None),
                        authorization: Optional[str] = Header(None)):
     require_admin_or_teacher(x_admin_token, authorization)
-    path, _suffix = _save_upload(file)
+    path, suffix = _save_upload(file)
     try:
-        rep = import_csv.import_file(path)
+        if suffix == ".zip":
+            with import_zip.prepare_zip_import(path) as prepared:
+                rep = import_csv.import_rows(
+                    prepared.rows,
+                    filename=file.filename or "",
+                )
+                _apply_image_report(rep, {
+                    "images_imported": prepared.images_imported,
+                    "images_missing": prepared.images_missing,
+                    "images_rejected": prepared.images_rejected,
+                    "line_images": prepared.line_images,
+                })
+        else:
+            rep = import_csv.import_file(path)
+            _ensure_image_report(rep)
         rep["filename"] = file.filename
         return rep
     except db.DatabaseBusyError as e:
@@ -780,10 +867,25 @@ def admin_import_preview(file: UploadFile = File(...),
                          x_llm_base: Optional[str] = Header(None),
                          x_llm_model: Optional[str] = Header(None)):
     who = require_admin_or_teacher(x_admin_token, authorization)
-    path, _suffix = _save_upload(file)
+    path, suffix = _save_upload(file)
     try:
         key, base, model = _llm_headers(x_llm_key, x_llm_base, x_llm_model)
-        report = import_csv.preview_file(path)
+        if suffix == ".zip":
+            with import_zip.prepare_zip_import(path) as prepared:
+                report = import_csv.preview_rows(
+                    prepared.rows,
+                    file.filename or "",
+                )
+                _apply_image_report(report, {
+                    "images_imported": prepared.images_imported,
+                    "images_missing": prepared.images_missing,
+                    "images_rejected": prepared.images_rejected,
+                    "line_images": prepared.line_images,
+                })
+                report["file"] = file.filename or report.get("file") or ""
+        else:
+            report = import_csv.preview_file(path)
+            _ensure_image_report(report)
         _attach_kp_suggestions(report, key, base, model)
         questions = report.pop("_questions")
         report["token"] = _cache_preview(

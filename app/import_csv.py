@@ -1501,6 +1501,7 @@ def preview_questions(entries, filename):
             "options": list((q or {}).get("options") or []),
             "solution": list((q or {}).get("solution") or []),
             "images": list((q or {}).get("images") or []),
+            "images_count": len((q or {}).get("images") or []),
             # 规范化后的正文放在 stem/answer/solution；这里保留原文供对照。
             "check_texts": original_texts,
             "math_normalized": bool(math_report.get("changed")),
@@ -1546,6 +1547,11 @@ def check_question_table(path):
 def preview_file(path):
     """解析并逐行校验，不写题目库；供预览接口复用现有 validate 链路。"""
     rows = check_question_table(path)
+    return preview_rows(rows, path)
+
+
+def preview_rows(rows, filename):
+    """Validate already-read rows so zip imports can reuse the normal parser."""
     entries = []
     for line_no, row in rows:
         if None in row:
@@ -1585,7 +1591,7 @@ def preview_file(path):
                 "type": _pick(row, TYPE_KEYS),
             },
         })
-    report = preview_questions(entries, path)
+    report = preview_questions(entries, filename)
     report["sheets_read"] = list(getattr(rows, "sheets_read", []) or [])
     report["sheets_skipped"] = list(getattr(rows, "sheets_skipped", []) or [])
     return report
@@ -1594,13 +1600,20 @@ def preview_file(path):
 def import_file(path, progress_cb=None):
     db.init_db()
     rows = detect_and_read(path)
+    return import_rows(rows, progress_cb=progress_cb, filename=path)
+
+
+def import_rows(rows, progress_cb=None, filename=""):
+    """Import already-read rows through the normal validation/write pipeline."""
+    db.init_db()
     report = {"total": len(rows), "ok": 0, "rejected": 0, "skipped": 0,
               "pending": 0, "pending_tag": 0, "pending_solution": 0,
               "rows": len(rows), "rejects": [], "warnings": [],
+              "images_imported": 0,
               "skipped_reasons": {},
               "sheets_read": list(getattr(rows, "sheets_read", []) or []),
               "sheets_skipped": list(getattr(rows, "sheets_skipped", []) or []),
-              "file": os.path.basename(path)}
+              "file": os.path.basename(filename or "")}
     from app.recommend import predict_p  # noqa: F401  (确保包可加载)
     total = len(rows)
 
@@ -1629,6 +1642,14 @@ def import_file(path, progress_cb=None):
                     report["rejects"].append({"line": line_no, "reason": err})
             else:
                 candidates.append((processed, line_no, q))
+
+    imported_images = {
+        str(name)
+        for _processed, _line_no, question in candidates
+        for name in (question.get("images") or [])
+        if str(name or "").strip()
+    }
+    report["images_imported"] = len(imported_images)
 
     # Deep KaTeX checks happen once for the whole file, immediately before
     # database writes. Preview parsing stays on the pure-Python fast path.
