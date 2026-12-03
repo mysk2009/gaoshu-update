@@ -223,6 +223,12 @@
       "url": "https://gaoshu-update.onrender.com/app/version.py"
     },
     {
+      "path": "remote_update.py",
+      "size": 37847,
+      "sha256": "2027ea42c008a9fc85a5d70e06b8e16a32c9c457f761633414c3dabcbbe996b6",
+      "url": "https://gaoshu-update.onrender.com/remote_update.py"
+    },
+    {
       "path": "web/dist/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2",
       "sha256": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
       "size": 28076,
@@ -577,10 +583,10 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf"
     },
     {
-      "path": "web/dist/assets/index-DWUEZmDY.js",
-      "sha256": "8e2dd8f7bfca5b8c4f06cb628f648b9e617248367067dd6a2175d5e3b54a78d8",
-      "size": 949492,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-DWUEZmDY.js"
+      "path": "web/dist/assets/index-DKj6O4Sw.js",
+      "sha256": "4affff6519b134719e41d310c8caa77ad20d9a9a242761028262d45ffcee5132",
+      "size": 949496,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-DKj6O4Sw.js"
     },
     {
       "path": "web/dist/assets/index-Dwo_lK_Z.css",
@@ -1292,7 +1298,7 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "d62c7e37a3ef0db3c6869f772fac8465c039bd7aa3221fb2ab4b886e625dc1dd",
+      "sha256": "06fced200bc1babdabb0dd7e876004c062f239cd97a90270819a083cca20388f",
       "size": 694,
       "url": "https://gaoshu-update.onrender.com/web/dist/index.html"
     }
