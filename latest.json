@@ -1300,7 +1300,7 @@
       "path": "web/dist/index.html",
       "sha256": "06fced200bc1babdabb0dd7e876004c062f239cd97a90270819a083cca20388f",
       "size": 694,
-      "url": "https://gaoshu-update.onrender.com/web/dist/index.html"
+      "url": "https://cdn.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/index.html?v=06fced20"
     }
   ],
   "generated_at": "",
