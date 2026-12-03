@@ -39,6 +39,29 @@ _seed_lock = threading.RLock()
 _seed_thread = None
 
 
+class ImageStaticFiles(StaticFiles):
+    """按顺序从多个只读/可写目录提供图片，先找到的目录优先。"""
+
+    def __init__(self, directories, **kwargs):
+        self.directories = tuple(os.path.realpath(path) for path in directories)
+        super().__init__(directory=self.directories[0], check_dir=False, **kwargs)
+
+    def lookup_path(self, path):
+        for directory in self.directories:
+            full_path = os.path.realpath(os.path.join(directory, path))
+            try:
+                if os.path.commonpath([directory, full_path]) != directory:
+                    continue
+            except ValueError:
+                continue
+            if os.path.isfile(full_path):
+                try:
+                    return full_path, os.stat(full_path)
+                except OSError:
+                    continue
+        return "", None
+
+
 def _seed_snapshot():
     with _seed_lock:
         return dict(SEED_STATE)
@@ -107,13 +130,24 @@ async def lifespan(app: FastAPI):
     seed_if_empty()
     db.prune_import_previews()
     try:
-        image_count = sum(
+        local_image_count = sum(
             1 for entry in os.scandir(paths.IMAGES_DIR)
             if entry.is_file()
         )
     except OSError:
-        image_count = 0
-    print("images: %d 张" % image_count, flush=True)
+        local_image_count = 0
+    try:
+        bundled_image_count = sum(
+            1 for entry in os.scandir(os.path.join(DIST_DIR, "images"))
+            if entry.is_file()
+        )
+    except OSError:
+        bundled_image_count = 0
+    print(
+        "images: %d 张（本机 %d 张 / 随包 %d 张）"
+        % (local_image_count + bundled_image_count, local_image_count, bundled_image_count),
+        flush=True,
+    )
     tok = auth.admin_token()
     c = db.counts()
     print("[start] 题库 %d 道 / 用户 %d / 作答 %d" % (c["questions"], c["users"], c["attempts"]))
@@ -270,7 +304,11 @@ if os.path.isdir(os.path.join(DIST_DIR, "assets")):
     app.mount("/assets", StaticFiles(directory=os.path.join(DIST_DIR, "assets")), name="assets")
 
 os.makedirs(paths.IMAGES_DIR, exist_ok=True)
-app.mount("/images", StaticFiles(directory=paths.IMAGES_DIR), name="images")
+app.mount(
+    "/images",
+    ImageStaticFiles([paths.IMAGES_DIR, os.path.join(DIST_DIR, "images")]),
+    name="images",
+)
 
 
 @app.get("/{full_path:path}")
