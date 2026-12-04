@@ -26,6 +26,7 @@ from app.routes_bank import router as bank_router
 from app.routes_client_state import router as client_state_router
 from app.routes_cloud_admin import router as cloud_admin_router
 from app.routes_export import router as export_router
+from app.routes_leaderboard import router as leaderboard_router
 from app.routes_mybank import router as mybank_router
 from app.routes_qbank import router as qbank_router
 from app.routes_study import router as study_router
@@ -37,6 +38,8 @@ SEED_FILE = os.path.join(db.DATA_DIR, "questions.csv")
 SEED_STATE = {"state": "idle", "total": 0, "done": 0, "ok": 0, "rejected": 0, "message": ""}
 _seed_lock = threading.RLock()
 _seed_thread = None
+_leaderboard_lock = threading.Lock()
+_leaderboard_thread = None
 
 
 class ImageStaticFiles(StaticFiles):
@@ -110,6 +113,44 @@ def _start_seed_worker():
         return True
 
 
+def _leaderboard_worker():
+    try:
+        if db.leaderboard_snapshot_exists(db.today_str()):
+            return
+        result = db.rebuild_leaderboard()
+        print(
+            "[leaderboard] 已生成 %s：%d 行，耗时 %d ms"
+            % (result["snapshot_date"], result["rows"], result["elapsed_ms"]),
+            flush=True,
+        )
+    except Exception as exc:
+        print("[leaderboard] 后台生成失败：%s" % exc, flush=True)
+
+
+def _start_leaderboard_worker():
+    """Start one non-blocking rebuild when today's snapshot is absent."""
+    global _leaderboard_thread
+    try:
+        if db.leaderboard_snapshot_exists(db.today_str()):
+            return False
+    except Exception as exc:
+        print("[leaderboard] 检查今日快照失败：%s" % exc, flush=True)
+        return False
+    with _leaderboard_lock:
+        if (
+            _leaderboard_thread is not None
+            and _leaderboard_thread.is_alive()
+        ):
+            return False
+        _leaderboard_thread = threading.Thread(
+            target=_leaderboard_worker,
+            name="leaderboard-rebuild",
+            daemon=True,
+        )
+        _leaderboard_thread.start()
+        return True
+
+
 def seed_if_empty():
     paths.ensure_runtime_files()
     db.init_db()
@@ -129,6 +170,7 @@ async def lifespan(app: FastAPI):
         SEED_STATE.update(state="idle", total=0, done=0, ok=0, rejected=0, message="")
     seed_if_empty()
     db.prune_import_previews()
+    _start_leaderboard_worker()
     try:
         local_image_count = sum(
             1 for entry in os.scandir(paths.IMAGES_DIR)
@@ -292,6 +334,7 @@ app.include_router(bank_router)
 app.include_router(auth_router)
 app.include_router(ai_router)
 app.include_router(export_router)
+app.include_router(leaderboard_router)
 app.include_router(admin_router)
 app.include_router(study_router)
 app.include_router(cloud_admin_router)

@@ -478,6 +478,24 @@ CREATE TABLE IF NOT EXISTS attempts (
 );
 CREATE INDEX IF NOT EXISTS ix_a_user ON attempts(user_id);
 CREATE INDEX IF NOT EXISTS ix_a_q    ON attempts(question_id);
+CREATE INDEX IF NOT EXISTS ix_a_user_q_time
+    ON attempts(user_id, question_id, created_at, id);
+CREATE INDEX IF NOT EXISTS ix_a_created ON attempts(created_at);
+
+CREATE TABLE IF NOT EXISTS leaderboard_daily (
+    snapshot_date   TEXT NOT NULL,
+    user_id         INTEGER NOT NULL,
+    nickname        TEXT,
+    done_count      INTEGER NOT NULL,
+    correct_count   INTEGER NOT NULL,
+    accuracy        REAL NOT NULL,
+    weighted_score  REAL NOT NULL,
+    rank            INTEGER NOT NULL,
+    computed_at     TEXT NOT NULL,
+    PRIMARY KEY (snapshot_date, user_id)
+);
+CREATE INDEX IF NOT EXISTS ix_leaderboard_daily_rank
+    ON leaderboard_daily(snapshot_date, rank);
 
 CREATE TABLE IF NOT EXISTS sync_devices (
   device_uuid TEXT PRIMARY KEY, class_code TEXT NOT NULL,
@@ -2319,6 +2337,233 @@ def attempts_of(user_id, limit=1000):
         rows = c.execute("SELECT * FROM attempts WHERE user_id=? ORDER BY created_at DESC LIMIT ?",
                          (_uid(user_id), limit)).fetchall()
     return [dict(r) for r in rows]
+
+
+def _leaderboard_date(snapshot_date=None):
+    if snapshot_date is None or str(snapshot_date).strip() == "":
+        return today_str()
+    value = str(snapshot_date).strip()
+    try:
+        parsed = datetime.strptime(value, "%Y-%m-%d")
+    except ValueError as exc:
+        raise ValueError("date 必须是 YYYY-MM-DD") from exc
+    if parsed.strftime("%Y-%m-%d") != value:
+        raise ValueError("date 必须是 YYYY-MM-DD")
+    return value
+
+
+def _leaderboard_nickname(nickname, user_id):
+    value = str(nickname or "").strip()
+    if value:
+        return value
+    try:
+        suffix = str(abs(int(user_id)))[-2:]
+    except (TypeError, ValueError):
+        suffix = "0"
+    return "同学" + suffix
+
+
+def leaderboard_snapshot_exists(snapshot_date=None):
+    snapshot_date = _leaderboard_date(snapshot_date)
+    with conn() as c:
+        row = c.execute(
+            "SELECT 1 FROM leaderboard_daily WHERE snapshot_date=? LIMIT 1",
+            (snapshot_date,),
+        ).fetchone()
+    return row is not None
+
+
+def rebuild_leaderboard(snapshot_date=None):
+    """Rebuild one daily leaderboard snapshot from attempts through that date."""
+    snapshot_date = _leaderboard_date(snapshot_date)
+    next_day = (
+        datetime.strptime(snapshot_date, "%Y-%m-%d") + timedelta(days=1)
+    ).strftime("%Y-%m-%d")
+    computed_at = datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%S%z")
+    started = time.monotonic()
+
+    level_score = (
+        "CASE COALESCE(CAST(q.level AS INTEGER), 2) "
+        "WHEN 0 THEN 0.6 WHEN 1 THEN 0.8 WHEN 2 THEN 1.0 "
+        "WHEN 3 THEN 1.3 WHEN 4 THEN 1.7 ELSE 2.2 END"
+    )
+    with conn() as c:
+        rows = c.execute(
+            "WITH ranked AS ("
+            "  SELECT a.id, a.user_id, a.question_id, a.result,"
+            "         ROW_NUMBER() OVER ("
+            "           PARTITION BY a.user_id, a.question_id"
+            "           ORDER BY COALESCE(a.created_at, '') DESC, a.id DESC"
+            "         ) AS row_num"
+            "  FROM attempts a"
+            "  WHERE a.user_id IS NOT NULL"
+            "    AND a.created_at IS NOT NULL"
+            "    AND a.created_at < ?"
+            "), latest AS ("
+            "  SELECT user_id, question_id, result"
+            "  FROM ranked WHERE row_num=1"
+            "), scored AS ("
+            "  SELECT latest.user_id, latest.result, "
+            + level_score + " AS base_score "
+            "  FROM latest JOIN questions q ON q.id=latest.question_id"
+            ") "
+            "SELECT scored.user_id, users.nickname,"
+            "       COUNT(*) AS done_count,"
+            "       SUM(CASE WHEN scored.result='right' THEN 1 ELSE 0 END) "
+            "         AS correct_count,"
+            "       SUM(CASE WHEN scored.result='right'"
+            "                THEN scored.base_score"
+            "                ELSE scored.base_score * 0.3 END) AS weighted_score "
+            "FROM scored LEFT JOIN users ON users.id=scored.user_id "
+            "GROUP BY scored.user_id, users.nickname",
+            (next_day,),
+        ).fetchall()
+
+        ranked = []
+        for row in rows:
+            done_count = int(row["done_count"] or 0)
+            correct_count = int(row["correct_count"] or 0)
+            accuracy = correct_count / done_count if done_count else 0.0
+            weighted_score = max(0.0, float(row["weighted_score"] or 0.0))
+            ranked.append(
+                {
+                    "user_id": int(row["user_id"]),
+                    "nickname": _leaderboard_nickname(
+                        row["nickname"], row["user_id"]
+                    ),
+                    "done_count": done_count,
+                    "correct_count": correct_count,
+                    "accuracy": round(accuracy, 4),
+                    "weighted_score": round(weighted_score, 4),
+                    "_sort_score": weighted_score,
+                }
+            )
+
+        ranked.sort(
+            key=lambda item: (
+                -item["_sort_score"],
+                -item["correct_count"],
+                item["user_id"],
+            )
+        )
+
+        c.execute(
+            "DELETE FROM leaderboard_daily WHERE snapshot_date=?",
+            (snapshot_date,),
+        )
+        c.executemany(
+            "INSERT INTO leaderboard_daily("
+            "snapshot_date,user_id,nickname,done_count,correct_count,"
+            "accuracy,weighted_score,rank,computed_at"
+            ") VALUES(?,?,?,?,?,?,?,?,?)",
+            [
+                (
+                    snapshot_date,
+                    item["user_id"],
+                    item["nickname"],
+                    item["done_count"],
+                    item["correct_count"],
+                    item["accuracy"],
+                    item["weighted_score"],
+                    index,
+                    computed_at,
+                )
+                for index, item in enumerate(ranked, start=1)
+            ],
+        )
+
+    return {
+        "snapshot_date": snapshot_date,
+        "rows": len(ranked),
+        "elapsed_ms": int(round((time.monotonic() - started) * 1000)),
+        "computed_at": computed_at,
+    }
+
+
+def leaderboard(limit=20, user_id=None):
+    """Read the latest precomputed snapshot; never aggregate attempts at read time."""
+    limit = max(1, min(100, int(limit or 20)))
+    try:
+        wanted_user_id = int(user_id) if user_id is not None else None
+    except (TypeError, ValueError):
+        wanted_user_id = None
+
+    with conn() as c:
+        summary = c.execute(
+            "SELECT snapshot_date, MAX(computed_at) AS computed_at, "
+            "       COUNT(*) AS total_users "
+            "FROM leaderboard_daily "
+            "WHERE snapshot_date = ("
+            "  SELECT MAX(snapshot_date) FROM leaderboard_daily"
+            ") "
+            "GROUP BY snapshot_date"
+        ).fetchone()
+        if summary is None or int(summary["total_users"] or 0) == 0:
+            return {
+                "snapshot_date": None,
+                "computed_at": None,
+                "total_users": 0,
+                "items": [],
+                "me": None,
+            }
+
+        snapshot_date = summary["snapshot_date"]
+        item_rows = c.execute(
+            "SELECT user_id, nickname, done_count, correct_count, accuracy, "
+            "       weighted_score, rank "
+            "FROM leaderboard_daily "
+            "WHERE snapshot_date=? ORDER BY rank LIMIT ?",
+            (snapshot_date, limit),
+        ).fetchall()
+        me_row = None
+        if wanted_user_id is not None:
+            me_row = c.execute(
+                "SELECT nickname, done_count, correct_count, accuracy, "
+                "       weighted_score, rank "
+                "FROM leaderboard_daily "
+                "WHERE snapshot_date=? AND user_id=?",
+                (snapshot_date, wanted_user_id),
+            ).fetchone()
+
+    items = []
+    for row in item_rows:
+        items.append(
+            {
+                "rank": int(row["rank"]),
+                "nickname": _leaderboard_nickname(
+                    row["nickname"], row["user_id"]
+                ),
+                "done_count": int(row["done_count"]),
+                "correct_count": int(row["correct_count"]),
+                "accuracy": float(row["accuracy"]),
+                "weighted_score": float(row["weighted_score"]),
+                "is_me": (
+                    wanted_user_id is not None
+                    and int(row["user_id"]) == wanted_user_id
+                ),
+            }
+        )
+
+    me = None
+    if me_row is not None:
+        me = {
+            "rank": int(me_row["rank"]),
+            "nickname": _leaderboard_nickname(
+                me_row["nickname"], wanted_user_id
+            ),
+            "done_count": int(me_row["done_count"]),
+            "correct_count": int(me_row["correct_count"]),
+            "accuracy": float(me_row["accuracy"]),
+            "weighted_score": float(me_row["weighted_score"]),
+        }
+
+    return {
+        "snapshot_date": summary["snapshot_date"],
+        "computed_at": summary["computed_at"],
+        "total_users": int(summary["total_users"] or 0),
+        "items": items,
+        "me": me,
+    }
 
 
 def receive_sync(class_code, device_uuid, nickname, attempts):
