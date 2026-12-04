@@ -205,6 +205,55 @@ def explain(question, hint_level=1, key=None, base=None, model=None):
         return _fallback("llm_error", _err(e, key))
 
 
+def multi_solution(question, count=2, key=None, base=None, model=None):
+    """生成若干种不同思路的解法。只返回 JSON，不写库。"""
+    if not key:
+        return _fallback("no_key", "配置 API Key 后可生成一题多解（用你自己的账号，费用自付）")
+    count = max(1, min(3, int(count or 2)))
+    prompt = (
+        "题目：\n%s\n\n标准答案：%s\n\n已有解析：%s\n\n"
+        "请给出 %d 种**思路明显不同**的解法（换方法，不能是同一套步骤换个说法）。\n"
+        "每种解法给一个方法名（6 字以内，如「换元法」「分部积分」「洛必达」）"
+        "和 2–5 个步骤，每步一句话，公式必须用 $...$。\n"
+        '只输出 JSON：{"solutions":[{"method":"方法名","steps":["步骤1","步骤2"]}]}'
+        % (question.get("stem", ""), question.get("answer", ""),
+           " / ".join(question.get("solution") or []), count)
+    )
+    def clean_solutions(raw_text):
+        obj = _json_block(raw_text)
+        cleaned, seen_methods = [], set()
+        for item in (obj.get("solutions") or []):
+            if not isinstance(item, dict):
+                continue
+            method = str(item.get("method") or "").strip()[:20] or "另解"
+            method_key = re.sub(r"\s+", "", method).lower()
+            if method_key in seen_methods:
+                continue
+            steps = [str(step).strip() for step in (item.get("steps") or []) if str(step).strip()]
+            steps = steps[:6]
+            if not steps:
+                continue
+            seen_methods.add(method_key)
+            cleaned.append({"method": method, "steps": steps})
+            if len(cleaned) >= count:
+                break
+        return cleaned
+
+    last_error = None
+    for attempt in range(2):
+        prompt_try = prompt if attempt == 0 else prompt + "\n上一次输出不是合法 JSON，这次只输出 JSON，不要任何解释。"
+        try:
+            text = _post_chat([{"role": "system", "content": SYSTEM},
+                               {"role": "user", "content": prompt_try}], key, base, model, json_mode=True)
+            solutions = clean_solutions(text)
+            if solutions:
+                return {"fallback": False, "solutions": solutions}
+            last_error = "模型没给出可用解法"
+        except Exception as e:  # noqa: BLE001
+            last_error = _err(e, key)
+    return _fallback("llm_error", last_error or "模型没给出可用解法")
+
+
 def followup(question, history, ask, key=None, base=None, model=None):
     if not key:
         return _fallback("no_key", "需要配置 API Key")
@@ -222,7 +271,8 @@ def followup(question, history, ask, key=None, base=None, model=None):
         return _fallback("llm_error", _err(e, key))
 
 
-def pick(candidates, profile, key=None, base=None, model=None, want=8):
+def pick(candidates, profile, key=None, base=None, model=None, want=8,
+         mode="profile", plan="", request=""):
     """只在候选集里挑；候选集外的 id 一律丢掉。"""
     if not key:
         return {"fallback": True, "code": "no_key", "mode": "rules", "picked": []}
@@ -230,12 +280,23 @@ def pick(candidates, profile, key=None, base=None, model=None, want=8):
     if not cands:
         return {"fallback": True, "code": "empty_candidates", "mode": "rules", "picked": []}
     ids = [c.get("id") for c in cands]
-    brief = [{"id": c.get("id"), "kp": c.get("kp"), "p_correct": c.get("p_correct"),
-              "tag": c.get("tag")} for c in cands]
+    brief = [{"id": c.get("id"), "type": c.get("type"), "level": c.get("level"),
+              "kp": c.get("kp"), "source": str(c.get("source") or "")[:24],
+              "stem": str(c.get("stem") or "")[:60],
+              "p_correct": c.get("p_correct"), "tag": c.get("tag")} for c in cands]
     prompt = ("学生档案摘要：\n%s\n\n候选题目（只能从这里挑）：\n%s\n\n"
               "必须挑满 %d 道（少给不算完成任务），按补缺口优先。只输出 JSON：{\"picked\":[{\"id\":\"...\",\"why\":\"一句话理由（20字内）\"}]}"
               % (json.dumps(profile or {}, ensure_ascii=False)[:2000],
                  json.dumps(brief, ensure_ascii=False), want))
+    if mode == "plan":
+        prompt += ("\n本次选题用途：%s。按这个用途调整题目：考研偏综合与计算/证明、覆盖常考章节；"
+                   "期末考偏基础与章节均衡；补考偏容易与核心概念；竞赛偏技巧与综合。难度和题型都服从这个用途。"
+                   % plan)
+    elif mode == "custom":
+        prompt += ("\n本次选题的硬性要求（用户原话）：%s\n"
+                   "在候选里优先满足这些要求（题型、难度、梯度、数量、避开范围等）；"
+                   "候选里做不到的，挑最接近的，并在 why 里一句话说明取舍。"
+                   "候选里每条都给了 type（single/blank/calc/proof）和 level（0-5），请严格按这些字段判断，不要凭理由编造。" % request)
     try:
         text = _post_chat([{"role": "system", "content": SYSTEM},
                            {"role": "user", "content": prompt}], key, base, model, json_mode=True)

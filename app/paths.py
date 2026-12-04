@@ -51,6 +51,8 @@ IMAGES_DIR = os.path.join(DATA_DIR, "images")
 SEED_FILES = ("knowledge_points.json", "questions.db", "questions.csv", "qbank_official.json")
 QBANK_VERSION_FILE = "qbank_version.json"
 QBANK_VERSION_SETTING = "qbank_version"
+QBANK_UPGRADE_RESULT_SETTING = "qbank_upgrade_last_result"
+QBANK_UPGRADE_RESULT_FILE = "qbank_upgrade_last_result.json"
 
 
 def state_dir():
@@ -102,6 +104,14 @@ def _version_key(value):
     return tuple(parts)
 
 
+def _normalized_version_key(value):
+    """Treat an unparseable local version as zero so upgrades are not blocked."""
+    text = str(value or "").strip()
+    if not any(char.isdigit() for char in text):
+        text = "0"
+    return _version_key(text)
+
+
 def _local_qbank_version(db_path):
     try:
         connection = sqlite3.connect(db_path, timeout=5)
@@ -115,6 +125,165 @@ def _local_qbank_version(db_path):
     except sqlite3.Error:
         return "0"
     return str(row[0]) if row and row[0] is not None else "0"
+
+
+def _database_is_writable(db_path):
+    """Verify SQLite can start a write transaction before creating a backup."""
+    if not os.path.isfile(db_path) or not os.access(db_path, os.W_OK):
+        return False
+    try:
+        connection = sqlite3.connect(db_path, timeout=5, isolation_level=None)
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+            connection.execute("ROLLBACK")
+            return True
+        finally:
+            connection.close()
+    except sqlite3.Error:
+        return False
+
+
+def _upgrade_result_path(data_dir):
+    return os.path.join(data_dir, QBANK_UPGRADE_RESULT_FILE)
+
+
+def _record_qbank_upgrade_result(data_dir, status, reason):
+    payload = {
+        "status": status,
+        "reason": str(reason or "").strip(),
+        "at": datetime.now().astimezone().isoformat(timespec="seconds"),
+    }
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    local_db = os.path.join(data_dir, "questions.db")
+    setting_error = None
+    try:
+        connection = sqlite3.connect(local_db, timeout=10)
+        try:
+            connection.execute(
+                "CREATE TABLE IF NOT EXISTS settings ("
+                "k TEXT PRIMARY KEY, v TEXT)"
+            )
+            connection.execute(
+                "INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)",
+                (QBANK_UPGRADE_RESULT_SETTING, encoded),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+    except Exception as exc:
+        setting_error = exc
+    try:
+        os.makedirs(data_dir, exist_ok=True)
+        with open(_upgrade_result_path(data_dir), "w", encoding="utf-8") as handle:
+            handle.write(encoded + "\n")
+    except Exception as exc:
+        print(
+            "[qbank] 升级状态落盘失败：%s（设置表：%s）"
+            % (exc, setting_error or "正常"),
+            flush=True,
+        )
+    return payload
+
+
+def _clear_qbank_upgrade_result(data_dir):
+    local_db = os.path.join(data_dir, "questions.db")
+    try:
+        connection = sqlite3.connect(local_db, timeout=10)
+        try:
+            connection.execute(
+                "DELETE FROM settings WHERE k=?",
+                (QBANK_UPGRADE_RESULT_SETTING,),
+            )
+            connection.commit()
+        finally:
+            connection.close()
+    except sqlite3.Error:
+        pass
+    try:
+        os.remove(_upgrade_result_path(data_dir))
+    except OSError:
+        pass
+
+
+def qbank_upgrade_status(data_dir=None):
+    """Return the latest local package-upgrade failure, if one was recorded."""
+    data_dir = os.path.abspath(data_dir or DATA_DIR)
+    local_db = os.path.join(data_dir, "questions.db")
+    payload = None
+    try:
+        connection = sqlite3.connect(local_db, timeout=5)
+        try:
+            row = connection.execute(
+                "SELECT v FROM settings WHERE k=?",
+                (QBANK_UPGRADE_RESULT_SETTING,),
+            ).fetchone()
+        finally:
+            connection.close()
+        if row and row[0]:
+            payload = json.loads(row[0])
+    except (OSError, sqlite3.Error, ValueError, TypeError):
+        payload = None
+    if not isinstance(payload, dict):
+        try:
+            with open(_upgrade_result_path(data_dir), encoding="utf-8") as handle:
+                payload = json.load(handle)
+        except (OSError, ValueError, TypeError):
+            payload = None
+    if not isinstance(payload, dict) or payload.get("status") != "failed":
+        return {
+            "ok": True,
+            "failed": False,
+            "qbank_version": _local_qbank_version(local_db),
+        }
+    return {
+        "ok": True,
+        "failed": True,
+        "status": "failed",
+        "reason": str(payload.get("reason") or "未知原因"),
+        "at": str(payload.get("at") or ""),
+        "qbank_version": _local_qbank_version(local_db),
+    }
+
+
+def _user_question_ids(connection, bundled_ids):
+    """Collect local rows that must survive a package qbank replacement."""
+    row_ids = {
+        str(row[0]) for row in connection.execute("SELECT id FROM questions")
+    }
+    user_ids = {qid for qid in row_ids if qid not in bundled_ids}
+    columns = {
+        str(row[1]) for row in connection.execute("PRAGMA table_info(questions)")
+    }
+    if "origin" in columns:
+        user_ids.update(
+            str(row[0])
+            for row in connection.execute(
+                "SELECT id FROM questions "
+                "WHERE LOWER(COALESCE(origin, '')) NOT IN ('', 'official')"
+            )
+        )
+    user_ids.update(
+        qid for qid in row_ids
+        if qid.startswith(("STU-", "legacy-q-", "user-custom-"))
+    )
+    table_names = {
+        str(row[0]) for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        )
+    }
+    if "import_batches" in table_names:
+        for (encoded,) in connection.execute(
+            "SELECT qids FROM import_batches WHERE qids IS NOT NULL"
+        ):
+            try:
+                batch_ids = json.loads(encoded)
+            except (TypeError, ValueError):
+                continue
+            if isinstance(batch_ids, list):
+                user_ids.update(
+                    str(qid) for qid in batch_ids if str(qid) in row_ids
+                )
+    return user_ids
 
 
 def _backup_database(source_path, backup_path):
@@ -210,7 +379,7 @@ def _mark_seeded_qbank_version(data_dir=None, bundle_dir=None):
 
 
 def _upgrade_qbank_if_needed(data_dir=None, bundle_dir=None):
-    """Replace only questions and the qbank version after a safe backup."""
+    """Replace bundled questions while preserving local user-authored rows."""
     data_dir = os.path.abspath(data_dir or DATA_DIR)
     bundle_dir = os.path.abspath(bundle_dir or RES_DIR)
     local_db = os.path.join(data_dir, "questions.db")
@@ -234,19 +403,33 @@ def _upgrade_qbank_if_needed(data_dir=None, bundle_dir=None):
     knowledge_points_temporary = None
     knowledge_points_backup = None
     knowledge_points_replaced = False
+    backup_path = None
+    upgrade_failed = False
     try:
-        with open(manifest_path, "r", encoding="utf-8-sig") as handle:
-            manifest = json.load(handle)
+        try:
+            with open(manifest_path, "r", encoding="utf-8-sig") as handle:
+                manifest = json.load(handle)
+        except (OSError, ValueError) as exc:
+            raise ValueError(
+                "包内版本文件损坏，跳过升级：%s" % exc
+            ) from exc
         if not isinstance(manifest, dict):
             raise ValueError("qbank_version.json 格式不正确")
         bundled_version = str(manifest.get("version") or "").strip()
-        expected_questions = int(manifest.get("question_count"))
-        expected_kps = int(manifest.get("knowledge_points"))
-        if not bundled_version or expected_questions < 0 or expected_kps < 0:
+        if not any(char.isdigit() for char in bundled_version):
+            raise ValueError("qbank_version.json 缺少有效版本")
+        try:
+            expected_questions = int(manifest.get("question_count"))
+            expected_kps = int(manifest.get("knowledge_points"))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("qbank_version.json 缺少有效计数") from exc
+        if expected_questions < 0 or expected_kps < 0:
             raise ValueError("qbank_version.json 缺少有效版本或计数")
 
         local_version = _local_qbank_version(local_db)
-        if _version_key(bundled_version) <= _version_key(local_version):
+        if _normalized_version_key(bundled_version) <= _normalized_version_key(
+            local_version
+        ):
             return False
 
         source = sqlite3.connect(bundled_db, timeout=10)
@@ -263,6 +446,16 @@ def _upgrade_qbank_if_needed(data_dir=None, bundle_dir=None):
                 % (expected_questions, bundled_count)
             )
 
+        if not _database_is_writable(local_db):
+            reason = "题库数据库只读或无法获取写入锁"
+            print(
+                "[qbank] 题库升级失败（写入被拒），已回滚并清理临时备份：%s"
+                % reason,
+                flush=True,
+            )
+            _record_qbank_upgrade_result(data_dir, "failed", reason)
+            return False
+
         timestamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         backup_path = os.path.join(
             data_dir,
@@ -275,6 +468,10 @@ def _upgrade_qbank_if_needed(data_dir=None, bundle_dir=None):
             print(
                 "[qbank] 升级中止：题库备份失败，继续使用旧题库：%s" % exc,
                 flush=True,
+            )
+            backup_path = None
+            _record_qbank_upgrade_result(
+                data_dir, "failed", "题库备份失败：%s" % exc
             )
             return False
 
@@ -304,6 +501,7 @@ def _upgrade_qbank_if_needed(data_dir=None, bundle_dir=None):
                     "CREATE TABLE IF NOT EXISTS settings ("
                     "k TEXT PRIMARY KEY, v TEXT)"
                 )
+                local.row_factory = sqlite3.Row
                 local_columns = [
                     row[1] for row in local.execute("PRAGMA table_info(questions)")
                 ]
@@ -313,6 +511,10 @@ def _upgrade_qbank_if_needed(data_dir=None, bundle_dir=None):
                 source = sqlite3.connect(bundled_db, timeout=10)
                 try:
                     source.row_factory = sqlite3.Row
+                    bundled_ids = {
+                        str(row[0])
+                        for row in source.execute("SELECT id FROM questions")
+                    }
                     source_columns = {
                         row[1] for row in source.execute("PRAGMA table_info(questions)")
                     }
@@ -325,7 +527,23 @@ def _upgrade_qbank_if_needed(data_dir=None, bundle_dir=None):
                     old_count = int(
                         local.execute("SELECT COUNT(*) FROM questions").fetchone()[0]
                     )
-                    local.execute("DELETE FROM questions")
+                    user_ids = _user_question_ids(local, bundled_ids)
+                    local_rows = {
+                        str(row["id"]): row
+                        for row in local.execute("SELECT * FROM questions")
+                    }
+                    user_rows = [
+                        tuple(local_rows[qid][column] for column in local_columns)
+                        for qid in sorted(user_ids)
+                        if qid in local_rows
+                    ]
+                    # Snapshot user rows first, then clear the local table so the
+                    # package and preserved rows can be reinserted without
+                    # primary-key overlap. The whole sequence is in this
+                    # transaction and is rolled back on any failure.
+                    for qid in sorted(local_rows):
+                        local.execute("DELETE FROM questions WHERE id=?", (qid,))
+
                     column_sql = ",".join(
                         _quote_identifier(column) for column in insert_columns
                     )
@@ -334,21 +552,45 @@ def _upgrade_qbank_if_needed(data_dir=None, bundle_dir=None):
                         column_sql,
                         placeholders,
                     )
+                    inserted_bundled = 0
+                    conflicts = []
                     rows = source.execute(
                         "SELECT %s FROM questions" % column_sql
                     )
                     for row in rows:
+                        qid = str(row["id"])
+                        if qid in user_ids:
+                            conflicts.append(qid)
+                            continue
                         local.execute(insert_sql, tuple(row))
+                        inserted_bundled += 1
                 finally:
                     source.close()
+
+                user_column_sql = ",".join(
+                    _quote_identifier(column) for column in local_columns
+                )
+                user_placeholders = ",".join("?" for _ in local_columns)
+                user_insert_sql = (
+                    "INSERT INTO questions (%s) VALUES (%s)"
+                    % (user_column_sql, user_placeholders)
+                )
+                for row in user_rows:
+                    local.execute(user_insert_sql, row)
 
                 new_count = int(
                     local.execute("SELECT COUNT(*) FROM questions").fetchone()[0]
                 )
-                if new_count != expected_questions:
+                expected_total = inserted_bundled + len(user_rows)
+                if new_count != expected_total:
                     raise sqlite3.DatabaseError(
-                        "升级后题库计数不一致：期望 %d，实际 %d"
-                        % (expected_questions, new_count)
+                        "升级后题库计数不一致：期望 %d（内置 %d + 用户 %d），实际 %d"
+                        % (
+                            expected_total,
+                            inserted_bundled,
+                            len(user_rows),
+                            new_count,
+                        )
                     )
                 updated = local.execute(
                     "UPDATE settings SET v=? WHERE k=?",
@@ -359,6 +601,10 @@ def _upgrade_qbank_if_needed(data_dir=None, bundle_dir=None):
                         "INSERT INTO settings(k,v) VALUES(?,?)",
                         (QBANK_VERSION_SETTING, bundled_version),
                     )
+                local.execute(
+                    "DELETE FROM settings WHERE k=?",
+                    (QBANK_UPGRADE_RESULT_SETTING,),
+                )
 
                 os.replace(knowledge_points_temporary, local_kp)
                 knowledge_points_temporary = None
@@ -381,16 +627,39 @@ def _upgrade_qbank_if_needed(data_dir=None, bundle_dir=None):
         finally:
             local.close()
 
+        _clear_qbank_upgrade_result(data_dir)
+        if conflicts:
+            shown = "、".join(conflicts[:20])
+            suffix = "（另 %d 道）" % (len(conflicts) - 20) if len(conflicts) > 20 else ""
+            print(
+                "[qbank] 用户题与安装包题号冲突，保留用户题并跳过包内同号题：%s%s"
+                % (shown, suffix),
+                flush=True,
+            )
         print(
-            "[qbank] 题库已升级 %d → %d（本地记录保留）"
-            % (old_count, new_count),
+            "[qbank] 题库已升级 %d → %d（内置 %d，用户自建 %d，本地记录保留）"
+            % (old_count, new_count, inserted_bundled, len(user_rows)),
             flush=True,
         )
         return True
     except Exception as exc:
-        print("[qbank] 升级失败，继续使用旧题库：%s" % exc, flush=True)
+        upgrade_failed = True
+        message = str(exc)
+        if "包内版本文件损坏" in message:
+            print("[qbank] %s" % message, flush=True)
+        else:
+            print("[qbank] 升级失败，继续使用旧题库：%s" % exc, flush=True)
+        _record_qbank_upgrade_result(data_dir, "failed", message)
         return False
     finally:
+        if upgrade_failed:
+            for path in (backup_path, knowledge_points_backup):
+                if not path:
+                    continue
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
         if knowledge_points_temporary:
             try:
                 os.remove(knowledge_points_temporary)

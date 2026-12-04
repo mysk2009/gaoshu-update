@@ -238,9 +238,10 @@ def _latest_results(user_id):
 
 
 def _candidate_pool(user_id, want, exclude_ids=None, mastery_override=None, fresh_override=None,
-                    day_seed=None):
+                    day_seed=None, types=None, levels=None, source_kw=None, wide=False):
     want = clamp_n(want) if want is not None else 8
-    pool_size = min(100, max(20, 2 * want))
+    has_filter = bool(types or levels or source_kw)
+    pool_size = min(400, max(80, 6 * want)) if (has_filter or wide) else min(100, max(20, 2 * want))
     hidden = set(db.hidden_ids(user_id)) if user_id else set()
     exclude = set(exclude_ids or [])
     rows, page = [], 1
@@ -251,6 +252,14 @@ def _candidate_pool(user_id, want, exclude_ids=None, mastery_override=None, fres
         if not batch or len(rows) >= total:
             break
         page += 1
+    if types:
+        wanted = set(types)
+        rows = [r for r in rows if r.get("type") in wanted]
+    if levels:
+        wanted_lv = {int(x) for x in levels}
+        rows = [r for r in rows if int(r.get("level") or 0) in wanted_lv]
+    if source_kw:
+        rows = [r for r in rows if source_kw in str(r.get("source") or "")]
     if mastery_override is not None:
         mastery = dict(mastery_override)
     else:
@@ -321,6 +330,9 @@ def _candidate_pool(user_id, want, exclude_ids=None, mastery_override=None, fres
         item = {
             "id": qid,
             "kp": kp,
+            "type": q.get("type"),
+            "source": str(q.get("source") or "")[:60],
+            "stem": str(q.get("stem") or "")[:80],
             "level": q.get("level"),
             "level_fit": q.get("level_fit"),
             "p_correct": round(p, 3),
@@ -332,7 +344,24 @@ def _candidate_pool(user_id, want, exclude_ids=None, mastery_override=None, fres
         scored.append((score, item, error_kind))
 
     scored.sort(key=lambda x: (-x[0], x[1]["id"]))
-    picked = scored[:pool_size]
+    if wide:
+        buckets = {}
+        for row in scored:
+            buckets.setdefault(int(row[1].get("level") or 0), []).append(row)
+        per_level = max(4, pool_size // max(1, len(buckets)))
+        picked = []
+        for lv in sorted(buckets):
+            picked.extend(buckets[lv][:per_level])
+        if len(picked) < pool_size:
+            taken = {id(row[1]) for row in picked}
+            for row in scored:
+                if id(row[1]) in taken:
+                    continue
+                picked.append(row)
+                if len(picked) >= pool_size:
+                    break
+    else:
+        picked = scored[:pool_size]
     out = []
     for rank_score, c, error_kind in picked:
         c["_rank_score"] = rank_score
@@ -353,21 +382,42 @@ def build_candidates(user_id, want=8, mastery_override=None, fresh_override=None
     return cands
 
 
-def practice_plan(user_id, n=8):
+def practice_plan(user_id, n=8, types=None, levels=None, source_kw=None, order=""):
     """练习单：从候选集里按 tag 配比挑 n 道（gap 优先，其次 review，最后 stretch）。"""
     n = clamp_n(n)
-    cands, total = _candidate_pool(user_id, n)
+    cands, total = _candidate_pool(user_id, n, types=types, levels=levels, source_kw=source_kw,
+                                   wide=(order == "asc"))
     seen = _recent_seen(user_id)
-    order = {"gap": 0, "review": 1, "stretch": 2}
+    tag_order = {"gap": 0, "review": 1, "stretch": 2}
     ranked = sorted(
         cands,
         key=lambda c: (
-            order.get(c["tag"], 3),
+            tag_order.get(c["tag"], 3),
             -c.get("_rank_score", 0.0) if c.get("_error_kind")
             else abs(c["p_correct"] - 0.7) + (0.25 if c["id"] in seen else 0.0),
         ),
     )
-    picked = ranked[:n]
+    if order == "asc":
+        buckets = {}
+        for c in ranked:
+            buckets.setdefault(int(c.get("level") or 0), []).append(c)
+        picked = []
+        level_keys = sorted(buckets)
+        while len(picked) < n and level_keys:
+            progressed = False
+            for lv in level_keys:
+                bucket = buckets.get(lv) or []
+                if not bucket:
+                    continue
+                picked.append(bucket.pop(0))
+                progressed = True
+                if len(picked) >= n:
+                    break
+            if not progressed:
+                break
+        picked.sort(key=lambda c: int(c.get("level") or 0))
+    else:
+        picked = ranked[:n]
     for c in cands:
         c.pop("_rank_score", None)
         c.pop("_error_kind", None)
@@ -380,6 +430,7 @@ def practice_plan(user_id, n=8):
         "available": len(picked),
         "mode": "rules",
         "fallback": True,
+        "filters": {"types": types or [], "levels": levels or [], "source_kw": source_kw or "", "order": order},
     }
 
 

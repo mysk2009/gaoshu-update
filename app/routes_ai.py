@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """AI 路由：全部需要使用者自己的 Key（三个请求头），无 Key 一律降级不报错。"""
 import json
+import re
 from datetime import datetime
 from typing import Optional
 
@@ -36,6 +37,77 @@ def ai_explain(body: ExplainIn, x_llm_key: Optional[str] = Header(None),
     return ai.explain(q, body.hint_level, key, base, model)
 
 
+class MultiSolutionIn(BaseModel):
+    question_id: str
+    count: int = 2
+
+
+@router.post("/api/ai/multi_solution")
+def ai_multi_solution(body: MultiSolutionIn, x_llm_key: Optional[str] = Header(None),
+                      x_llm_base: Optional[str] = Header(None),
+                      x_llm_model: Optional[str] = Header(None)):
+    key, base, model = _key(x_llm_key, x_llm_base, x_llm_model)
+    q = db.get_question(body.question_id)
+    if not q:
+        raise HTTPException(404, "题目不存在")
+    return ai.multi_solution(q, count=body.count, key=key, base=base, model=model)
+
+
+class SaveMultiSolutionIn(BaseModel):
+    question_id: str
+    solutions: list = []
+
+
+@router.post("/api/ai/save_multi_solution")
+def ai_save_multi_solution(body: SaveMultiSolutionIn,
+                           authorization: Optional[str] = Header(None),
+                           x_admin_token: Optional[str] = Header(None)):
+    who = auth.require_editor(authorization, x_admin_token)
+    q = db.get_question(body.question_id)
+    if not q:
+        raise HTTPException(404, "题目不存在")
+    existing = list(q.get("solution") or [])
+    used_methods = set()
+    max_no = 1
+    for line in existing:
+        m = re.match(r"^【解法(\d+)·(.+?)】$", str(line).strip())
+        if m:
+            max_no = max(max_no, int(m.group(1)))
+            used_methods.add(m.group(2))
+    added = []
+    next_no = max_no + 1
+    skipped = []
+    for item in body.solutions or []:
+        method = str((item or {}).get("method") or "").strip()[:20] or "另解"
+        steps = [str(s).strip() for s in ((item or {}).get("steps") or []) if str(s).strip()]
+        if not steps:
+            continue
+        if method in used_methods:
+            skipped.append(method)
+            continue
+        used_methods.add(method)
+        added.append("【解法%d·%s】" % (next_no, method))
+        next_no += 1
+        added.extend(steps)
+    if not added:
+        if skipped:
+            return {
+                "ok": True,
+                "solution_steps": len(existing),
+                "skipped_methods": skipped,
+                "out": q,
+            }
+        raise HTTPException(400, "没有可保存的解法")
+    out = db.update_question(body.question_id, {"solution": existing + added},
+                             actor=who["actor"], role=who["role"])
+    return {
+        "ok": True,
+        "solution_steps": len(existing) + len(added),
+        "skipped_methods": skipped,
+        "out": out,
+    }
+
+
 class Msg(BaseModel):
     role: str
     content: str
@@ -62,6 +134,9 @@ class RecommendIn(BaseModel):
     candidates: list = []
     profile_summary: dict = {}
     want: int = 8
+    mode: str = "profile"
+    plan: str = ""
+    request: str = ""
 
 
 @router.post("/api/ai/recommend")
@@ -70,7 +145,8 @@ def ai_recommend(body: RecommendIn, x_llm_key: Optional[str] = Header(None),
     key, base, model = _key(x_llm_key, x_llm_base, x_llm_model)
     # 让 AI 挑满学生要的道数（最多 30）；规则只在 AI 没挑够时兜底，不再是「AI 挑 8 道 + 规则补一堆」
     want = max(1, min(30, int(body.want or 8)))
-    out = ai.pick(body.candidates, body.profile_summary, key, base, model, want=want)
+    out = ai.pick(body.candidates, body.profile_summary, key, base, model, want=want,
+                  mode=body.mode, plan=body.plan, request=body.request)
     # 双保险：AI 挑出来的必须真的在候选集里
     ids = {c.get("id") for c in body.candidates}
     out["picked"] = [p for p in out.get("picked", []) if p.get("id") in ids]

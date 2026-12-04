@@ -242,9 +242,15 @@ def post_practice_reasons(body: PracticeReasonsIn, authorization: Optional[str] 
 
 @router.get("/api/recommend")
 def get_recommend(user_id: Optional[str] = None, n: int = 8,
+                  types: str = "", levels: str = "", source_kw: str = "", order: str = "",
                   authorization: Optional[str] = Header(None)):
     user_id = auth.scope_user(authorization, user_id, strict_claim=True)
-    plan = recommend.practice_plan(user_id, n)
+    type_list = [t.strip() for t in (types or "").split(",") if t.strip()]
+    level_list = [int(x) for x in (levels or "").split(",") if x.strip().isdigit()]
+    plan = recommend.practice_plan(user_id, n, types=type_list or None,
+                                   levels=level_list or None,
+                                   source_kw=(source_kw or "").strip() or None,
+                                   order=(order or "").strip())
     return plan
 
 

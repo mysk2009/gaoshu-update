@@ -8,8 +8,8 @@
     },
     {
       "path": "app/ai.py",
-      "sha256": "dba8452d629f586fed1cb3030229692bef05520fd3be0be3609dc2079e5fc346",
-      "size": 151503,
+      "sha256": "4382bed54051af57a361659cdcb7c49eec15d11fa5aa6b6e2be29bb5b4468f82",
+      "size": 155020,
       "url": "https://gaoshu-update.onrender.com/app/ai.py"
     },
     {
@@ -92,8 +92,8 @@
     },
     {
       "path": "app/paths.py",
-      "sha256": "c1dd17e3a6e2fc33e90d222fd0ff1f6125dd35d5fee24c78b9db35317c09b273",
-      "size": 15459,
+      "sha256": "acc06f68ce49ac34f08c4e84c702e04b082a1aaf85c6c91ed6a7e7cb136b0b39",
+      "size": 25495,
       "url": "https://gaoshu-update.onrender.com/app/paths.py"
     },
     {
@@ -104,8 +104,8 @@
     },
     {
       "path": "app/pdf_import.py",
-      "sha256": "5fae419a7a8e31d420bc39476796169e1f80b9be0d3bcb21b96fea930bd90ebf",
-      "size": 27070,
+      "sha256": "51547f9a9c218518d3882ab1b262f453c12c9de35fc21c7c08c6837c26964dd0",
+      "size": 35403,
       "url": "https://gaoshu-update.onrender.com/app/pdf_import.py"
     },
     {
@@ -116,8 +116,8 @@
     },
     {
       "path": "app/recommend.py",
-      "sha256": "ccfc409a0bca75cd904c02f2cc73a1b54f4567ac40b8290bd7a74e3c759b5493",
-      "size": 19288,
+      "sha256": "1daac5c18a5e3d8477a76d8e75b415fdf9cb909058f2ddbc31c694e8bb7e8ffd",
+      "size": 21455,
       "url": "https://gaoshu-update.onrender.com/app/recommend.py"
     },
     {
@@ -134,8 +134,8 @@
     },
     {
       "path": "app/routes_ai.py",
-      "sha256": "0c48b1f88fb7ff3623df065f17af6d28324cb311fa81967defb3ca0a5f7e394e",
-      "size": 31780,
+      "sha256": "e8e2aa4bb4dc2d52f81f7e75b4b1de7d1f23479e3723a39ae1b339ed29f9d23a",
+      "size": 34407,
       "url": "https://gaoshu-update.onrender.com/app/routes_ai.py"
     },
     {
@@ -146,8 +146,8 @@
     },
     {
       "path": "app/routes_bank.py",
-      "sha256": "bc1621a45da300e32da91f896a39ae13a6862d4bbe4bbd32a6dad312d68d0947",
-      "size": 12547,
+      "sha256": "5637d271df320d8ff2793f3f08efac14cc3ece6114560c2ef8ed894970e65c46",
+      "size": 13022,
       "url": "https://gaoshu-update.onrender.com/app/routes_bank.py"
     },
     {
@@ -182,8 +182,8 @@
     },
     {
       "path": "app/routes_qbank.py",
-      "sha256": "e3bf6abbad4a241ed82516b560100c063237ab0129b56e948915474fabf0b9a4",
-      "size": 28250,
+      "sha256": "e318c5ee38146d1972b3d27706b22228e83ffd54424dd4e27d56819c9d27a878",
+      "size": 28801,
       "url": "https://gaoshu-update.onrender.com/app/routes_qbank.py"
     },
     {
@@ -589,10 +589,10 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf"
     },
     {
-      "path": "web/dist/assets/index-CjX-UEE8.js",
-      "sha256": "4fe5697e4d9e476ffecf3e2e86ee2a7370d23836143ecb13bc38b6e92aafab16",
-      "size": 969494,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-CjX-UEE8.js"
+      "path": "web/dist/assets/index-NxGyPFDL.js",
+      "sha256": "5c06e16134a46f67f4ad574e0cdf3037edc0df341d4c5d8369998bfaf187c24a",
+      "size": 977738,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-NxGyPFDL.js"
     },
     {
       "path": "web/dist/assets/index-tjBkZM7s.css",
@@ -1304,9 +1304,9 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "c84598622e975f7fb4ea8f0f8e4607ff617220a0a02e85c8ae0c99ab6e05198b",
+      "sha256": "ac956eb873e18827c4db03269cabfd75b73cbf30781b3c75ba820e1550f80077",
       "size": 694,
-      "url": "https://cdn.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/index.html?v=c8459862"
+      "url": "https://cdn.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/index.html?v=ac956eb8"
     }
   ],
   "generated_at": "",

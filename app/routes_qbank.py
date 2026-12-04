@@ -11,7 +11,7 @@ import requests
 from fastapi import APIRouter, Header, HTTPException, Query
 from pydantic import BaseModel
 
-from app import auth, db, qbank_images
+from app import auth, db, paths, qbank_images
 
 
 router = APIRouter()
@@ -714,6 +714,24 @@ def qbank_status(
 def qbank_version():
     """Lightweight polling endpoint shared by the question-bank pages."""
     return db.qbank_version()
+
+
+@router.get("/api/qbank/upgrade_status")
+def qbank_upgrade_status():
+    """Return a startup qbank-upgrade failure so the UI can surface it."""
+    return paths.qbank_upgrade_status()
+
+
+@router.post("/api/qbank/upgrade_retry")
+def qbank_upgrade_retry():
+    """Retry the packaged qbank upgrade from the first-run UI."""
+    changed = paths._upgrade_qbank_if_needed()
+    status = paths.qbank_upgrade_status()
+    return {
+        **status,
+        "changed": bool(changed),
+        "total": int(db.count_questions(student_view=False)),
+    }
 
 
 @router.post("/api/qbank/apply_global")
