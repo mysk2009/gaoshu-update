@@ -36,6 +36,7 @@ USER_AGENT = "GaoshuTiku-Updater/1"
 DOWNLOAD_IDLE_TIMEOUT_SECONDS = 90
 STATUS_STALE_TIMEOUT_SECONDS = 10 * 60
 STATUS_LOCK_TIMEOUT_SECONDS = 0.25
+DEFAULT_MANIFEST_URL = "https://gaoshu-update.onrender.com/latest.json"
 
 _log = logging.getLogger("gaoshu.updater")
 _install_root_override = None
@@ -316,10 +317,10 @@ def load_config():
     if not isinstance(raw, dict):
         raw = {}
     manifest_url = (
-        os.environ.get("GS_UPDATE_MANIFEST_URL")
-        or raw.get("manifest_url")
-        or ""
-    ).strip()
+        (os.environ.get("GS_UPDATE_MANIFEST_URL") or "").strip()
+        or str(raw.get("manifest_url") or "").strip()
+        or DEFAULT_MANIFEST_URL
+    )
     return {
         "manifest_url": manifest_url,
         "auto_check": bool(raw.get("auto_check", True)),

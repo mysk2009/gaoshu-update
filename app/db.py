@@ -1532,6 +1532,9 @@ def topics():
         meta_rows = c.execute("SELECT source, type, COUNT(*) n FROM questions "
                               "WHERE deleted_at IS NULL AND proof_state='rendered' "
                               "GROUP BY source, type").fetchall()
+        question_count = int(
+            c.execute("SELECT COUNT(*) FROM questions").fetchone()[0]
+        )
     per_kp_lv, per_kp = {}, {}
     for r in lv_rows:
         kp = r["kp_main"]
@@ -1601,6 +1604,7 @@ def topics():
         "types": [{"type": k, "count": v} for k, v in sorted(type_count.items(), key=lambda x: -x[1])],
         "level_hist": hist_json(total_lv),
         "total": sum(total_lv),
+        "question_count": question_count,
         "practice_counts": practice_counts(),
     }
 

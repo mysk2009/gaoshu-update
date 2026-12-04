@@ -26,8 +26,8 @@
     },
     {
       "path": "app/db.py",
-      "sha256": "e19adb3d933ce798883b99bcf46e59dec6e14ee889d5c456c0fcafc4217fdd82",
-      "size": 146650,
+      "sha256": "9c29baffb184a897a2e2e4c15e17a0917e3e7f4a1fad6e840254b1caa6ba97e5",
+      "size": 146802,
       "url": "https://gaoshu-update.onrender.com/app/db.py"
     },
     {
@@ -92,8 +92,8 @@
     },
     {
       "path": "app/paths.py",
-      "sha256": "7d6f337f4fbb76f3ce547730c37799017dfd4784184232d012c4badbec78af47",
-      "size": 3355,
+      "sha256": "c1dd17e3a6e2fc33e90d222fd0ff1f6125dd35d5fee24c78b9db35317c09b273",
+      "size": 15459,
       "url": "https://gaoshu-update.onrender.com/app/paths.py"
     },
     {
@@ -230,8 +230,8 @@
     },
     {
       "path": "remote_update.py",
-      "size": 37847,
-      "sha256": "2027ea42c008a9fc85a5d70e06b8e16a32c9c457f761633414c3dabcbbe996b6",
+      "size": 37958,
+      "sha256": "4d00e7d1bec9e1dd5298e9a93a9fe3cc0d3854fc208568edc3624673864a6923",
       "url": "https://gaoshu-update.onrender.com/remote_update.py"
     },
     {
@@ -589,10 +589,10 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf"
     },
     {
-      "path": "web/dist/assets/index-D_GTuejz.js",
-      "sha256": "b7a310fd9f41be4f2b4c4e1f982d0875f42ff52a3829c3edfd5fb19ba7379758",
-      "size": 969402,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-D_GTuejz.js"
+      "path": "web/dist/assets/index-CjX-UEE8.js",
+      "sha256": "4fe5697e4d9e476ffecf3e2e86ee2a7370d23836143ecb13bc38b6e92aafab16",
+      "size": 969494,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-CjX-UEE8.js"
     },
     {
       "path": "web/dist/assets/index-tjBkZM7s.css",
@@ -1304,9 +1304,9 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "171e1d7b506d4a9297f58d4d4582d211964f956238df849ca5ee48810c1de3a5",
+      "sha256": "c84598622e975f7fb4ea8f0f8e4607ff617220a0a02e85c8ae0c99ab6e05198b",
       "size": 694,
-      "url": "https://cdn.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/index.html?v=171e1d7b"
+      "url": "https://cdn.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/index.html?v=c8459862"
     }
   ],
   "generated_at": "",
