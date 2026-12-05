@@ -33,7 +33,7 @@ from xml.etree import ElementTree as ET
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app import db, mathnorm, paths  # noqa: E402
+from app import db, formula_check, mathnorm, paths  # noqa: E402
 from app.kp_alias import normalize_kp  # noqa: E402
 
 _log = logging.getLogger("uvicorn.error")
@@ -275,7 +275,7 @@ def mixed_formula_delimiter_warning(
     return "；".join(parts)
 
 
-SOLUTION_FORMULA_PENDING_NOTE = "解析公式待修，可用 AI 修公式"
+SOLUTION_FORMULA_PENDING_NOTE = "解析公式残缺或粘连，需人工校正（可用 AI 修公式）"
 
 
 def stem_formula_blocking_reason(stem):
@@ -311,6 +311,8 @@ def solution_formula_pending_note(solution="", math_report=None):
     if isinstance(solution, (list, tuple)):
         solution = "\n".join(str(step or "") for step in solution)
     if formula_warning(solution=solution):
+        return SOLUTION_FORMULA_PENDING_NOTE
+    if formula_check.looks_collapsed(solution):
         return SOLUTION_FORMULA_PENDING_NOTE
     result = ((math_report or {}).get("fields") or {}).get("solution") or {}
     if not result.get("ok", True):

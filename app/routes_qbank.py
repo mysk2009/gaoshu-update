@@ -35,11 +35,21 @@ def _level_of(question_id):
     return level if 0 <= level <= 5 else None
 
 
-def qbank_upload_attempts(user_id):
+def qbank_upload_attempts(user_id, after_attempt_id=0):
     """Prepare local attempts for qbank upload, leaving student questions local."""
     items = []
     level_cache = {}
-    for row in db.attempts_of(user_id, limit=1000000):
+    try:
+        after_attempt_id = max(0, int(after_attempt_id or 0))
+    except (TypeError, ValueError):
+        after_attempt_id = 0
+    with db.conn() as connection:
+        rows = connection.execute(
+            "SELECT * FROM attempts WHERE user_id=? AND id>? ORDER BY id DESC",
+            (user_id, after_attempt_id),
+        ).fetchall()
+    for raw_row in rows:
+        row = dict(raw_row)
         if str(row.get("question_id") or "").startswith("STU-"):
             continue
         qid = row["question_id"]
@@ -90,7 +100,7 @@ def qbank_auto_upload_manual(
     user_id = auth.user_id_from(authorization)
     if user_id is None:
         raise HTTPException(401, "请先登录")
-    return auto_upload.mark_manual_success(body.count)
+    return auto_upload.mark_manual_success(user_id, body.count)
 
 
 class PublishNowIn(BaseModel):

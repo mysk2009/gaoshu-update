@@ -36,6 +36,20 @@ HEADER_FOOTER_RE = re.compile(
     r"(?:题解|习题|试题|一题多解|上册|下册)[^\n]{0,20}$",
     re.I,
 )
+COVER_META_RE = re.compile(
+    r"^\s*(?:"
+    r"共\s*\d+\s*(?:题|道)\b"
+    r"|(?:姓名|学号|班级|得分)\s*[:：]"
+    r"|(?:说明|考试说明|注意事项)\s*[:：]"
+    r"|解答题须写出必要步骤"
+    r"|.*答案与解析见第\s*\d+"
+    r"|.*(?:本卷覆盖|建议用时|满分\s*\d+(?:\.\d+)?\s*分)"
+    r")",
+    re.I,
+)
+SECTION_LABEL_RE = re.compile(
+    r"^\s*(?:试题部分|答案与解析|参考答案(?:与解析)?)\s*$"
+)
 PAGE_MARKER_RE = re.compile(r"^\s*\d{1,4}\s*/\s*\d{1,4}\s*$")
 ONLY_PAGE_NUMBER_RE = re.compile(r"^\s*\d{1,3}\s*$")
 FOOTER_META_RE = re.compile(
@@ -74,6 +88,17 @@ def _pages_text(doc):
     return [page.get_text("text") or "" for page in doc]
 
 
+def _coordinate_page_text(page):
+    """Read PDF blocks by visual position instead of content-stream order."""
+    blocks = [
+        block
+        for block in page.get_text("blocks", sort=False)
+        if len(block) > 4 and str(block[4] or "").strip()
+    ]
+    blocks.sort(key=lambda block: ((block[1] + block[3]) / 2, block[0]))
+    return "\n".join(str(block[4]).strip() for block in blocks)
+
+
 def _clean_text(value, strip_numbers=True, strip_footer=True):
     """去掉 PDF 页眉页脚、题目系统标签和行首题号。"""
     text = str(value or "").replace("\r\n", "\n").replace("\r", "\n")
@@ -83,7 +108,11 @@ def _clean_text(value, strip_numbers=True, strip_footer=True):
         line = raw.strip()
         if not line:
             continue
-        if HEADER_FOOTER_RE.search(line):
+        if (
+            HEADER_FOOTER_RE.search(line)
+            or COVER_META_RE.match(line)
+            or SECTION_LABEL_RE.match(line)
+        ):
             continue
         if strip_footer and (
             FOOTER_META_RE.match(line) or FOOTER_KP_LINE_RE.match(line)
@@ -191,9 +220,11 @@ def _starts_question(page_lines, lines, line_index, lookahead=3):
     return False
 
 
-def _read_pages(path):
+def _read_pages(path, coordinate_order=False):
     try:
         with pymupdf.open(path) as doc:
+            if coordinate_order:
+                return [_coordinate_page_text(page) for page in doc]
             return _pages_text(doc)
     except Exception as exc:  # noqa: BLE001 - 上传文件不可读时给 400
         raise ValueError("PDF 文件无法读取，请确认文件完整") from exc
@@ -275,8 +306,11 @@ def extract_blocks(path, pages=None):
     return out
 
 
-def _split_answer_section(pages):
-    """返回 (题目部分页, {题号: 答案+解析原文}, 是否识别到答案区)。"""
+def _split_answer_section(pages, include_backtracking=False):
+    """返回 (题目部分页, {题号: 答案+解析原文}, 是否识别到答案区)。
+
+    ``include_backtracking=True`` 时再返回标准文本顺序中是否出现过题号回退。
+    """
     page_lines = [
         list(page) if isinstance(page, (list, tuple)) else str(page).splitlines()
         for page in pages
@@ -295,7 +329,8 @@ def _split_answer_section(pages):
             start_at = index
             break
     if start_at is None:
-        return pages, {}, False
+        result = (pages, {}, False)
+        return result + (False,) if include_backtracking else result
 
     body_lines = [[] for _ in page_lines]
     for page_no, _line_no, line in flat[:start_at]:
@@ -305,6 +340,7 @@ def _split_answer_section(pages):
     current_no = None
     current = []
     last_no = 0
+    backtracked = False
     for _page_no, _line_no, line in flat[start_at + 1:]:
         text = line.strip()
         if (
@@ -317,7 +353,18 @@ def _split_answer_section(pages):
         if match:
             number = int(match.group(1))
             body_text = QUESTION_START_RE.sub("", text, count=1).strip()
-            is_new_item = number != last_no and (len(body_text) == 0 or len(body_text) >= 3)
+            # 答案区必须按题号向前推进。公式碎片里也可能出现“1)”“2)”，
+            # 不能让它回退并覆盖前面真实答案。
+            is_new_item = (
+                number > last_no
+                and (len(body_text) == 0 or len(body_text) >= 3)
+            )
+            if (
+                number
+                and number <= last_no
+                and (len(body_text) == 0 or len(body_text) >= 3)
+            ):
+                backtracked = True
             if is_new_item:
                 if current_no is not None and current:
                     entries[current_no] = "\n".join(current).strip()
@@ -330,12 +377,14 @@ def _split_answer_section(pages):
     if current_no is not None and current:
         entries[current_no] = "\n".join(current).strip()
     if len(entries) < 2:
-        return pages, {}, False
+        result = (pages, {}, False)
+        return result + (backtracked,) if include_backtracking else result
     if any(isinstance(page, (list, tuple)) for page in pages):
         body_pages = body_lines
     else:
         body_pages = ["\n".join(lines) for lines in body_lines]
-    return body_pages, entries, True
+    result = (body_pages, entries, True)
+    return result + (backtracked,) if include_backtracking else result
 
 
 def _keep_leading_text(question, block):
@@ -887,7 +936,16 @@ def _rule_entries(blocks, filename, answer_entries=None):
 def preview_file(path, filename, key="", base=None, model=None):
     """解析 PDF 并返回与 JSON/CSV preview 相同的结构。"""
     pages = _read_pages(path)
-    body_pages, answer_entries, found_answers = _split_answer_section(pages)
+    body_pages, answer_entries, found_answers, backtracked = (
+        _split_answer_section(pages, include_backtracking=True)
+    )
+    if found_answers and backtracked:
+        ordered_pages = _read_pages(path, coordinate_order=True)
+        _ordered_body, ordered_entries, ordered_found, _ordered_backtracked = (
+            _split_answer_section(ordered_pages, include_backtracking=True)
+        )
+        if ordered_found and len(ordered_entries) >= len(answer_entries):
+            answer_entries = ordered_entries
     blocks = extract_blocks(path, pages=body_pages)
     key = str(key or "").strip()
     kps = list(db.load_kps().keys())

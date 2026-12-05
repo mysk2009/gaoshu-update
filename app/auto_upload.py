@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Daily, best-effort upload of the local user's qbank attempts."""
+"""Incremental, best-effort upload of the local user's qbank attempts."""
 from __future__ import annotations
 
 import json
@@ -15,7 +15,7 @@ from typing import Any
 
 import requests
 
-from app import paths
+from app import db, paths
 
 
 DEFAULT_SYNC_ADDRESS = "https://gaoshu-cloud.onrender.com"
@@ -25,6 +25,7 @@ DEFAULT_DELAY_SECONDS = 10
 
 logger = logging.getLogger("gaoshu.auto_upload")
 _logger_lock = threading.Lock()
+_status_lock = threading.Lock()
 _worker_lock = threading.Lock()
 _worker_thread: threading.Thread | None = None
 
@@ -65,10 +66,6 @@ def _now() -> datetime:
     return datetime.now().astimezone()
 
 
-def _today() -> str:
-    return _now().strftime("%Y-%m-%d")
-
-
 def _read_json(path: str) -> dict[str, Any]:
     try:
         with open(path, encoding="utf-8") as handle:
@@ -98,26 +95,63 @@ def _write_json(path: str, payload: dict[str, Any]) -> None:
 
 def read_status() -> dict[str, Any]:
     payload = _read_json(_status_path())
-    return payload or {"ok": None}
-
-
-def _write_status(*, ok: bool, count: int, error: str = "") -> dict[str, Any]:
-    now = _now()
-    payload: dict[str, Any] = {
-        "last_date": now.strftime("%Y-%m-%d"),
-        "last_at": now.isoformat(timespec="seconds"),
-        "ok": bool(ok),
-        "count": max(0, int(count or 0)),
-    }
-    if error:
-        payload["error"] = error[:300]
-    _write_json(_status_path(), payload)
+    payload = payload or {"ok": None}
+    try:
+        last_attempt_id = int(payload.get("last_attempt_id") or 0)
+    except (TypeError, ValueError):
+        last_attempt_id = 0
+    payload["last_attempt_id"] = max(0, last_attempt_id)
     return payload
 
 
-def mark_manual_success(count: int) -> dict[str, Any]:
-    """Keep manual submission and automatic submission on the same daily throttle."""
-    return _write_status(ok=True, count=max(0, int(count or 0)))
+def _write_status(
+    *,
+    ok: bool,
+    count: int,
+    error: str = "",
+    last_attempt_id: int | None = None,
+) -> dict[str, Any]:
+    now = _now()
+    with _status_lock:
+        previous = read_status()
+        try:
+            watermark = int(previous.get("last_attempt_id") or 0)
+        except (TypeError, ValueError):
+            watermark = 0
+        if last_attempt_id is not None:
+            watermark = max(watermark, max(0, int(last_attempt_id)))
+        payload: dict[str, Any] = {
+            "last_date": now.strftime("%Y-%m-%d"),
+            "last_at": now.isoformat(timespec="seconds"),
+            "ok": bool(ok),
+            "count": max(0, int(count or 0)),
+            "last_attempt_id": watermark,
+        }
+        if error:
+            payload["error"] = error[:300]
+        _write_json(_status_path(), payload)
+    return payload
+
+
+def _max_attempt_id(user_id: int) -> int:
+    with db.conn() as connection:
+        row = connection.execute(
+            "SELECT MAX(id) AS max_id FROM attempts WHERE user_id=?",
+            (user_id,),
+        ).fetchone()
+    try:
+        return max(0, int(row["max_id"] or 0)) if row else 0
+    except (TypeError, ValueError):
+        return 0
+
+
+def mark_manual_success(user_id: int, count: int) -> dict[str, Any]:
+    """Advance the shared upload watermark after a manual submission succeeds."""
+    return _write_status(
+        ok=True,
+        count=max(0, int(count or 0)),
+        last_attempt_id=_max_attempt_id(user_id),
+    )
 
 
 def _client_state() -> dict[str, Any]:
@@ -179,10 +213,6 @@ def _resolve_identity() -> dict[str, Any] | None:
 def _upload_once() -> None:
     _configure_logger()
     current = read_status()
-    if current.get("last_date") == _today():
-        logger.info("[auto-upload] 今天已传过，跳过")
-        return
-
     identity = _resolve_identity()
     if identity is None:
         logger.info("[auto-upload] 没有可用的本机用户，跳过")
@@ -190,8 +220,19 @@ def _upload_once() -> None:
     # Import lazily to avoid a routes_qbank <-> auto_upload module cycle.
     from app.routes_qbank import qbank_upload_attempts
 
-    attempts = qbank_upload_attempts(identity["user_id"])
+    try:
+        last_attempt_id = int(current.get("last_attempt_id") or 0)
+    except (TypeError, ValueError):
+        last_attempt_id = 0
+    attempts = qbank_upload_attempts(
+        identity["user_id"],
+        after_attempt_id=max(0, last_attempt_id),
+    )
     count = len(attempts)
+    if not attempts:
+        logger.info("[auto-upload] 无新增，跳过")
+        return
+
     accepted = 0
     try:
         headers = {"Content-Type": "application/json"}
@@ -199,13 +240,10 @@ def _upload_once() -> None:
             headers["X-Class-Secret"] = identity["secret"]
         session = requests.Session()
         try:
-            if not attempts:
-                batches = [[]]
-            else:
-                batches = [
-                    attempts[index:index + BATCH_SIZE]
-                    for index in range(0, len(attempts), BATCH_SIZE)
-                ]
+            batches = [
+                attempts[index:index + BATCH_SIZE]
+                for index in range(0, len(attempts), BATCH_SIZE)
+            ]
             for batch in batches:
                 nickname = (identity.get("nickname") or "").strip()[:12]
                 payload = {
@@ -235,7 +273,12 @@ def _upload_once() -> None:
         logger.exception("[auto-upload] 上传失败：%s", message)
         return
 
-    _write_status(ok=True, count=count)
+    max_attempt_id = max(int(item["attempt_id"]) for item in attempts)
+    _write_status(
+        ok=True,
+        count=count,
+        last_attempt_id=max_attempt_id,
+    )
     logger.info("[auto-upload] 上传 %d 条，成功（云端接受 %d 条）", count, accepted)
 
 

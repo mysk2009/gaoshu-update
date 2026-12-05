@@ -93,6 +93,8 @@ PROMPT = r"""逐题转录图片中页面上已经印出的全部内容，只输�
 {"questions":[{"number":"题号","stem":"题干","options":{"A":"选项内容"},"answer":"最终答案","solution":"页面上的解法/解答原文","kp_main":"页面标注的知识点","level":2,"note":"其他备注"}]}
 
 必须遵守：
+0. 题目页和答案/解析页都要逐题输出。答案页没有重印题干时也必须保留该题号，
+   stem 填页面上的知识点标题；没有标题就填空字符串，绝不能因此返回空数组。
 1. 分数一律使用 \frac{分子}{分母}，例如 \frac{\pi}{2}；禁止使用 dfrac 和 tfrac
    这两种 display/text 分式命令。
 2. 运算符必须照页面原样转录：页面上印了什么就写什么，有减号写 -，有加号写 +，什么都没有才是隐式乘法（因子直接并排）。严禁自己补加或删除任何运算符。
@@ -728,8 +730,6 @@ def _normalize_question(item):
     if not isinstance(item, dict):
         return None
     stem = str(item.get("stem") or "").strip()
-    if not stem:
-        return None
     options = item.get("options")
     if not isinstance(options, dict):
         options = {}
@@ -750,6 +750,10 @@ def _normalize_question(item):
     answer = str(item.get("answer") or "").strip()
     if not answer:
         answer = _extract_prefixed_answer(solution_text)
+    # 答案/解析页通常不会重印题干。保留这种按题号回填的行，
+    # 后续 _merge_answer_pages 会把它合并到前面已有题目；全空项才丢弃。
+    if not stem and not answer and not solution_text:
+        return None
     raw_kp = item.get("kp_main")
     if raw_kp in (None, ""):
         raw_kp = item.get("knowledge_point") or item.get("knowledge") or item.get("知识点")
@@ -1688,8 +1692,10 @@ def _dedup_questions(questions):
     for question in questions:
         number = re.sub(r"\s+", " ", question.get("number") or "").strip()
         stem = re.sub(r"\s+", " ", question.get("stem") or "").strip()
-        key = (number, stem)
-        if not stem or key in seen:
+        answer = str(question.get("answer") or "").strip()
+        solution = str(question.get("solution") or "").strip()
+        key = (number, stem, answer, solution)
+        if (not stem and not answer and not solution) or key in seen:
             continue
         seen.add(key)
         output.append(question)
