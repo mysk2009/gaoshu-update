@@ -207,10 +207,11 @@ def _upload_once() -> None:
                     for index in range(0, len(attempts), BATCH_SIZE)
                 ]
             for batch in batches:
+                nickname = (identity.get("nickname") or "").strip()[:12]
                 payload = {
                     "class_code": identity["class_code"],
                     "device_uuid": identity["device_uuid"],
-                    "nickname": identity["nickname"],
+                    "nickname": nickname,
                     "app_version": "1.10",
                     "student_no": identity["student_no"],
                     "real_name": identity["real_name"],
