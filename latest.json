@@ -589,10 +589,10 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf"
     },
     {
-      "path": "web/dist/assets/index-Cjx2XBLb.js",
-      "sha256": "c5a641cbf2930bc2db76fe893cdbca3b744695694fcb00598c3247dfee600140",
-      "size": 991702,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-Cjx2XBLb.js"
+      "path": "web/dist/assets/index-9d255p3c.js",
+      "sha256": "ccd373f80830c753c1543725663d90eef6f4729b8abcb6cb3813b2a26f4638d9",
+      "size": 992753,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-9d255p3c.js"
     },
     {
       "path": "web/dist/assets/index-Cswcq6v8.css",
@@ -1304,7 +1304,7 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "256408070887501c7c22e642ba51105c399754954415bcc89077ec7bb2e0b2cd",
+      "sha256": "5954163ea2169c6e00d763648452c87c89172d5a03ad08da45b06ce9740f41a5",
       "size": 694,
       "url": "https://gaoshu-update.onrender.com/web/dist/index.html"
     }
