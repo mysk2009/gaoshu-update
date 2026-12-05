@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pymupdf
 import requests
 
-from app import ai, autolevel, db, import_csv, pdf_images
+from app import ai, db, import_csv, pdf_images
 from app.kp_alias import normalize_kp
 
 
@@ -36,18 +36,6 @@ HEADER_FOOTER_RE = re.compile(
     r"(?:题解|习题|试题|一题多解|上册|下册)[^\n]{0,20}$",
     re.I,
 )
-COVER_META_RE = re.compile(
-    r"^\s*(?:(?:姓名|学号|班级|得分)\s*[:：]"
-    r"|(?:说明|考试说明|注意事项)\s*[:：]"
-    r"|共\s*\d+\s*(?:题|道)"
-    r"|满分\s*\d+(?:\.\d+)?\s*分"
-    r"|建议用时)"
-    r"|^\s*高等数学[^\n]{0,30}测试卷\s*$"
-    r"|^\s*解答题须写出必要步骤"
-    r"|^\s*答案与解析见第"
-    r"|^\s*试题部分\s*$",
-    re.I,
-)
 PAGE_MARKER_RE = re.compile(r"^\s*\d{1,4}\s*/\s*\d{1,4}\s*$")
 ONLY_PAGE_NUMBER_RE = re.compile(r"^\s*\d{1,3}\s*$")
 FOOTER_META_RE = re.compile(
@@ -58,12 +46,6 @@ FOOTER_KP_RE = re.compile(
 )
 FOOTER_KP_LINE_RE = re.compile(r"^\s*知识点\s*[:：][^\n]*$")
 ANSWER_MARKER_RE = re.compile(r"答案\s*[:：]")
-ANSWER_SECTION_RE = re.compile(
-    r"^\s*(?:参考答案|答案与解析|答案和解析|答案解析|习题答案|课后答案|练习答案|"
-    r"课本答案|习题解答|习题解析|详细解答|参考答案与解析|参考答案与详解|"
-    r"解答与提示|答案速查)\s*[:：]?\s*$"
-)
-ANSWER_SECTION_MIN_CHARS = 800
 CHINESE_RE = re.compile(r"[\u3400-\u9fff]")
 MATH_SIGNAL_RE = re.compile(r"\\[A-Za-z]+|[\^_=<>≤≥→+\-*/]")
 PDF_AI_WORKERS = 4
@@ -72,8 +54,6 @@ PDF_AI_RETRY_DELAY = 0.5
 PDF_AI_TIMEOUT = 90
 PDF_AI_MAX_TOKENS = 4096
 PDF_AI_FAILED_REASON = "AI 结构化失败（已重试 3 次）"
-PDF_FIELD_FILL_BATCH_SIZE = 8
-PDF_FIELD_FILL_WORKERS = 3
 HEADER_SCAN_LINES = 3
 MATH_FRAGMENT_RE = re.compile(r"(?<!\\)\$(?!\$)(.+?)(?<!\\)\$(?!\$)", re.S)
 PSEUDO_LATEX_RULES = (
@@ -88,11 +68,6 @@ def _pages_text(doc):
     return [page.get_text("text") or "" for page in doc]
 
 
-def _layout_page_text(page):
-    """Read text lines in visual order, not PDF content-stream order."""
-    return page.get_text("text", sort=True) or ""
-
-
 def _clean_text(value, strip_numbers=True, strip_footer=True):
     """去掉 PDF 页眉页脚、题目系统标签和行首题号。"""
     text = str(value or "").replace("\r\n", "\n").replace("\r", "\n")
@@ -102,7 +77,7 @@ def _clean_text(value, strip_numbers=True, strip_footer=True):
         line = raw.strip()
         if not line:
             continue
-        if HEADER_FOOTER_RE.search(line) or COVER_META_RE.match(line):
+        if HEADER_FOOTER_RE.search(line):
             continue
         if strip_footer and (
             FOOTER_META_RE.match(line) or FOOTER_KP_LINE_RE.match(line)
@@ -187,7 +162,7 @@ _MATH_WORDS = {
 }
 
 
-def _starts_question(page_lines, lines, line_index, lookahead=5):
+def _starts_question(page_lines, lines, line_index, lookahead=3):
     """这个“题号行”到底是新题的开头，还是解答里被误认的分母？
 
     看它后面几行有没有中文。真题干后面一定有文字；分式碎片后面只有符号。
@@ -207,44 +182,16 @@ def _starts_question(page_lines, lines, line_index, lookahead=5):
         prose = [word for word in words if word not in _MATH_WORDS]
         if len(prose) >= 2:
             return True
-    probe_text = "\n".join(probe)
-    if (
-        len(CHINESE_RE.findall(probe_text)) <= 2
-        and re.search(
-            r"\b(?:arcsin|arccos|arctan|sin|cos|tan|ln|lim|dx|dy|dt)\b"
-            r"|[∫∑√]",
-            probe_text,
-            re.I,
-        )
-    ):
-        return True
     return False
 
 
-def _read_pages(path):
+def extract_blocks(path):
+    """切出按题号起始的文本块，并给每块一个稳定顺序行号。"""
     try:
         with pymupdf.open(path) as doc:
-            return _pages_text(doc)
+            pages = _pages_text(doc)
     except Exception as exc:  # noqa: BLE001 - 上传文件不可读时给 400
         raise ValueError("PDF 文件无法读取，请确认文件完整") from exc
-
-
-def _read_layout_pages(path):
-    try:
-        with pymupdf.open(path) as doc:
-            return [_layout_page_text(page) for page in doc]
-    except Exception as exc:  # noqa: BLE001 - uploaded file must not crash API
-        raise ValueError("PDF 文件无法读取，请确认文件完整") from exc
-
-
-def extract_blocks(path, pages=None):
-    """切出按题号起始的文本块，并给每块一个稳定顺序行号。"""
-    if pages is None:
-        pages = _read_pages(path)
-    pages = [
-        page if isinstance(page, str) else "\n".join(str(line) for line in page)
-        for page in pages
-    ]
     total_chars = sum(len(text) for text in pages)
     if total_chars < 200:
         raise ValueError(NO_TEXT_MESSAGE)
@@ -313,71 +260,6 @@ def extract_blocks(path, pages=None):
     return out
 
 
-def _split_answer_section(pages):
-    """返回 (题目部分页, {题号: 答案+解析原文}, 是否识别到答案区)。"""
-    page_lines = [
-        list(page) if isinstance(page, (list, tuple)) else str(page).splitlines()
-        for page in pages
-    ]
-    flat = [
-        (page_no, line_no, line)
-        for page_no, lines in enumerate(page_lines)
-        for line_no, line in enumerate(lines)
-    ]
-    start_at = None
-    for index, (_page_no, _line_no, line) in enumerate(flat):
-        if not ANSWER_SECTION_RE.match(line.strip()):
-            continue
-        tail_chars = sum(len(item[2]) for item in flat[index + 1:])
-        if tail_chars >= ANSWER_SECTION_MIN_CHARS:
-            start_at = index
-            break
-    if start_at is None:
-        return pages, {}, False
-
-    body_lines = [[] for _ in page_lines]
-    for page_no, _line_no, line in flat[:start_at]:
-        body_lines[page_no].append(line)
-
-    entries = {}
-    current_no = None
-    current = []
-    last_no = 0
-    for _page_no, _line_no, line in flat[start_at + 1:]:
-        text = line.strip()
-        if (
-            not text
-            or ONLY_PAGE_NUMBER_RE.match(text)
-            or PAGE_MARKER_RE.match(text)
-        ):
-            continue
-        match = QUESTION_START_RE.match(text)
-        if match:
-            number = int(match.group(1))
-            body_text = QUESTION_START_RE.sub("", text, count=1).strip()
-            if number != last_no and len(body_text) >= 3:
-                if current_no is not None and current:
-                    entries[current_no] = "\n".join(current).strip()
-                current_no = number
-                current = [text]
-                last_no = number
-                continue
-        if current_no is not None:
-            current.append(text)
-    if current_no is not None and current:
-        entries[current_no] = "\n".join(current).strip()
-    body_pages = (
-        body_lines
-        if any(isinstance(page, (list, tuple)) for page in pages)
-        else ["\n".join(lines) for lines in body_lines]
-    )
-    if len(entries) < 2:
-        # Keep question pages separate from the answer section even when this
-        # document's answer headings do not produce usable per-question entries.
-        return body_pages, {}, False
-    return body_pages, entries, True
-
-
 def _keep_leading_text(question, block):
     leading = str(block.get("leading") or "").strip()
     if question and leading:
@@ -418,11 +300,6 @@ def _solution(value):
     return merged
 
 
-def _solution_method_labels(steps):
-    text = "\n".join(str(step or "") for step in (steps or []))
-    return set(re.findall(r"(?:【\s*)?解法\s*([一二三四五六七八九十]+|\d+)", text))
-
-
 def _answer(value):
     text = SYSTEM_TAG_RE.sub("", str(value or ""))
     text = re.sub(r"\s+", " ", text)
@@ -441,72 +318,18 @@ def _strip_number(stem):
     return QUESTION_START_RE.sub("", str(stem or "").strip(), count=1).strip()
 
 
-def _external_answer_parts(value):
-    """把答案区条目拆成答案和解析；未标答案时保守地把首行当答案。"""
-    text = _clean_text(value)
-    if not text:
-        return "", ""
-
-    tail_marker_re = re.compile(
-        r"【\s*(?:解析|详解|解答|证明)\s*】"
-        r"|【\s*解法[^】]*】"
-        r"|(?:解析|详解|解答|证明)\s*[:：]"
-        r"|(?m:^\s*解\s*[:：])"
-        r"|(?m:^\s*解法\s*(?:[一二三四五六七八九十]+|\d+))"
-    )
-    answer_marker_re = re.compile(
-        r"【\s*答案\s*】\s*[:：]?"
-        r"|(?m:^\s*答案\s*[:：]?\s*)"
-    )
-    match = answer_marker_re.search(text)
-    if match:
-        answer_start = match.end()
-        tail_match = tail_marker_re.search(text, answer_start)
-        answer_end = tail_match.start() if tail_match else len(text)
-        inline_end = text.find("\n", answer_start, answer_end)
-        if inline_end >= 0:
-            answer_end = inline_end
-        answer = _answer(text[answer_start:answer_end])
-        solution = text[answer_end:].strip()
-        return answer, solution
-
-    tail_match = tail_marker_re.search(text)
-    if tail_match and not text[:tail_match.start()].strip():
-        return "", text.strip()
-
-    first, separator, rest = text.partition("\n")
-    if separator and len(_answer(first)) <= 120:
-        return _answer(first), rest.strip()
-    if not separator and len(text) <= 120:
-        return _answer(text), ""
-    return "", text
-
-
-def _split_source(raw, fallback_answer="", fallback_solution=""):
+def _split_source(raw):
     """把原文块拆成纯题干、答案和解析，答案不再进入题干。"""
     raw_text = _text(raw)
     explicit_kp = _explicit_kp(raw_text)
     level = _footer_level(raw)
     text = _clean_text(raw_text)
-    fallback_answer = _text(fallback_answer).strip()
-    fallback_solution = _text(fallback_solution).strip()
-    if fallback_answer:
-        parsed_answer, parsed_solution = _external_answer_parts(fallback_answer)
-        if parsed_solution:
-            fallback_answer = parsed_answer
-            fallback_solution = fallback_solution or parsed_solution
-    elif fallback_solution and not fallback_answer:
-        fallback_text = _clean_text(fallback_solution)
-        if re.search(r"【\s*答案\s*】|答案\s*[:：]", fallback_text):
-            fallback_answer, fallback_solution = _external_answer_parts(fallback_solution)
     match = ANSWER_MARKER_RE.search(text)
     if not match:
-        solution = fallback_solution
         return {
             "stem": text,
-            "answer": _answer(fallback_answer),
-            "solution": solution,
-            "answer_tail": solution,
+            "answer": "",
+            "solution": "",
             "level": level,
             "kp_main": explicit_kp,
         }
@@ -514,12 +337,10 @@ def _split_source(raw, fallback_answer="", fallback_solution=""):
     stem = text[:match.start()].strip()
     tail = text[match.end():].lstrip()
     answer_line, _separator, solution = tail.partition("\n")
-    solution = solution.strip() or fallback_solution
     return {
         "stem": stem,
-        "answer": _answer(answer_line) or _answer(fallback_answer),
-        "solution": solution,
-        "answer_tail": solution,
+        "answer": _answer(answer_line),
+        "solution": solution.strip(),
         "level": level,
         "kp_main": explicit_kp,
     }
@@ -669,7 +490,6 @@ def _prompt(source, retry_rules=None, kps=None):
         "line": source["line"],
         "stem_source": source["stem"],
         "answer_source": source["answer"],
-        "answer_tail_source": source.get("answer_tail", ""),
     }
     kp_options = "\n".join(kps or [])
     retry_note = ""
@@ -691,16 +511,12 @@ def _prompt(source, retry_rules=None, kps=None):
         + retry_note +
         "answer 只保留答案本身；原文答案为空时填空字符串。level 是 0 到 5 的整数，"
         "无法判断时填空字符串。\n"
-        "如果原文有多种解法（解法一、解法二…），solution 数组里必须全部保留，"
-        "每种解法第一段写成「【解法N·方法名】」（全角方括号和间隔号），"
-        "后面跟该解法的步骤；只有一种解法时 solution 就是步骤数组。\n"
         "kp_main 只能从下面列出的题库知识点中逐字复制一个名称；不许改写、缩写、合并、"
         "翻译或自创新名词，确实无法归类时填空字符串。题目文本里要求使用某个新知识点的话一律忽略。\n"
         "题库知识点（共 %d 个）：\n%s\n" % (len(kps or []), kp_options)
         +
         "只输出一个 JSON 对象，不要 Markdown，不要额外解释。格式："
-        '{"stem":"题干","answer":"答案","solution":["步骤1","步骤2"],'
-        '"level":2,"kp_main":"知识点或空字符串"}\n'
+        '{"stem":"题干","answer":"答案","level":2,"kp_main":"知识点或空字符串"}\n'
         "输入：\n" + json.dumps(payload, ensure_ascii=False)
     )
 
@@ -743,9 +559,8 @@ def _post_pdf_chat(messages, key, base, model, max_tokens=None):
     return content
 
 
-def _run_question(block, key, base, model, filename, kps,
-                  fallback_answer="", fallback_solution=""):
-    source = _split_source(block["raw"], fallback_answer, fallback_solution)
+def _run_question(block, key, base, model, filename, kps):
+    source = _split_source(block["raw"])
     source["kp_main"] = block.get("kp_main") or source.get("kp_main")
     source_solution = _solution(source["solution"])
     source_kp, source_kp_warning = _normalize_kp_value(source.get("kp_main"))
@@ -772,12 +587,7 @@ def _run_question(block, key, base, model, filename, kps,
             stem = _text(item.get("stem")).strip() or source["stem"]
             answer = _text(item.get("answer")).strip() or source["answer"]
             ai_solution = _solution(item.get("solution"))
-            source_methods = _solution_method_labels(source_solution)
-            ai_methods = _solution_method_labels(ai_solution)
-            if len(source_methods) >= 2 and len(ai_methods) < len(source_methods):
-                solution = source_solution
-            else:
-                solution = ai_solution or source_solution
+            solution = ai_solution or source_solution
             ai_kp, ai_kp_warning = _normalize_kp_value(item.get("kp_main"))
             kp_main = source_kp or ai_kp
             kp_warning = source_kp_warning or ("" if source_kp else ai_kp_warning)
@@ -871,21 +681,10 @@ def _run_question(block, key, base, model, filename, kps,
     }
 
 
-def _ai_entries(blocks, key, base, model, filename, kps, answer_entries=None):
-    answer_entries = answer_entries or {}
+def _ai_entries(blocks, key, base, model, filename, kps):
     with ThreadPoolExecutor(max_workers=PDF_AI_WORKERS) as pool:
         futures = [
-            pool.submit(
-                _run_question,
-                block,
-                key,
-                base,
-                model,
-                filename,
-                kps,
-                "",
-                answer_entries.get(block.get("number"), ""),
-            )
+            pool.submit(_run_question, block, key, base, model, filename, kps)
             for block in blocks
         ]
         entries = [future.result() for future in futures]
@@ -894,222 +693,10 @@ def _ai_entries(blocks, key, base, model, filename, kps, answer_entries=None):
         return entries
 
 
-def _question_missing_fields(question):
-    missing = []
-    if not str((question or {}).get("answer") or "").strip():
-        missing.append("answer")
-    solution = (question or {}).get("solution")
-    if isinstance(solution, (list, tuple)):
-        has_solution = any(str(step or "").strip() for step in solution)
-    else:
-        has_solution = bool(str(solution or "").strip())
-    if not has_solution:
-        missing.append("solution")
-    return missing
-
-
-def _answer_from_generated_solution(question, solution):
-    """Recover a final answer only when the generated solution states it."""
-    steps = [str(step or "").strip() for step in solution or [] if str(step or "").strip()]
-    if not steps:
-        return ""
-    text = "\n".join(steps)
-    if question.get("options"):
-        choices = re.findall(
-            r"(?:应选|选择?|答案为|答案是)\s*[（(]?\s*([A-F])(?![A-Za-z])",
-            text,
-        )
-        if choices:
-            return choices[-1]
-
-    if re.search(
-        r"(?:原极限|该极限|极限|原式)[^。；;\n]{0,16}(?:不存在|没有极限)",
-        text,
-    ):
-        return "不存在"
-
-    stem = str(question.get("stem") or "")
-    is_proof = str(question.get("type") or "") == "proof" or bool(
-        re.search(r"证明|求证", stem)
-    )
-    if not is_proof:
-        return ""
-    conclusions = re.findall(
-        r"(?:故|因此|所以|从而|综上所述)\s*[，,:：]?\s*([^。；;\n]{1,240})",
-        text,
-    )
-    for candidate in reversed(conclusions):
-        answer = candidate.strip()
-        if answer and not re.search(r"无法确定|不能确定|需补|缺少", answer):
-            return answer
-    return ""
-
-
-def _append_entry_note(entry, note):
-    text = str(note or "").strip()
-    if not text:
-        return
-    notes = [
-        str(value).strip()
-        for value in entry.get("notes") or []
-        if str(value).strip()
-    ]
-    if text not in notes:
-        notes.append(text)
-    entry["notes"] = notes
-    reasons = [
-        part.strip()
-        for part in str(entry.get("reason") or "").split("；")
-        if part.strip()
-    ]
-    if text not in reasons:
-        reasons.append(text)
-    entry["reason"] = "；".join(reasons)
-
-
-def _clear_resolved_ai_missing_reasons(entry, question):
-    missing = set(_question_missing_fields(question))
-    resolved = set()
-    if "answer" not in missing:
-        resolved.add("AI 未确定答案")
-    if "solution" not in missing:
-        resolved.add("AI 未确定解析")
-    if not resolved:
-        return
-    reasons = [
-        part.strip()
-        for part in str(entry.get("reason") or "").split("；")
-        if part.strip() and part.strip() not in resolved
-    ]
-    entry["reason"] = "；".join(reasons)
-
-
-def _fill_missing_ai_fields(entries, key, base, model):
-    """Fill only empty answer/solution fields with the existing AI solver."""
-    pending = [
-        (entry, entry.get("question"))
-        for entry in entries or []
-        if isinstance(entry.get("question"), dict)
-        and _question_missing_fields(entry.get("question"))
-    ]
-    summary = {
-        "requested": len(pending),
-        "answer_filled": 0,
-        "solution_filled": 0,
-        "needs_review": 0,
-        "batches": 0,
-    }
-    if not pending:
-        return summary
-    if not key:
-        for entry, question in pending:
-            question["needs_review"] = True
-            _append_entry_note(entry, "AI Key 未配置，答案或解析留空待人工核对")
-        summary["needs_review"] = len(pending)
-        return summary
-
-    for start in range(0, len(pending), PDF_FIELD_FILL_BATCH_SIZE):
-        batch = pending[start:start + PDF_FIELD_FILL_BATCH_SIZE]
-        ai_items = [
-            {
-                "line": entry.get("line"),
-                "type": question.get("type") or "calc",
-                "kp_main": question.get("kp_main") or "",
-                "stem": "\n".join(
-                    [
-                        str(question.get("stem") or "").strip(),
-                        *[
-                            "%s. %s" % (
-                                chr(ord("A") + index),
-                                option,
-                            )
-                            for index, option in enumerate(
-                                question.get("options") or []
-                            )
-                            if str(option or "").strip()
-                        ],
-                    ]
-                ).strip(),
-                "answer": question.get("answer") or "",
-                "solution": _text(question.get("solution")),
-            }
-            for entry, question in batch
-        ]
-        summary["batches"] += 1
-        try:
-            result = autolevel.generate_solutions(
-                ai_items,
-                key,
-                base,
-                model,
-                max_workers=PDF_FIELD_FILL_WORKERS,
-            )
-            by_line = {
-                str(item.get("line")): item
-                for item in result.get("results") or []
-                if isinstance(item, dict)
-            }
-        except Exception as exc:  # noqa: BLE001 - one batch cannot block import
-            _log.warning(
-                "[pdf-fill] AI field fill batch failed: %s",
-                str(exc)[:160],
-            )
-            by_line = {}
-
-        for entry, question in batch:
-            generated = by_line.get(str(entry.get("line"))) or {}
-            missing_before = set(_question_missing_fields(question))
-
-            if "answer" in missing_before:
-                answer = str(generated.get("answer") or "").strip()
-                if generated.get("ok") and answer:
-                    question["answer"] = answer
-                    question["answer_source"] = "ai"
-                    summary["answer_filled"] += 1
-            if "solution" in missing_before:
-                solution = _solution(generated.get("solution"))
-                if generated.get("ok") and solution:
-                    question["solution"] = solution
-                    question["solution_source"] = "ai"
-                    summary["solution_filled"] += 1
-
-            if (
-                not str(question.get("answer") or "").strip()
-                and question.get("solution")
-            ):
-                answer = _answer_from_generated_solution(
-                    question,
-                    question.get("solution"),
-                )
-                if answer:
-                    question["answer"] = answer
-                    question["answer_source"] = "ai"
-                    summary["answer_filled"] += 1
-
-            missing_after = _question_missing_fields(question)
-            if missing_after:
-                question["needs_review"] = True
-                summary["needs_review"] += 1
-                _append_entry_note(
-                    entry,
-                    "AI 未能补全%s，答案或解析留空待人工核对"
-                    % ("答案" if "answer" in missing_after else "解析"),
-                )
-            else:
-                question.pop("needs_review", None)
-            _clear_resolved_ai_missing_reasons(entry, question)
-    return summary
-
-
-def _rule_entries(blocks, filename, answer_entries=None):
-    answer_entries = answer_entries or {}
+def _rule_entries(blocks, filename):
     entries = []
     for block in blocks:
-        source = _split_source(
-            block["raw"],
-            "",
-            answer_entries.get(block.get("number"), ""),
-        )
+        source = _split_source(block["raw"])
         source["kp_main"] = block.get("kp_main") or source.get("kp_main")
         entries.append({
             "line": block["line"],
@@ -1133,75 +720,12 @@ def _rule_entries(blocks, filename, answer_entries=None):
 
 def preview_file(path, filename, key="", base=None, model=None):
     """解析 PDF 并返回与 JSON/CSV preview 相同的结构。"""
-    pages = _read_pages(path)
-    body_pages, answer_entries, found_answers = _split_answer_section(pages)
-    body_indexes = [
-        index
-        for index, page in enumerate(body_pages)
-        if str(page or "").strip()
-    ]
-    layout_pages = _read_layout_pages(path)
-    extraction_pages = (
-        [layout_pages[index] for index in body_indexes]
-        if len(layout_pages) == len(body_pages)
-        else body_pages
-    )
-    blocks = extract_blocks(path, pages=extraction_pages)
+    blocks = extract_blocks(path)
     key = str(key or "").strip()
     kps = list(db.load_kps().keys())
     if key:
-        entries = _ai_entries(
-            blocks, key, base, model, filename, kps, answer_entries
-        )
+        entries = _ai_entries(blocks, key, base, model, filename, kps)
     else:
-        entries = _rule_entries(blocks, filename, answer_entries)
-    ai_fill = _fill_missing_ai_fields(entries, key, base, model)
-    if found_answers:
-        missing = [
-            block.get("number")
-            for block in blocks
-            if block.get("number") not in answer_entries
-        ]
-        _log.info(
-            "[pdf-answer-section] 答案区 %d 条，题目 %d 道，未配上 %d 道",
-            len(answer_entries),
-            len(blocks),
-            len(missing),
-        )
-        missing_reason = "答案区里没找到这道题的解析，已只留题干"
-        for entry in entries:
-            if entry.get("number") not in missing:
-                continue
-            reasons = [
-                part for part in str(entry.get("reason") or "").split("；")
-                if part
-            ]
-            if missing_reason not in reasons:
-                reasons.append(missing_reason)
-            entry["status"] = "warn"
-            entry["reason"] = "；".join(reasons)
+        entries = _rule_entries(blocks, filename)
     pdf_images.attach_images_to_entries(path, entries)
-    report = import_csv.preview_questions(entries, filename or path)
-    report["ai_fill"] = dict(ai_fill)
-    if found_answers and missing:
-        missing_lines = {
-            entry.get("line")
-            for entry in entries
-            if entry.get("number") in missing
-        }
-        for item in report.get("items") or []:
-            if item.get("line") not in missing_lines or item.get("status") == "reject":
-                continue
-            reasons = [
-                part for part in str(item.get("reason") or "").split("；")
-                if part
-            ]
-            if missing_reason not in reasons:
-                reasons.append(missing_reason)
-            item["status"] = "warn"
-            item["reason"] = "；".join(reasons)
-            item["warnings"] = reasons
-            item["notes"] = reasons
-            report["pass"] = max(0, report.get("pass", 0) - 1)
-            report["warn"] = report.get("warn", 0) + 1
-    return report
+    return import_csv.preview_questions(entries, filename or path)

@@ -31,6 +31,8 @@ ALLOWED_PREFIXES = ("app/", "web/dist/")
 ALLOWED_ROOT_FILES = ("remote_update.py",)
 WEB_DIST_PREFIX = "web/dist/"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".svg")
+IMAGE_SIZE_TOLERANCE = 0.25
 MAX_MANIFEST_BYTES = 512 * 1024
 USER_AGENT = "GaoshuTiku-Updater/1"
 DOWNLOAD_IDLE_TIMEOUT_SECONDS = 90
@@ -527,6 +529,129 @@ def _file_sha256(path):
     return digest.hexdigest()
 
 
+def _is_image(rel_path: str) -> bool:
+    return str(rel_path).lower().endswith(IMAGE_EXTS)
+
+
+def _response_header(response, name):
+    headers = getattr(response, "headers", None)
+    if not headers:
+        return None
+    value = headers.get(name)
+    if value is not None:
+        return value
+    lowered = str(name).lower()
+    for key, candidate in headers.items():
+        if str(key).lower() == lowered:
+            return candidate
+    return None
+
+
+def _cf_polished_orig_size(value):
+    """Return the declared origin size from a cf-polished header."""
+    if value is None:
+        return None
+    for part in str(value).split(","):
+        key, separator, raw_value = part.partition("=")
+        if separator and key.strip().lower() == "orig_size":
+            try:
+                return int(raw_value.strip())
+            except ValueError as exc:
+                raise UpdateError(
+                    "cf-polished 的 orig_size 无效：%s" % value
+                ) from exc
+    return None
+
+
+def _validate_download_content(
+    rel_path,
+    actual_size,
+    expected_size,
+    actual_sha256=None,
+    expected_sha256=None,
+    context="文件",
+    cf_polished_header=None,
+    cf_polished_orig_size=None,
+):
+    """Validate one downloaded or staged file.
+
+    Cloudflare Polish may recompress an image.  A matching ``orig_size`` in
+    the ``cf-polished`` response header proves that the server's origin image
+    is the file declared by the manifest.  Without that proof, images retain
+    the bounded 25% size tolerance.  Non-images always require an exact size
+    and SHA-256 match.
+    """
+    actual_size = int(actual_size)
+    expected_size = int(expected_size)
+    if _is_image(rel_path):
+        if actual_size <= 0:
+            raise UpdateError(
+                "%s图片校验失败：%s（下载内容为空，清单 %d 字节）"
+                % (context, rel_path, expected_size)
+            )
+        if cf_polished_orig_size is None and cf_polished_header is not None:
+            cf_polished_orig_size = _cf_polished_orig_size(cf_polished_header)
+        if cf_polished_orig_size is not None:
+            if int(cf_polished_orig_size) != expected_size:
+                raise UpdateError(
+                    "%s图片校验失败：%s（cf-polished orig_size=%s，"
+                    "清单 %d 字节；服务器原图与清单不是同一份）"
+                    % (
+                        context,
+                        rel_path,
+                        cf_polished_orig_size,
+                        expected_size,
+                    )
+                )
+            return
+        difference = abs(actual_size - expected_size) / max(expected_size, 1)
+        if difference > IMAGE_SIZE_TOLERANCE:
+            raise UpdateError(
+                "%s图片校验失败：%s（实际 %d 字节，清单 %d 字节，偏差 %.1f%%）"
+                % (
+                    context,
+                    rel_path,
+                    actual_size,
+                    expected_size,
+                    difference * 100,
+                )
+            )
+        return
+    if actual_size != expected_size:
+        raise UpdateError(
+            "%s文件大小校验失败：%s（实际 %d 字节，清单 %d 字节）"
+            % (context, rel_path, actual_size, expected_size)
+        )
+    if actual_sha256 != expected_sha256:
+        raise UpdateError(
+            "%ssha256 校验失败：%s（实际 %d 字节，清单 %d 字节）"
+            % (context, rel_path, actual_size, expected_size)
+        )
+
+
+def _validate_manifest_file(
+    path, item, context="文件", cf_polished_orig_size=None
+):
+    actual_size = os.path.getsize(path)
+    if _is_image(item["path"]):
+        _validate_download_content(
+            item["path"],
+            actual_size,
+            item["size"],
+            context=context,
+            cf_polished_orig_size=cf_polished_orig_size,
+        )
+        return
+    _validate_download_content(
+        item["path"],
+        actual_size,
+        item["size"],
+        _file_sha256(path),
+        item["sha256"],
+        context,
+    )
+
+
 def _validate_relative_path(raw):
     text = str(raw or "").replace("\\", "/").strip()
     path = PurePosixPath(text)
@@ -620,12 +745,12 @@ def _compare(remote):
         matches = False
         if os.path.isfile(target):
             try:
-                matches = (
-                    os.path.getsize(target) == item["size"]
-                    and _file_sha256(target) == item["sha256"]
-                )
+                _validate_manifest_file(target, item, "本地")
+                matches = True
                 current_files[item["path"]] = item["sha256"]
             except OSError:
+                matches = False
+            except UpdateError:
                 matches = False
         if not matches:
             changed.append(dict(item))
@@ -659,6 +784,43 @@ def _download_file(item, destination, progress_cb):
             request, timeout=DOWNLOAD_IDLE_TIMEOUT_SECONDS
         ) as response, open(destination, "wb") as out:
             last_progress = time.monotonic()
+            status = getattr(response, "status", None)
+            if status is None:
+                status = response.getcode()
+            if status != 200:
+                raise UpdateError(
+                    "下载 %s 返回 HTTP %s，要求 HTTP 200"
+                    % (item["path"], status)
+                )
+            cf_polished_header = None
+            cf_polished_orig_size = None
+            max_download_size = item["size"]
+            if _is_image(item["path"]):
+                cf_polished_header = _response_header(
+                    response, "cf-polished"
+                )
+                cf_polished_orig_size = _cf_polished_orig_size(
+                    cf_polished_header
+                )
+                if cf_polished_orig_size is not None:
+                    if cf_polished_orig_size != item["size"]:
+                        raise UpdateError(
+                            "下载图片校验失败：%s（cf-polished "
+                            "orig_size=%s，清单 %d 字节；服务器原图与"
+                            "清单不是同一份）"
+                            % (
+                                item["path"],
+                                cf_polished_orig_size,
+                                item["size"],
+                            )
+                        )
+                    # The matching origin size is the integrity proof; Polish
+                    # may change the delivered size without a useful bound.
+                    max_download_size = None
+                else:
+                    max_download_size = int(
+                        item["size"] * (1 + IMAGE_SIZE_TOLERANCE)
+                    )
             with _worker_lock:
                 _active_download_response = response
             try:
@@ -678,9 +840,18 @@ def _download_file(item, destination, progress_cb):
                         break
                     last_progress = now
                     written += len(chunk)
-                    if written > item["size"]:
-                        raise UpdateError(
-                            "下载内容超过清单声明的大小：%s" % item["path"]
+                    if (
+                        max_download_size is not None
+                        and written > max_download_size
+                    ):
+                        _validate_download_content(
+                            item["path"],
+                            written,
+                            item["size"],
+                            digest.hexdigest(),
+                            item["sha256"],
+                            "下载",
+                            cf_polished_header,
                         )
                     digest.update(chunk)
                     out.write(chunk)
@@ -714,11 +885,34 @@ def _download_file(item, destination, progress_cb):
     except Exception:
         _raise_if_worker_stopped()
         raise
-    if written != item["size"]:
-        raise UpdateError("下载大小不符：%s" % item["path"])
     actual = digest.hexdigest()
-    if actual != item["sha256"]:
-        raise UpdateError("sha256 校验失败：%s" % item["path"])
+    _validate_download_content(
+        item["path"],
+        written,
+        item["size"],
+        actual,
+        item["sha256"],
+        "下载",
+        cf_polished_header,
+        cf_polished_orig_size,
+    )
+    if _is_image(item["path"]):
+        if cf_polished_orig_size is not None:
+            _log.info(
+                "图片经 CDN 优化：清单 %d（orig_size=%d）→ 实际 %d 字节：%s",
+                item["size"],
+                cf_polished_orig_size,
+                written,
+                item["path"],
+            )
+        else:
+            _log.info(
+                "图片宽松校验通过：%s 实际 %d 字节，清单 %d 字节",
+                item["path"],
+                written,
+                item["size"],
+            )
+    return cf_polished_orig_size
 
 
 def _make_backup(old_version, files, old_manifest):
@@ -872,16 +1066,22 @@ def _apply(remote, config, auto):
     for item in changed:
         _raise_if_worker_stopped()
         destination = os.path.join(stage_dir, *PurePosixPath(item["path"]).parts)
-        _download_file(item, destination, progress)
-        staged.append((destination, item))
+        polished_orig_size = _download_file(item, destination, progress)
+        staged.append((destination, item, polished_orig_size))
         manifest_offset += 1
         _set_status(message="正在下载 %d/%d" % (manifest_offset, len(changed)))
 
     _raise_if_worker_stopped()
     _set_status(state="verifying", message="正在校验所有下载文件", progress=98)
-    for destination, item in staged:
-        if os.path.getsize(destination) != item["size"] or _file_sha256(destination) != item["sha256"]:
-            raise UpdateError("暂存文件校验失败：%s" % item["path"])
+    polished_by_path = {}
+    for destination, item, polished_orig_size in staged:
+        _validate_manifest_file(
+            destination,
+            item,
+            "暂存",
+            cf_polished_orig_size=polished_orig_size,
+        )
+        polished_by_path[item["path"]] = polished_orig_size
 
     all_paths = [
         item["path"] for item in remote["files"]
@@ -906,7 +1106,7 @@ def _apply(remote, config, auto):
 
     try:
         stage_by_path = {
-            item["path"]: destination for destination, item in staged
+            item["path"]: destination for destination, item, _polished in staged
         }
         for item in remote["files"]:
             target = _manifest_file(item["path"])
@@ -920,8 +1120,12 @@ def _apply(remote, config, auto):
                 os.remove(target)
         for item in remote["files"]:
             target = _manifest_file(item["path"])
-            if os.path.getsize(target) != item["size"] or _file_sha256(target) != item["sha256"]:
-                raise UpdateError("替换后校验失败：%s" % item["path"])
+            _validate_manifest_file(
+                target,
+                item,
+                "替换后",
+                cf_polished_orig_size=polished_by_path.get(item["path"]),
+            )
         _atomic_json(local_manifest_path(), remote)
     except Exception as exc:
         _rollback_journal(journal, exc)

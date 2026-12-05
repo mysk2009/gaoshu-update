@@ -56,8 +56,8 @@
     },
     {
       "path": "app/import_csv.py",
-      "sha256": "53254f0cd05dad59c671a8e7e223fe9d6ca9a758cd6e2d3825d90ac050564b36",
-      "size": 67687,
+      "sha256": "2e1564ad770e294bbb30321ce1957ade8edfde09e40a5c771bfc4d6b37b51b36",
+      "size": 43342,
       "url": "https://gaoshu-update.onrender.com/app/import_csv.py"
     },
     {
@@ -110,8 +110,8 @@
     },
     {
       "path": "app/pdf_import.py",
-      "sha256": "68fdb6a036c1dce886a69233d943557ca16d847229ed07d461f341df0a2d7739",
-      "size": 44707,
+      "sha256": "5fae419a7a8e31d420bc39476796169e1f80b9be0d3bcb21b96fea930bd90ebf",
+      "size": 27070,
       "url": "https://gaoshu-update.onrender.com/app/pdf_import.py"
     },
     {
@@ -206,8 +206,8 @@
     },
     {
       "path": "app/scan_import.py",
-      "sha256": "e8a7c0f2a32215813b303d52d5ffac18d14926c253592946cb774f086ac72b07",
-      "size": 92803,
+      "sha256": "1cc1b60b1ee8e7290bd3c755cfb2ea260bea187d6caadf441d0278faead975e6",
+      "size": 41690,
       "url": "https://gaoshu-update.onrender.com/app/scan_import.py"
     },
     {
@@ -236,8 +236,8 @@
     },
     {
       "path": "remote_update.py",
-      "sha256": "c484c546f3e3c3282bab877a00a6043f8fd073f853ce39799fe74cf20111ec25",
-      "size": 39460,
+      "sha256": "9c6f7b0f779048ac345711216233419f8f7045c66386e408ae9045ebeecc3de0",
+      "size": 46386,
       "url": "https://gaoshu-update.onrender.com/remote_update.py"
     },
     {
