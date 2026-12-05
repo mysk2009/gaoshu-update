@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import auth, db, import_csv, paths
+from app import auth, auto_upload, db, import_csv, paths
 from app.routes_admin import router as admin_router
 from app.routes_ai import router as ai_router
 from app.routes_auth import router as auth_router
@@ -171,6 +171,7 @@ async def lifespan(app: FastAPI):
     seed_if_empty()
     db.prune_import_previews()
     _start_leaderboard_worker()
+    auto_upload.start_auto_upload_worker()
     try:
         local_image_count = sum(
             1 for entry in os.scandir(paths.IMAGES_DIR)

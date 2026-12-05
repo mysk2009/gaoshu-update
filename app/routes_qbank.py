@@ -11,7 +11,7 @@ import requests
 from fastapi import APIRouter, Header, HTTPException, Query
 from pydantic import BaseModel
 
-from app import auth, db, paths, qbank_images
+from app import auth, auto_upload, db, paths, qbank_images
 
 
 router = APIRouter()
@@ -71,6 +71,26 @@ def qbank_upload_attempts_view(authorization: str = Header(None)):
     if user_id is None:
         raise HTTPException(401, "请先登录")
     return {"items": qbank_upload_attempts(user_id)}
+
+
+@router.get("/api/qbank/auto_upload_status")
+def qbank_auto_upload_status():
+    return auto_upload.read_status()
+
+
+class ManualAutoUploadIn(BaseModel):
+    count: int = 0
+
+
+@router.post("/api/qbank/auto_upload_manual")
+def qbank_auto_upload_manual(
+    body: ManualAutoUploadIn,
+    authorization: str = Header(None),
+):
+    user_id = auth.user_id_from(authorization)
+    if user_id is None:
+        raise HTTPException(401, "请先登录")
+    return auto_upload.mark_manual_success(body.count)
 
 
 class PublishNowIn(BaseModel):
