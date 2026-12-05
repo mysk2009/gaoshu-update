@@ -230,8 +230,8 @@
     },
     {
       "path": "remote_update.py",
-      "size": 37958,
-      "sha256": "4d00e7d1bec9e1dd5298e9a93a9fe3cc0d3854fc208568edc3624673864a6923",
+      "sha256": "c484c546f3e3c3282bab877a00a6043f8fd073f853ce39799fe74cf20111ec25",
+      "size": 39460,
       "url": "https://gaoshu-update.onrender.com/remote_update.py"
     },
     {

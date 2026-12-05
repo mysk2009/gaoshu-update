@@ -123,6 +123,9 @@ def runtime_root():
         return os.path.abspath(override)
     if _runtime_root_override:
         return _runtime_root_override
+    if not getattr(sys, "frozen", False) and not is_macos():
+        # 源码模式（python run.py / 启动高数题库.bat）：业务代码就在 app/
+        return install_root()
     if is_macos():
         return os.path.join(user_data_root(), "runtime")
     return os.path.join(install_root(), "runtime")
@@ -478,6 +481,42 @@ def _manifest_file(path):
         relative = PurePosixPath(path).relative_to("web/dist").parts
         return os.path.join(web_dist_root(), *relative)
     return os.path.join(runtime_root(), *PurePosixPath(path).parts)
+
+
+def _replace_file_across_disks(source, target):
+    """跨盘也安全的「替换目标文件」：先拷到目标同盘的临时名，再 rename。"""
+    source = Path(source)
+    target = Path(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if _same_drive(source, target):
+        os.replace(source, target)
+        return
+    tmp = target.with_name(target.name + ".upd-new")
+    try:
+        if tmp.exists():
+            tmp.unlink()
+    except OSError:
+        pass
+    try:
+        shutil.copy2(source, tmp)
+        os.replace(tmp, target)
+    finally:
+        if tmp.exists():
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+    try:
+        source.unlink()
+    except OSError:
+        pass
+
+
+def _same_drive(left, right):
+    try:
+        return Path(left).resolve().drive.lower() == Path(right).resolve().drive.lower()
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _file_sha256(path):
@@ -874,7 +913,7 @@ def _apply(remote, config, auto):
             source = stage_by_path.get(item["path"])
             if source:
                 os.makedirs(os.path.dirname(target), exist_ok=True)
-                os.replace(source, target)
+                _replace_file_across_disks(source, target)
         for relative in removed:
             target = _manifest_file(relative)
             if os.path.exists(target):
@@ -1088,7 +1127,7 @@ def rollback_installed_update():
         os.makedirs(os.path.dirname(target), exist_ok=True)
         temp = target + ".rollback.tmp"
         shutil.copy2(source, temp)
-        os.replace(temp, target)
+        _replace_file_across_disks(temp, target)
         restored += 1
     _atomic_json(local_manifest_path(), previous_manifest)
     try:
