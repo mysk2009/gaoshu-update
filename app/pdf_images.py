@@ -19,6 +19,11 @@ MIN_FIGURE_SIDE = 40.0
 VECTOR_MERGE_GAP = 6.0
 MAX_ASSIGN_GAP = 30.0
 CROP_PADDING = 3.0
+MAX_DRAWING_PAGE_SCALE = 1.5
+FULL_PAGE_FILL_RATIO = 0.95
+PURE_WHITE_FILL_RATIO = 0.60
+PURE_WHITE_CHANNEL = 0.98
+MAX_FIGURE_PAGE_RATIO = 0.80
 
 
 def _bbox(value):
@@ -43,6 +48,70 @@ def _union_rect(a, b):
         min(a[0], b[0]), min(a[1], b[1]),
         max(a[2], b[2]), max(a[3], b[3]),
     )
+
+
+def _intersect_rect(left, right):
+    rect = (
+        max(left[0], right[0]), max(left[1], right[1]),
+        min(left[2], right[2]), min(left[3], right[3]),
+    )
+    if rect[2] <= rect[0] or rect[3] <= rect[1]:
+        return None
+    return rect
+
+
+def _rect_area(rect):
+    return max(0.0, rect[2] - rect[0]) * max(0.0, rect[3] - rect[1])
+
+
+def _same_color(left, right):
+    if left is None or right is None:
+        return left is right
+    try:
+        if len(left) != len(right):
+            return False
+        return all(abs(float(a) - float(b)) <= 1e-3 for a, b in zip(left, right))
+    except (TypeError, ValueError):
+        return False
+
+
+def _is_pure_white(fill):
+    try:
+        return len(fill) >= 3 and all(
+            float(channel) >= PURE_WHITE_CHANNEL for channel in fill[:3]
+        )
+    except (TypeError, ValueError):
+        return False
+
+
+def _drawing_rect_in_page(drawing, page):
+    """Drop oversized formula boxes and page-sized fill backgrounds."""
+    rect = _bbox(drawing.get("rect") or drawing.get("bbox") or (0, 0, 0, 0))
+    page_rect = _bbox(page.rect)
+    width, height = rect[2] - rect[0], rect[3] - rect[1]
+    page_width = page_rect[2] - page_rect[0]
+    page_height = page_rect[3] - page_rect[1]
+    if width <= 0 or height <= 0:
+        return None
+    if (
+        width > page_width * MAX_DRAWING_PAGE_SCALE
+        or height > page_height * MAX_DRAWING_PAGE_SCALE
+    ):
+        return None
+    clipped = _intersect_rect(rect, page_rect)
+    if clipped is None:
+        return None
+
+    fill = drawing.get("fill")
+    color = drawing.get("color")
+    if fill:
+        area_ratio = _rect_area(clipped) / max(1.0, _rect_area(page_rect))
+        no_stroke = color is None or not color or _same_color(color, fill)
+        if area_ratio >= FULL_PAGE_FILL_RATIO and no_stroke:
+            return None
+        if _is_pure_white(fill) and area_ratio >= PURE_WHITE_FILL_RATIO:
+            return None
+    return clipped
 
 
 def _cluster_rects(rects, threshold=VECTOR_MERGE_GAP):
@@ -73,11 +142,15 @@ def _cluster_rects(rects, threshold=VECTOR_MERGE_GAP):
     return list(groups.values())
 
 
-def _is_figure_bbox(rect, page_width):
+def _is_figure_bbox(rect, page_width, page_height=None):
     x0, y0, x1, y1 = rect
     width, height = x1 - x0, y1 - y0
-    if width < MIN_FIGURE_SIDE or height < MIN_FIGURE_SIDE:
+    if width <= MIN_FIGURE_SIDE or height <= MIN_FIGURE_SIDE:
         return False
+    if page_height is not None:
+        page_area = max(1.0, page_width * page_height)
+        if width * height / page_area >= MAX_FIGURE_PAGE_RATIO:
+            return False
     # Full-width rules are page furniture, not figures.
     if width >= page_width * 0.75 and height < 12:
         return False
@@ -87,6 +160,7 @@ def _is_figure_bbox(rect, page_width):
 def extract_page_images(page):
     """Return raster and clustered vector figure boxes on one page."""
     page_width = float(page.rect.width)
+    page_height = float(page.rect.height)
     images = []
     seen = set()
     try:
@@ -96,7 +170,7 @@ def extract_page_images(page):
     for info in raster_info:
         rect = _bbox(info.get("bbox") or (0, 0, 0, 0))
         key = tuple(round(value, 3) for value in rect)
-        if key in seen or not _is_figure_bbox(rect, page_width):
+        if key in seen or not _is_figure_bbox(rect, page_width, page_height):
             continue
         seen.add(key)
         images.append({"bbox": rect, "kind": "raster"})
@@ -107,11 +181,11 @@ def extract_page_images(page):
     except Exception:
         drawings = []
     for drawing in drawings:
-        rect = _bbox(drawing.get("rect") or drawing.get("bbox") or (0, 0, 0, 0))
-        if rect[2] > rect[0] and rect[3] > rect[1]:
+        rect = _drawing_rect_in_page(drawing, page)
+        if rect is not None:
             vector_rects.append(rect)
     for rect in _cluster_rects(vector_rects):
-        if not _is_figure_bbox(rect, page_width):
+        if not _is_figure_bbox(rect, page_width, page_height):
             continue
         key = ("vector",) + tuple(round(value, 3) for value in rect)
         if key in seen:
@@ -230,6 +304,7 @@ def split_question_blocks(page, force_ocr=False, carry_number=None):
             "y0": 0.0,
             "y1": float(page.rect.height),
             "text": str(page.get_text("text") or ""),
+            "_fallback": True,
         }]
 
     blocks = []
@@ -579,6 +654,10 @@ def crop_and_save(doc, pno, bbox, qid, idx, out_dir):
     """Crop one 300-dpi PNG and return a project-relative path."""
     page = doc[int(pno) - 1]
     x0, y0, x1, y1 = _bbox(bbox)
+    page_area = page.rect.width * page.rect.height
+    area_ratio = ((x1 - x0) * (y1 - y0)) / max(1.0, page_area)
+    if area_ratio >= MAX_FIGURE_PAGE_RATIO:
+        return None
     clip = pymupdf.Rect(
         max(page.rect.x0, x0 - CROP_PADDING),
         max(page.rect.y0, y0 - CROP_PADDING),
@@ -625,6 +704,8 @@ def plan_pdf_images(pdf_path, out_dir):
                     images = extract_scan_figures(page, blocks)
             else:
                 images = extract_page_images(page)
+            if len(blocks) == 1 and blocks[0].get("_fallback"):
+                images = []
             for image in assign_images(blocks, images):
                 if image["question_index"] is None:
                     gap = None
@@ -675,7 +756,10 @@ def attach_images_to_entries(pdf_path, entries, out_dir=None):
             seen_numbers = [b["number"] for b in blocks if b.get("number")]
             if seen_numbers:
                 carry_number = seen_numbers[-1]
-            images = assign_images(blocks, extract_page_images(page))
+            if len(blocks) == 1 and blocks[0].get("_fallback"):
+                images = []
+            else:
+                images = assign_images(blocks, extract_page_images(page))
             for image in images:
                 if image["question_index"] is None:
                     continue
@@ -691,6 +775,8 @@ def attach_images_to_entries(pdf_path, entries, out_dir=None):
                     doc, page_no, image["bbox"], qid,
                     image["figure_index"], out_dir,
                 )
+                if relative is None:
+                    continue
                 names = list(question.get("images") or [])
                 filename = os.path.basename(relative)
                 if filename not in names:
@@ -720,6 +806,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     plan = plan_pdf_images(args.pdf, args.out)
+    rendered = []
     if not args.dry_run:
         with pymupdf.open(args.pdf) as doc:
             for item in plan:
@@ -727,7 +814,10 @@ def main(argv=None):
                     doc, item["page"], item["bbox"], item["qid_hint"],
                     item["_figure_index"], args.out,
                 )
-                item["file"] = relative
+                if relative is not None:
+                    item["file"] = relative
+                    rendered.append(item)
+        plan = rendered
     clean = [{key: value for key, value in item.items() if not key.startswith("_")}
              for item in plan]
     print(json.dumps(clean, ensure_ascii=False, indent=2))
