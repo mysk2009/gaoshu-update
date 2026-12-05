@@ -31,8 +31,7 @@ ALLOWED_PREFIXES = ("app/", "web/dist/")
 ALLOWED_ROOT_FILES = ("remote_update.py",)
 WEB_DIST_PREFIX = "web/dist/"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".svg")
-IMAGE_SIZE_TOLERANCE = 0.25
+IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico")
 MAX_MANIFEST_BYTES = 512 * 1024
 USER_AGENT = "GaoshuTiku-Updater/1"
 DOWNLOAD_IDLE_TIMEOUT_SECONDS = 90
@@ -348,6 +347,7 @@ def _default_status():
         "checkedAt": "",
         "backup": "",
         "error": "",
+        "warnings": [],
         "configured": bool(load_config()["manifest_url"]),
     }
 
@@ -366,6 +366,7 @@ def degraded_status(state="busy", message="更新服务响应较慢，请稍后�
         "checkedAt": "",
         "backup": "",
         "error": "",
+        "warnings": [],
         "configured": None,
         "running": None,
         "restartPending": _restart_requested.is_set(),
@@ -533,34 +534,34 @@ def _is_image(rel_path: str) -> bool:
     return str(rel_path).lower().endswith(IMAGE_EXTS)
 
 
-def _response_header(response, name):
-    headers = getattr(response, "headers", None)
-    if not headers:
-        return None
-    value = headers.get(name)
-    if value is not None:
-        return value
-    lowered = str(name).lower()
-    for key, candidate in headers.items():
-        if str(key).lower() == lowered:
-            return candidate
-    return None
+def _read_file_prefix(path, size=12):
+    with open(path, "rb") as handle:
+        return handle.read(size)
 
 
-def _cf_polished_orig_size(value):
-    """Return the declared origin size from a cf-polished header."""
-    if value is None:
-        return None
-    for part in str(value).split(","):
-        key, separator, raw_value = part.partition("=")
-        if separator and key.strip().lower() == "orig_size":
-            try:
-                return int(raw_value.strip())
-            except ValueError as exc:
-                raise UpdateError(
-                    "cf-polished 的 orig_size 无效：%s" % value
-                ) from exc
-    return None
+def _validate_image_content(rel_path, header, context="图片"):
+    """Reject empty payloads and payloads without a supported image header."""
+    header = bytes(header or b"")
+    if not header:
+        raise UpdateError(
+            "%s图片校验失败：%s（内容为空）" % (context, rel_path)
+        )
+    valid = (
+        header.startswith(b"\x89PNG\r\n\x1a\n")
+        or header.startswith(b"\xff\xd8\xff")
+        or header.startswith((b"GIF87a", b"GIF89a"))
+        or (
+            len(header) >= 12
+            and header.startswith(b"RIFF")
+            and header[8:12] == b"WEBP"
+        )
+        or header.startswith(b"\x00\x00\x01\x00")
+    )
+    if not valid:
+        raise UpdateError(
+            "%s图片校验失败：%s（内容不是支持的图片格式）"
+            % (context, rel_path)
+        )
 
 
 def _validate_download_content(
@@ -570,52 +571,22 @@ def _validate_download_content(
     actual_sha256=None,
     expected_sha256=None,
     context="文件",
-    cf_polished_header=None,
-    cf_polished_orig_size=None,
+    content_header=None,
 ):
     """Validate one downloaded or staged file.
 
-    Cloudflare Polish may recompress an image.  A matching ``orig_size`` in
-    the ``cf-polished`` response header proves that the server's origin image
-    is the file declared by the manifest.  Without that proof, images retain
-    the bounded 25% size tolerance.  Non-images always require an exact size
-    and SHA-256 match.
+    Images are accepted when they contain a valid image header.  Byte size and
+    SHA-256 are deliberately ignored for images because CDN recompression may
+    change both.  Non-images always require an exact size and SHA-256 match.
     """
     actual_size = int(actual_size)
     expected_size = int(expected_size)
     if _is_image(rel_path):
         if actual_size <= 0:
             raise UpdateError(
-                "%s图片校验失败：%s（下载内容为空，清单 %d 字节）"
-                % (context, rel_path, expected_size)
+                "%s图片校验失败：%s（内容为空）" % (context, rel_path)
             )
-        if cf_polished_orig_size is None and cf_polished_header is not None:
-            cf_polished_orig_size = _cf_polished_orig_size(cf_polished_header)
-        if cf_polished_orig_size is not None:
-            if int(cf_polished_orig_size) != expected_size:
-                raise UpdateError(
-                    "%s图片校验失败：%s（cf-polished orig_size=%s，"
-                    "清单 %d 字节；服务器原图与清单不是同一份）"
-                    % (
-                        context,
-                        rel_path,
-                        cf_polished_orig_size,
-                        expected_size,
-                    )
-                )
-            return
-        difference = abs(actual_size - expected_size) / max(expected_size, 1)
-        if difference > IMAGE_SIZE_TOLERANCE:
-            raise UpdateError(
-                "%s图片校验失败：%s（实际 %d 字节，清单 %d 字节，偏差 %.1f%%）"
-                % (
-                    context,
-                    rel_path,
-                    actual_size,
-                    expected_size,
-                    difference * 100,
-                )
-            )
+        _validate_image_content(rel_path, content_header, context)
         return
     if actual_size != expected_size:
         raise UpdateError(
@@ -629,9 +600,7 @@ def _validate_download_content(
         )
 
 
-def _validate_manifest_file(
-    path, item, context="文件", cf_polished_orig_size=None
-):
+def _validate_manifest_file(path, item, context="文件"):
     actual_size = os.path.getsize(path)
     if _is_image(item["path"]):
         _validate_download_content(
@@ -639,7 +608,7 @@ def _validate_manifest_file(
             actual_size,
             item["size"],
             context=context,
-            cf_polished_orig_size=cf_polished_orig_size,
+            content_header=_read_file_prefix(path),
         )
         return
     _validate_download_content(
@@ -792,35 +761,6 @@ def _download_file(item, destination, progress_cb):
                     "下载 %s 返回 HTTP %s，要求 HTTP 200"
                     % (item["path"], status)
                 )
-            cf_polished_header = None
-            cf_polished_orig_size = None
-            max_download_size = item["size"]
-            if _is_image(item["path"]):
-                cf_polished_header = _response_header(
-                    response, "cf-polished"
-                )
-                cf_polished_orig_size = _cf_polished_orig_size(
-                    cf_polished_header
-                )
-                if cf_polished_orig_size is not None:
-                    if cf_polished_orig_size != item["size"]:
-                        raise UpdateError(
-                            "下载图片校验失败：%s（cf-polished "
-                            "orig_size=%s，清单 %d 字节；服务器原图与"
-                            "清单不是同一份）"
-                            % (
-                                item["path"],
-                                cf_polished_orig_size,
-                                item["size"],
-                            )
-                        )
-                    # The matching origin size is the integrity proof; Polish
-                    # may change the delivered size without a useful bound.
-                    max_download_size = None
-                else:
-                    max_download_size = int(
-                        item["size"] * (1 + IMAGE_SIZE_TOLERANCE)
-                    )
             with _worker_lock:
                 _active_download_response = response
             try:
@@ -840,19 +780,6 @@ def _download_file(item, destination, progress_cb):
                         break
                     last_progress = now
                     written += len(chunk)
-                    if (
-                        max_download_size is not None
-                        and written > max_download_size
-                    ):
-                        _validate_download_content(
-                            item["path"],
-                            written,
-                            item["size"],
-                            digest.hexdigest(),
-                            item["sha256"],
-                            "下载",
-                            cf_polished_header,
-                        )
                     digest.update(chunk)
                     out.write(chunk)
                     progress_cb(len(chunk))
@@ -893,26 +820,16 @@ def _download_file(item, destination, progress_cb):
         actual,
         item["sha256"],
         "下载",
-        cf_polished_header,
-        cf_polished_orig_size,
+        _read_file_prefix(destination) if _is_image(item["path"]) else None,
     )
     if _is_image(item["path"]):
-        if cf_polished_orig_size is not None:
-            _log.info(
-                "图片经 CDN 优化：清单 %d（orig_size=%d）→ 实际 %d 字节：%s",
-                item["size"],
-                cf_polished_orig_size,
-                written,
-                item["path"],
-            )
-        else:
-            _log.info(
-                "图片宽松校验通过：%s 实际 %d 字节，清单 %d 字节",
-                item["path"],
-                written,
-                item["size"],
-            )
-    return cf_polished_orig_size
+        _log.info(
+            "图片内容校验通过：%s（实际 %d 字节，清单 %d 字节）",
+            item["path"],
+            written,
+            item["size"],
+        )
+    return written
 
 
 def _make_backup(old_version, files, old_manifest):
@@ -1013,6 +930,7 @@ def _restore_entries_needed(journal):
 
 def _apply(remote, config, auto):
     _raise_if_worker_stopped()
+    warnings = []
     old_manifest = _current_manifest()
     old_version = str((old_manifest or {}).get("version") or current_version())
     changed, removed, has_update = _compare(remote)
@@ -1024,6 +942,7 @@ def _apply(remote, config, auto):
             progress=100,
             changedFiles=0,
             checkedAt=_now_iso(),
+            warnings=[],
         )
         return get_status()
 
@@ -1034,6 +953,7 @@ def _apply(remote, config, auto):
         changedFiles=len(changed) + len(removed),
         progress=0,
         checkedAt=_now_iso(),
+        warnings=[],
     )
     if not auto:
         return get_status()
@@ -1062,26 +982,39 @@ def _apply(remote, config, auto):
         _set_status(progress=percent, downloadedBytes=downloaded)
 
     staged = []
+    skipped_images = set()
     manifest_offset = 0
     for item in changed:
         _raise_if_worker_stopped()
         destination = os.path.join(stage_dir, *PurePosixPath(item["path"]).parts)
-        polished_orig_size = _download_file(item, destination, progress)
-        staged.append((destination, item, polished_orig_size))
+        try:
+            _download_file(item, destination, progress)
+        except _UpdateCancelled:
+            raise
+        except UpdateError as exc:
+            if not _is_image(item["path"]):
+                raise
+            warning = "图片更新失败，已跳过：%s（%s）" % (
+                item["path"],
+                exc,
+            )
+            warnings.append(warning)
+            skipped_images.add(item["path"])
+            _log.warning("%s", warning)
+            try:
+                if os.path.exists(destination):
+                    os.remove(destination)
+            except OSError:
+                pass
+        else:
+            staged.append((destination, item))
         manifest_offset += 1
         _set_status(message="正在下载 %d/%d" % (manifest_offset, len(changed)))
 
     _raise_if_worker_stopped()
     _set_status(state="verifying", message="正在校验所有下载文件", progress=98)
-    polished_by_path = {}
-    for destination, item, polished_orig_size in staged:
-        _validate_manifest_file(
-            destination,
-            item,
-            "暂存",
-            cf_polished_orig_size=polished_orig_size,
-        )
-        polished_by_path[item["path"]] = polished_orig_size
+    for destination, item in staged:
+        _validate_manifest_file(destination, item, "暂存")
 
     all_paths = [
         item["path"] for item in remote["files"]
@@ -1106,7 +1039,7 @@ def _apply(remote, config, auto):
 
     try:
         stage_by_path = {
-            item["path"]: destination for destination, item, _polished in staged
+            item["path"]: destination for destination, item in staged
         }
         for item in remote["files"]:
             target = _manifest_file(item["path"])
@@ -1119,13 +1052,10 @@ def _apply(remote, config, auto):
             if os.path.exists(target):
                 os.remove(target)
         for item in remote["files"]:
+            if item["path"] in skipped_images:
+                continue
             target = _manifest_file(item["path"])
-            _validate_manifest_file(
-                target,
-                item,
-                "替换后",
-                cf_polished_orig_size=polished_by_path.get(item["path"]),
-            )
+            _validate_manifest_file(target, item, "替换后")
         _atomic_json(local_manifest_path(), remote)
     except Exception as exc:
         _rollback_journal(journal, exc)
@@ -1145,15 +1075,19 @@ def _apply(remote, config, auto):
             shutil.rmtree(stage_dir)
         except OSError:
             pass
+        message = "已更新到 %s" % remote["version"]
+        if warnings:
+            message += "（%d 张图片未更新）" % len(warnings)
         _set_status(
             state="updated",
-            message="已更新到 %s" % remote["version"],
+            message=message,
             currentVersion=remote["version"],
             availableVersion="",
             progress=100,
             changedFiles=len(changed) + len(removed),
             backup=backup_dir,
             error="",
+            warnings=warnings,
         )
         if (
             config.get("auto_restart", True)
@@ -1165,7 +1099,13 @@ def _apply(remote, config, auto):
 
 def _worker_main(manifest_url, auto_apply):
     try:
-        _set_status(state="checking", message="正在检查软件更新", progress=0, error="")
+        _set_status(
+            state="checking",
+            message="正在检查软件更新",
+            progress=0,
+            error="",
+            warnings=[],
+        )
         remote = _fetch_manifest(manifest_url)
         _raise_if_worker_stopped()
         changed, removed, has_update = _compare(remote)
@@ -1178,6 +1118,7 @@ def _worker_main(manifest_url, auto_apply):
                 progress=100,
                 checkedAt=_now_iso(),
                 error="",
+                warnings=[],
             )
             return
         _set_status(
