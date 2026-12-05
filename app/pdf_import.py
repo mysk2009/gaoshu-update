@@ -317,7 +317,8 @@ def _split_answer_section(pages):
         if match:
             number = int(match.group(1))
             body_text = QUESTION_START_RE.sub("", text, count=1).strip()
-            if number != last_no and len(body_text) >= 3:
+            is_new_item = number != last_no and (len(body_text) == 0 or len(body_text) >= 3)
+            if is_new_item:
                 if current_no is not None and current:
                     entries[current_no] = "\n".join(current).strip()
                 current_no = number

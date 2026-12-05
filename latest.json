@@ -104,8 +104,8 @@
     },
     {
       "path": "app/pdf_import.py",
-      "sha256": "51547f9a9c218518d3882ab1b262f453c12c9de35fc21c7c08c6837c26964dd0",
-      "size": 35403,
+      "sha256": "ff9ab05a22181eddac9b4820fdd253136e22b58e8ce73a271073b0600c47809e",
+      "size": 35466,
       "url": "https://gaoshu-update.onrender.com/app/pdf_import.py"
     },
     {
@@ -589,16 +589,16 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf"
     },
     {
-      "path": "web/dist/assets/index-BaR0vonU.js",
-      "sha256": "6ddb5591104f1c567aea049c532f34ac0c3b67136ee901e7e261a43a3ef87b21",
-      "size": 990131,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-BaR0vonU.js"
+      "path": "web/dist/assets/index-Cswcq6v8.css",
+      "sha256": "a7da5b57a154de4c25559db6f4b2780fc2aa0e9a844831b492be5d38975237a8",
+      "size": 213012,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-Cswcq6v8.css"
     },
     {
-      "path": "web/dist/assets/index-DqRkw1j0.css",
-      "sha256": "981dcfc4eb7a340b655e5f01f448ffa177eb1e20d9882e90ffb2bc735b3be539",
-      "size": 212864,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-DqRkw1j0.css"
+      "path": "web/dist/assets/index-DtbsdSWv.js",
+      "sha256": "c09825f0464c0f52876d669c8d5b118a7aa0eba06c748cc9c925e326315e59b2",
+      "size": 991425,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-DtbsdSWv.js"
     },
     {
       "path": "web/dist/bg/bg-abstract-20261108-160041-0.png",
@@ -1304,9 +1304,9 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "a0709dde5920ca83d861ae750b8a29f144dc67d939b5d4bd2fa2fef3ae87b093",
+      "sha256": "ffae13d829863bb2e9121ed21b5ce66028f05e26199738618c3221dd7a030bc2",
       "size": 694,
-      "url": "https://cdn.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/index.html?v=a0709dde"
+      "url": "https://gaoshu-update.onrender.com/web/dist/index.html"
     }
   ],
   "generated_at": "",
