@@ -384,6 +384,10 @@ def qbank_pending(
     return {
         "ok": True,
         "class_code": class_code,
+        "count": counts["total"],
+        "add": counts["add"],
+        "update": counts["update"],
+        "remove": counts["remove"],
         "counts": counts,
         "items": [
             {"qid": item["qid"], "action": item["action"]}

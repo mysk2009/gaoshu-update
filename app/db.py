@@ -1547,7 +1547,10 @@ def topics():
                               "WHERE deleted_at IS NULL AND proof_state='rendered' "
                               "GROUP BY source, type").fetchall()
         question_count = int(
-            c.execute("SELECT COUNT(*) FROM questions").fetchone()[0]
+            c.execute(
+                "SELECT COUNT(*) FROM questions "
+                "WHERE deleted_at IS NULL AND proof_state='rendered'"
+            ).fetchone()[0]
         )
     per_kp_lv, per_kp = {}, {}
     for r in lv_rows:
