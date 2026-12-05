@@ -912,6 +912,14 @@ def row_to_question(row, with_solution=True, stats=None):
     }
     if with_solution:
         d["solution"] = _loads(row["solution"], [])
+    metadata = _loads(row["stats"] if "stats" in row.keys() else "{}", {})
+    if isinstance(metadata, dict):
+        for field in ("answer_source", "solution_source"):
+            value = str(metadata.get(field) or "").strip()
+            if value:
+                d[field] = value
+        if metadata.get("needs_review"):
+            d["needs_review"] = True
     return d
 
 
@@ -2071,7 +2079,16 @@ def _flag_subset(raw):
         return {}
     if not isinstance(stats, dict):
         return {}
-    keys = ("scan", "formula_risk", "formula_checked", "formula_marks", "formula_collapsed")
+    keys = (
+        "scan",
+        "formula_risk",
+        "formula_checked",
+        "formula_marks",
+        "formula_collapsed",
+        "answer_source",
+        "solution_source",
+        "needs_review",
+    )
     return {key: stats[key] for key in keys if key in stats}
 
 

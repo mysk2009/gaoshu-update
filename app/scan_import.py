@@ -22,7 +22,7 @@ import pymupdf
 import requests
 from PIL import Image
 
-from app import ai, db, import_csv, mathnorm
+from app import ai, autolevel, db, import_csv, mathnorm
 from app.kp_alias import normalize_kp
 
 
@@ -52,6 +52,10 @@ MATH_REPAIR_MAX_TOKENS = 4096
 MATH_REPAIR_TIMEOUT_SECONDS = 45
 VERIFY_MAX_TOKENS = 16384
 VERIFY_TIMEOUT_SECONDS = 90
+MISSING_FIELD_RETRY_MAX_TOKENS = 32768
+MISSING_FIELD_RETRY_TIMEOUT_SECONDS = 90
+AI_FILL_BATCH_SIZE = 8
+AI_FILL_WORKERS = 3
 
 # Only a standalone printed answer block may populate ``answer``. Labels such
 # as 解/Solution/Analysis introduce working, not an answer block.
@@ -93,8 +97,6 @@ PROMPT = r"""逐题转录图片中页面上已经印出的全部内容，只输�
 {"questions":[{"number":"题号","stem":"题干","options":{"A":"选项内容"},"answer":"最终答案","solution":"页面上的解法/解答原文","kp_main":"页面标注的知识点","level":2,"note":"其他备注"}]}
 
 必须遵守：
-0. 题目页和答案/解析页都要逐题输出。答案页没有重印题干时也必须保留该题号，
-   stem 填页面上的知识点标题；没有标题就填空字符串，绝不能因此返回空数组。
 1. 分数一律使用 \frac{分子}{分母}，例如 \frac{\pi}{2}；禁止使用 dfrac 和 tfrac
    这两种 display/text 分式命令。
 2. 运算符必须照页面原样转录：页面上印了什么就写什么，有减号写 -，有加号写 +，什么都没有才是隐式乘法（因子直接并排）。严禁自己补加或删除任何运算符。
@@ -128,7 +130,15 @@ PROMPT = r"""逐题转录图片中页面上已经印出的全部内容，只输�
     等标号，并把每一解写在同一条 solution 字符串中。不得补写、改写或省略。
 14. kp_main 和 level 只填页面明确印出的知识点与 0–5 难度；没有就分别留空字符串和 null。
     不得为了凑字段自行分类。所有中文都留在 $...$ 外。
-只转录页面可见内容，不补题、不改写、不猜测缺失内容。"""
+只转录页面可见内容，不补题、不改写、不猜测缺失内容。
+
+补充要求（与前文冲突时以本段为准）：
+对于每一道题：
+1. 如果页面上有配套的答案或解析，照抄，不要改写。
+2. 如果页面上没有答案，你必须自己把这道题解出来，把最终答案写进 answer 字段。
+3. 无论页面有没有解析，都要给 solution 字段写出可用步骤：先写用到的方法/定理，再写关键推导步骤，最后落到结论。
+4. 数学公式必须用 $...$ 包裹，不许省略推导步骤，不许写"略"。
+不得把姓名、学号、班级、得分、说明、共几题几分、建议用时等整页卷头写进任何一题的 stem 或 solution。"""
 
 PROMPT_VERIFY = r"""下面是从这张图转录出的结果。请对照图片逐条核对，只输出**有错误的地方**：
 {"fixes":[{"number":"题号","field":"stem|answer|solution","rewritten":"完整的新字段内容","why":"哪里看错了"}]}
@@ -426,6 +436,14 @@ _SCAN_HEADER_PATTERNS = (
     re.compile(r"^\s*\d+\s+高等数学.*$"),
     re.compile(r"^\s*\d{1,3}\s*$"),
 )
+_COVER_META_LINE_RE = re.compile(
+    r"(?:姓名|学号|班级|得分)\s*[:：]"
+    r"|^\s*(?:说明|考试说明|注意事项)\s*[:：]"
+    r"|共\s*\d+\s*(?:题|道)"
+    r"|满分\s*\d+(?:\.\d+)?\s*分"
+    r"|建议用时",
+    re.I,
+)
 _TEXT_COMMAND_RE = re.compile(r"\\text\s*\{([^{}]*)\}")
 _CHINESE_RE = re.compile(r"[\u3400-\u9fff]")
 
@@ -515,6 +533,13 @@ def normalize_scanned_latex(text, strip_headers=True):
     )
     value = _move_chinese_outside_math(value)
     return value.strip()
+
+
+def _strip_cover_metadata(value):
+    """Drop cover/student metadata lines before they reach stem or solution."""
+    lines = str(value or "").replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    kept = [line for line in lines if not _COVER_META_LINE_RE.search(line)]
+    return "\n".join(kept).strip()
 
 
 _MATH_FRAGMENT_RE = re.compile(
@@ -730,6 +755,8 @@ def _normalize_question(item):
     if not isinstance(item, dict):
         return None
     stem = str(item.get("stem") or "").strip()
+    if not stem:
+        return None
     options = item.get("options")
     if not isinstance(options, dict):
         options = {}
@@ -750,10 +777,6 @@ def _normalize_question(item):
     answer = str(item.get("answer") or "").strip()
     if not answer:
         answer = _extract_prefixed_answer(solution_text)
-    # 答案/解析页通常不会重印题干。保留这种按题号回填的行，
-    # 后续 _merge_answer_pages 会把它合并到前面已有题目；全空项才丢弃。
-    if not stem and not answer and not solution_text:
-        return None
     raw_kp = item.get("kp_main")
     if raw_kp in (None, ""):
         raw_kp = item.get("knowledge_point") or item.get("knowledge") or item.get("知识点")
@@ -777,23 +800,34 @@ def _normalize_question(item):
         level = None
     note = re.sub(r"(?:知识点|难度)\s*[:：][^；;\n]+", "", raw_note)
     note = re.sub(r"[；;,\s]+", " ", note).strip()
-    return {
+    normalized = {
         "number": str(item.get("number") or "").strip(),
-        "stem": normalize_scanned_latex(stem),
+        "stem": _strip_cover_metadata(normalize_scanned_latex(stem)),
         "options": clean_options,
-        "answer": normalize_scanned_latex(
-            answer,
-            strip_headers=False,
+        "answer": _strip_cover_metadata(
+            normalize_scanned_latex(
+                answer,
+                strip_headers=False,
+            )
         ),
-        "solution": normalize_scanned_latex(
-            solution_text,
-            strip_headers=False,
+        "solution": _strip_cover_metadata(
+            normalize_scanned_latex(
+                solution_text,
+                strip_headers=False,
+            )
         ),
         "kp_raw": raw_kp,
         "level": level,
         "level_raw": "" if raw_level is None else str(raw_level),
         "note": note,
     }
+    for field in ("answer_source", "solution_source"):
+        source = str(item.get(field) or "").strip()
+        if source:
+            normalized[field] = source
+    if item.get("needs_review"):
+        normalized["needs_review"] = True
+    return normalized
 
 
 def _empty_split_info():
@@ -1026,6 +1060,125 @@ def _question_number_keys(value):
     if bare:
         keys.add(bare)
     return keys
+
+
+def _missing_answer_fields(question):
+    missing = []
+    if not str((question or {}).get("answer") or "").strip():
+        missing.append("answer")
+    if not str((question or {}).get("solution") or "").strip():
+        missing.append("solution")
+    return missing
+
+
+def _finalize_review_flags(questions):
+    for question in questions or []:
+        if not isinstance(question, dict):
+            continue
+        if _missing_answer_fields(question):
+            question["needs_review"] = True
+        else:
+            question.pop("needs_review", None)
+    return questions
+
+
+def _retry_missing_answer_fields(questions, image_bytes, key, base, model, deadline):
+    """Give one page block a single second chance to fill answer/solution."""
+    pending = [
+        question
+        for question in (questions or [])
+        if isinstance(question, dict) and _missing_answer_fields(question)
+    ]
+    if not pending:
+        return questions, 0
+
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        return _finalize_review_flags(questions), 0
+
+    retry_numbers = [
+        {
+            "number": question.get("number"),
+            "missing": _missing_answer_fields(question),
+        }
+        for question in pending
+    ]
+    prompt = (
+        PROMPT
+        + "\n\n这是同一页的第二次补全机会。下面这些题仍缺字段："
+        + json.dumps(retry_numbers, ensure_ascii=False)
+        + "\n请重新对照整页，只输出这些题号对应的 JSON；已有题干、选项、知识点和"
+        "非空字段不要改写，只补齐缺失的 answer 或 solution。"
+    )
+    try:
+        text, _reasoning_tokens, finish_reason = _post_vision(
+            image_bytes,
+            key,
+            base,
+            model,
+            MISSING_FIELD_RETRY_MAX_TOKENS,
+            min(MISSING_FIELD_RETRY_TIMEOUT_SECONDS, remaining),
+            prompt=prompt,
+        )
+        payload = _json_payload(text)
+        raw_questions = payload.get("questions") if isinstance(payload, dict) else payload
+        if not isinstance(raw_questions, list):
+            raise ScanPageError("补全结果里没有 questions 数组")
+        original_by_number = {}
+        for question in questions or []:
+            for number_key in _question_number_keys(question.get("number")):
+                original_by_number.setdefault(number_key, question)
+        retry_questions = []
+        for item in raw_questions:
+            if not isinstance(item, dict):
+                continue
+            candidate = dict(item)
+            original = next(
+                (
+                    original_by_number[number_key]
+                    for number_key in _question_number_keys(candidate.get("number"))
+                    if number_key in original_by_number
+                ),
+                None,
+            )
+            if not str(candidate.get("stem") or "").strip() and original is not None:
+                # Retry responses only need answer/solution; reuse the first-pass
+                # stem so the normalizer can validate and return the row.
+                candidate["stem"] = original.get("stem") or ""
+            normalized = _normalize_question(candidate)
+            if normalized is not None:
+                retry_questions.append(normalized)
+        by_number = {}
+        for question in retry_questions:
+            for number_key in _question_number_keys(question.get("number")):
+                by_number.setdefault(number_key, question)
+
+        for question in pending:
+            replacement = next(
+                (
+                    by_number[number_key]
+                    for number_key in _question_number_keys(question.get("number"))
+                    if number_key in by_number
+                ),
+                None,
+            )
+            if replacement is None:
+                continue
+            if not str(question.get("answer") or "").strip():
+                question["answer"] = str(replacement.get("answer") or "").strip()
+            if not str(question.get("solution") or "").strip():
+                question["solution"] = str(replacement.get("solution") or "").strip()
+        _log.info(
+            "[scan] missing-field retry finish=%s requested=%d",
+            finish_reason or "unknown",
+            len(pending),
+        )
+    except Exception as exc:  # noqa: BLE001 - keep the first transcription
+        _log.warning(
+            "[scan] missing-field retry failed; keeping review flags: %s",
+            str(exc)[:160],
+        )
+    return _finalize_review_flags(questions), 1
 
 
 def _normalize_for_match_with_spans(text):
@@ -1390,7 +1543,7 @@ def _transcribe_page_impl(image_bytes, key, base, model):
     reasoning_seen = []
 
     def finish(questions):
-        verified, verify_stats, verify_requests = _verify_transcription(
+        completed_questions, retry_requests = _retry_missing_answer_fields(
             questions,
             image_bytes,
             key,
@@ -1398,7 +1551,16 @@ def _transcribe_page_impl(image_bytes, key, base, model):
             model,
             deadline,
         )
-        return verified, request_count + verify_requests, verify_stats
+        verified, verify_stats, verify_requests = _verify_transcription(
+            completed_questions,
+            image_bytes,
+            key,
+            base,
+            model,
+            deadline,
+        )
+        verified = _finalize_review_flags(verified)
+        return verified, request_count + retry_requests + verify_requests, verify_stats
 
     for attempt_index, max_tokens in enumerate(
         TRANSCRIBE_TOKEN_LIMITS,
@@ -1692,75 +1854,132 @@ def _dedup_questions(questions):
     for question in questions:
         number = re.sub(r"\s+", " ", question.get("number") or "").strip()
         stem = re.sub(r"\s+", " ", question.get("stem") or "").strip()
-        answer = str(question.get("answer") or "").strip()
-        solution = str(question.get("solution") or "").strip()
-        key = (number, stem, answer, solution)
-        if (not stem and not answer and not solution) or key in seen:
+        key = (number, stem)
+        if not stem or key in seen:
             continue
         seen.add(key)
         output.append(question)
     return output
 
 
-def _merge_answer_pages(questions):
-    """把答案区页面的条目按题号合并回前面的题目，不新增题。
+def _fill_cached_missing_questions(questions, key, base, model):
+    """Fill old scan-cache gaps with the same AI solver used by PDF import."""
+    pending = [
+        (index, question)
+        for index, question in enumerate(questions or [])
+        if question.get("_cache_hit") and _missing_answer_fields(question)
+    ]
+    stats = {
+        "requested": len(pending),
+        "filled": 0,
+        "failed": 0,
+        "batches": 0,
+    }
+    if not pending:
+        _finalize_review_flags(questions)
+        return stats
+    if not key:
+        for _index, question in pending:
+            question["needs_review"] = True
+        stats["failed"] = len(pending)
+        return stats
 
-    「题目在前、答案与解析在后」的卷子，后几页每条都是
-    ``{"number": "n", "stem": "知识点名", "answer": "...", "solution": "..."}``。
-    题号已经出现过且目标题足以确认是完整题目时，只补字段，不替换题干。
-    """
-    merged = []
-    by_number = {}
-    for question in questions or []:
-        if not isinstance(question, dict):
-            continue
-        item = dict(question)
-        number = str(item.get("number") or "").strip()
-        target = by_number.get(number) if number else None
-        if target is None:
-            merged.append(item)
-            if number:
-                by_number[number] = item
-            continue
+    for start in range(0, len(pending), AI_FILL_BATCH_SIZE):
+        batch = pending[start:start + AI_FILL_BATCH_SIZE]
+        ai_items = [
+            {
+                "line": index + 1,
+                "type": _question_type(
+                    question.get("stem"),
+                    question.get("options") or {},
+                ),
+                "stem": "\n".join(
+                    [
+                        str(question.get("stem") or "").strip(),
+                        *[
+                            "%s. %s" % (label, value)
+                            for label, value in (
+                                question.get("options") or {}
+                            ).items()
+                            if str(value or "").strip()
+                        ],
+                    ]
+                ).strip(),
+                "answer": question.get("answer") or "",
+                "solution": question.get("solution") or "",
+            }
+            for index, question in batch
+        ]
+        stats["batches"] += 1
+        try:
+            result = autolevel.generate_solutions(
+                ai_items,
+                key,
+                base,
+                model,
+                max_workers=AI_FILL_WORKERS,
+            )
+            by_line = {
+                str(item.get("line")): item
+                for item in result.get("results") or []
+                if isinstance(item, dict)
+            }
+        except Exception as exc:  # noqa: BLE001 - import must finish
+            _log.warning(
+                "[scan] cached-question AI fill failed: %s",
+                str(exc)[:160],
+            )
+            by_line = {}
 
-        target_stem = str(target.get("stem") or "").strip()
-        if len(target_stem) < 12 and not target.get("options"):
-            merged.append(item)
-            continue
-
-        # 同题号、高度相似但并非完全相同，通常是同一道题被重复识别。
-        # 保留两条完整题干，交给后续人工/审核处理，避免静默丢题。
-        item_stem = str(item.get("stem") or "").strip()
-        if target_stem and item_stem:
-            normalized_target = re.sub(r"\s+", " ", target_stem)
-            normalized_item = re.sub(r"\s+", " ", item_stem)
-            similarity = SequenceMatcher(
-                None, normalized_target, normalized_item
-            ).ratio()
-            if 0.85 <= similarity < 1.0:
-                merged.append(item)
-                continue
-
-        # 题号已存在：只补答案/解析/知识点，不替换题干
-        answer = str(item.get("answer") or "").strip()
-        if answer and not str(target.get("answer") or "").strip():
-            target["answer"] = answer
-        solution = str(item.get("solution") or "").strip()
-        if solution:
-            existed = str(target.get("solution") or "")
-            if solution not in existed:
-                target["solution"] = (
-                    (existed + "\n" + solution).strip() if existed else solution
+        for index, question in batch:
+            generated = by_line.get(str(index + 1)) or {}
+            if (
+                not str(question.get("answer") or "").strip()
+                and generated.get("ok")
+                and str(generated.get("answer") or "").strip()
+            ):
+                question["answer"] = str(generated.get("answer") or "").strip()
+                question["answer_source"] = "ai"
+                stats["filled"] += 1
+            if (
+                not str(question.get("solution") or "").strip()
+                and generated.get("ok")
+                and generated.get("solution")
+            ):
+                steps = [
+                    str(step).strip()
+                    for step in generated.get("solution") or []
+                    if str(step).strip()
+                ]
+                if steps:
+                    question["solution"] = "\n".join(steps)
+                    question["solution_source"] = "ai"
+                    stats["filled"] += 1
+            if (
+                not str(question.get("answer") or "").strip()
+                and re.search(r"证明|求证", str(question.get("stem") or ""))
+            ):
+                conclusions = re.findall(
+                    r"(?:故|因此|所以|从而|综上所述)\s*[，,:：]?\s*"
+                    r"([^。；;\n]{1,240})",
+                    str(question.get("solution") or ""),
                 )
-        kp = str(item.get("kp_main") or "").strip()
-        if kp and not str(target.get("kp_main") or "").strip():
-            target["kp_main"] = kp
-        note = str(item.get("note") or "").strip()
-        if note and note not in str(target.get("note") or ""):
-            target["note"] = (
-                str(target.get("note") or "") + " " + note
-            ).strip()
-    return merged
+                for conclusion in reversed(conclusions):
+                    answer = conclusion.strip()
+                    if answer and not re.search(
+                        r"无法确定|不能确定|需补|缺少",
+                        answer,
+                    ):
+                        question["answer"] = answer
+                        question["answer_source"] = "ai"
+                        stats["filled"] += 1
+                        break
+            if _missing_answer_fields(question):
+                question["needs_review"] = True
+                stats["failed"] += 1
+            else:
+                question.pop("needs_review", None)
+    return stats
 
 
 def transcribe_pdf(
@@ -1831,6 +2050,11 @@ def transcribe_pdf(
         cache_path = _cache_path(cache_dir, pdf_hash, page_no)
         cached = _read_cache(cache_path)
         if cached is not None:
+            cached = [
+                dict(question, _cache_hit=True)
+                for question in cached
+                if isinstance(question, dict)
+            ]
             return page_no, cached, None, True, 0, {}, {}
         if cancelled():
             raise ScanCancelled()
@@ -2041,8 +2265,15 @@ def transcribe_pdf(
             int(question.get("_page_order") or 0),
         ),
     )
+    questions = _dedup_questions(ordered)
+    ai_fill_stats = _fill_cached_missing_questions(
+        questions,
+        key,
+        base,
+        model_used,
+    )
     return {
-        "questions": _merge_answer_pages(_dedup_questions(ordered)),
+        "questions": questions,
         "failed_pages": stats["failed_pages"],
         "page_errors": stats["failed_pages"],
         "empty_pages": stats["empty_pages"],
@@ -2057,6 +2288,7 @@ def transcribe_pdf(
         "verify_unmatched": stats["verify_unmatched"],
         "model_used": stats["model_used"],
         "pdf_hash": pdf_hash,
+        "ai_fill": ai_fill_stats,
     }
 
 
@@ -2170,6 +2402,12 @@ def build_preview(result, filename):
             "_kp_raw": kp_raw,
             "_kp_invalid": kp_invalid,
         }
+        for field in ("answer_source", "solution_source"):
+            value = str(raw.get(field) or "").strip()
+            if value:
+                question[field] = value
+        if raw.get("needs_review"):
+            question["needs_review"] = True
         question, math_report = mathnorm.normalize_question(question)
         question["_math_normalization"] = math_report
         question["_import_original"] = math_report["original"]
@@ -2187,6 +2425,8 @@ def build_preview(result, filename):
             notes.append("未识别到答案，可用 AI 补")
         if not solution:
             notes.append("未识别到解析，可用 AI 补")
+        if question.get("needs_review"):
+            notes.append("答案或解析仍为空，待人工核对")
         if not math_report.get("ok", True):
             math_error = next(
                 (
@@ -2231,6 +2471,7 @@ def build_preview(result, filename):
     report["verify_failed"] = int(result.get("verify_failed") or 0)
     report["verify_unmatched"] = int(result.get("verify_unmatched") or 0)
     report["model_used"] = str(result.get("model_used") or "")
+    report["ai_fill"] = dict(result.get("ai_fill") or {})
     for item in report.get("items") or []:
         item["kp_suggest"] = ""
         item["kp_suggest_reason"] = ""

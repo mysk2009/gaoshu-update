@@ -5,7 +5,6 @@
 这里只做一件事：判断一段文本里还残留多少"公式痕迹"，用来给审核队列标红、拦住一键通过。
 不做修复——修复交给本地规则和 AI。
 """
-import re
 
 # 出现这些记号，说明这段文字带着公式结构（不管是 LaTeX 还是 OCR 残渣）
 FORMULA_MARKS = (
@@ -39,25 +38,13 @@ def has_formula(text):
 
 def looks_collapsed(text):
     """粗判：这段文本像是公式被 OCR 拆坏了（缺空格的分式/函数连写）。"""
-    original = str(text or "")
-    source = re.sub(r"\s+", "", original)
+    source = str(text or "").replace(" ", "")
     if not source:
         return False
     for hint in ("limx", "cosx", "sinx", "tanx", "lnx"):
         if hint in source:
             return True
-    if not has_formula(original):
-        return False
-
-    # 单个记号可能是正常编号；至少两个独立迹象才认定为公式塌方。
-    signals = (
-        bool(re.search(r"[A-Za-z]\d", source)),
-        bool(re.search(r"∫\d", source)),
-        bool(re.search(r"(?:xx|aa|bb)", source)),
-        original.count("=") >= 3,
-        bool(re.search(r"[A-Za-z]{2,}\d+", source)),
-    )
-    return sum(signals) >= 2
+    return False
 
 
 def question_risk(question):

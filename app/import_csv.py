@@ -33,7 +33,7 @@ from xml.etree import ElementTree as ET
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app import db, formula_check, mathnorm, paths  # noqa: E402
+from app import db, mathnorm, paths  # noqa: E402
 from app.kp_alias import normalize_kp  # noqa: E402
 
 _log = logging.getLogger("uvicorn.error")
@@ -275,7 +275,7 @@ def mixed_formula_delimiter_warning(
     return "；".join(parts)
 
 
-SOLUTION_FORMULA_PENDING_NOTE = "解析公式残缺或粘连，需人工校正（可用 AI 修公式）"
+SOLUTION_FORMULA_PENDING_NOTE = "解析公式待修，可用 AI 修公式"
 
 
 def stem_formula_blocking_reason(stem):
@@ -311,8 +311,6 @@ def solution_formula_pending_note(solution="", math_report=None):
     if isinstance(solution, (list, tuple)):
         solution = "\n".join(str(step or "") for step in solution)
     if formula_warning(solution=solution):
-        return SOLUTION_FORMULA_PENDING_NOTE
-    if formula_check.looks_collapsed(solution):
         return SOLUTION_FORMULA_PENDING_NOTE
     result = ((math_report or {}).get("fields") or {}).get("solution") or {}
     if not result.get("ok", True):
@@ -859,13 +857,19 @@ def prepare_for_db(question):
     q.pop("_kp_raw", None)
     q.pop("_kp_invalid", None)
     original = q.pop("_import_original", None)
-    if original:
+    review_metadata = {}
+    for field in ("answer_source", "solution_source", "needs_review"):
+        if field in q:
+            review_metadata[field] = q.pop(field)
+    if original or review_metadata:
         stats = dict(q.get("stats") or {
             "attempts": 0,
             "correct_rate": None,
             "level_fit": None,
         })
-        stats["import_original"] = original
+        if original:
+            stats["import_original"] = original
+        stats.update(review_metadata)
         q["stats"] = stats
     return q
 
@@ -1504,6 +1508,9 @@ def preview_questions(entries, filename):
             "solution": list((q or {}).get("solution") or []),
             "images": list((q or {}).get("images") or []),
             "images_count": len((q or {}).get("images") or []),
+            "answer_source": (q or {}).get("answer_source") or "",
+            "solution_source": (q or {}).get("solution_source") or "",
+            "needs_review": bool((q or {}).get("needs_review")),
             # 规范化后的正文放在 stem/answer/solution；这里保留原文供对照。
             "check_texts": original_texts,
             "math_normalized": bool(math_report.get("changed")),

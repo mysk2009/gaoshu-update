@@ -402,14 +402,16 @@ def _generate_solution_one(item, key, base, model):
     }
 
 
-def generate_solutions(items, key, base=None, model=None):
+def generate_solutions(items, key, base=None, model=None, max_workers=None):
     """逐题并发生成解析，校验失败自动重试一次。
 
     成功与否以每条的 ``ok`` 字段为准，不能只看有没有 results；调用方负责
     无 Key 与 20 条上限校验。
     """
     values = list(items)
-    with ThreadPoolExecutor(max_workers=SOLUTION_WORKERS) as pool:
+    workers = max(1, int(max_workers or SOLUTION_WORKERS))
+    workers = min(workers, max(1, len(values)))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = [
             pool.submit(_generate_solution_one, item, key, base, model)
             for item in values

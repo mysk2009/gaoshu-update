@@ -26,14 +26,14 @@
     },
     {
       "path": "app/autolevel.py",
-      "sha256": "dc788951206b69e64839718da6b748238b1fe5ce6941ca63ca42e6cc72e52a9a",
-      "size": 33400,
+      "sha256": "cdab7d1e46c5f5ab35984e783b86d6f35037bbececbd54c84195808aedcc9d1b",
+      "size": 33513,
       "url": "https://gaoshu-update.onrender.com/app/autolevel.py"
     },
     {
       "path": "app/db.py",
-      "sha256": "a7a7e9111d121bec514fba3f6138829db42288df6f19c2989a169aaa5ca8f7a3",
-      "size": 148149,
+      "sha256": "b6185c005fe42cad2151e0e0cae51e7497950eccfc95287931fae8848bbd14ba",
+      "size": 148633,
       "url": "https://gaoshu-update.onrender.com/app/db.py"
     },
     {
@@ -44,8 +44,8 @@
     },
     {
       "path": "app/formula_check.py",
-      "sha256": "e96f9310c3fc59439c524ccf0cc5a0f6e2665515a4ecef294323debff239b9a1",
-      "size": 3077,
+      "sha256": "5af0e672d1acf8183790990a2fee68533971b1683624904f6119b4a029f9b669",
+      "size": 2703,
       "url": "https://gaoshu-update.onrender.com/app/formula_check.py"
     },
     {
@@ -56,8 +56,8 @@
     },
     {
       "path": "app/import_csv.py",
-      "sha256": "b84b7e9a1c7d6d9010c04b8dae740c38c0a683233e9869c81b049bae8704948a",
-      "size": 67331,
+      "sha256": "53254f0cd05dad59c671a8e7e223fe9d6ca9a758cd6e2d3825d90ac050564b36",
+      "size": 67687,
       "url": "https://gaoshu-update.onrender.com/app/import_csv.py"
     },
     {
@@ -110,8 +110,8 @@
     },
     {
       "path": "app/pdf_import.py",
-      "sha256": "8ba8c440ccf592d97b9786505276bf13eb5789afd0a30d9e50d2ebbf72044503",
-      "size": 37774,
+      "sha256": "68fdb6a036c1dce886a69233d943557ca16d847229ed07d461f341df0a2d7739",
+      "size": 44707,
       "url": "https://gaoshu-update.onrender.com/app/pdf_import.py"
     },
     {
@@ -206,8 +206,8 @@
     },
     {
       "path": "app/scan_import.py",
-      "sha256": "d5a715c16e3f1bd95c73c1814ee5c49fe9004c220afd39a9cd77e9a91350fe50",
-      "size": 84206,
+      "sha256": "e8a7c0f2a32215813b303d52d5ffac18d14926c253592946cb774f086ac72b07",
+      "size": 92803,
       "url": "https://gaoshu-update.onrender.com/app/scan_import.py"
     },
     {
@@ -595,16 +595,16 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf"
     },
     {
-      "path": "web/dist/assets/index-DAxbI6RK.js",
-      "sha256": "5bf4fbc723d76b8293ece461bb9fafb4a4658c622221dfaa5e68cf7f86912a17",
-      "size": 1003813,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-DAxbI6RK.js"
+      "path": "web/dist/assets/index-BcyJ59MN.css",
+      "sha256": "be15f63d39a21de8c16b8446c95717256db841a31b2c5e0c7c2b2a35c8c6f535",
+      "size": 213974,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-BcyJ59MN.css"
     },
     {
-      "path": "web/dist/assets/index-DSpHeky2.css",
-      "sha256": "1f2861ee04c099ad0c998a8094cb86f985288e121308b88735464f3b320aed1c",
-      "size": 213669,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-DSpHeky2.css"
+      "path": "web/dist/assets/index-DF85ls6o.js",
+      "sha256": "15097333c0af1aacb5ea8c015ac6e5e56fa8e61b514e3e62d509b3b91f94909b",
+      "size": 1004736,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-DF85ls6o.js"
     },
     {
       "path": "web/dist/bg/bg-abstract-20261108-160041-0.png",
@@ -637,94 +637,16 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/bg/hero-bg.webp"
     },
     {
-      "path": "web/dist/images/GS1-00-0922-p1-fig1.png",
-      "sha256": "cf405b4328b9b27e88a29deb1af0afe09b9d71027db1159a37f80f29db39d48b",
-      "size": 40846,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-0922-p1-fig1.png?v=cf405b43"
+      "path": "web/dist/images/GS1-00-8677-p5-fig1.png",
+      "sha256": "828b1eb4232f8a6710c5ce049b37ef9e7be17a5cb7fdc13bf795e1b5e3b82f47",
+      "size": 30047,
+      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-8677-p5-fig1.png?v=828b1eb4"
     },
     {
-      "path": "web/dist/images/GS1-00-1513-p1-fig1.png",
-      "sha256": "302f3a4a97eb9154c2ed616bfd7a7d18e59e2ad38fc7c99d878423d582ab6c52",
-      "size": 59065,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-1513-p1-fig1.png?v=302f3a4a"
-    },
-    {
-      "path": "web/dist/images/GS1-00-2564-p1-fig1.png",
-      "sha256": "302f3a4a97eb9154c2ed616bfd7a7d18e59e2ad38fc7c99d878423d582ab6c52",
-      "size": 59065,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-2564-p1-fig1.png?v=302f3a4a"
-    },
-    {
-      "path": "web/dist/images/GS1-00-3216-p1-fig1.png",
-      "sha256": "302f3a4a97eb9154c2ed616bfd7a7d18e59e2ad38fc7c99d878423d582ab6c52",
-      "size": 59065,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-3216-p1-fig1.png?v=302f3a4a"
-    },
-    {
-      "path": "web/dist/images/GS1-00-5230-p3-fig1.png",
-      "sha256": "cd6b6b18559b1a54132934dbee1944b261c0bfc0362c947cb042c47dd4799826",
-      "size": 92504,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-5230-p3-fig1.png?v=cd6b6b18"
-    },
-    {
-      "path": "web/dist/images/GS1-00-5422-p4-fig1.png",
-      "sha256": "cd992adc884da4977c1f347538f67490bdef5795d7a5820241fb6c19de1fbb5d",
-      "size": 83086,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-5422-p4-fig1.png?v=cd992adc"
-    },
-    {
-      "path": "web/dist/images/GS1-00-5928-p4-fig1.png",
-      "sha256": "cd992adc884da4977c1f347538f67490bdef5795d7a5820241fb6c19de1fbb5d",
-      "size": 83086,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-5928-p4-fig1.png?v=cd992adc"
-    },
-    {
-      "path": "web/dist/images/GS1-00-6312-p4-fig1.png",
-      "sha256": "cd992adc884da4977c1f347538f67490bdef5795d7a5820241fb6c19de1fbb5d",
-      "size": 83086,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-6312-p4-fig1.png?v=cd992adc"
-    },
-    {
-      "path": "web/dist/images/GS1-00-7586-p1-fig1.png",
-      "sha256": "db52f860214e60ae9172a658d3ed21b7bd14a92ba89f58c4555e62e23f3f90b8",
-      "size": 24289,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-7586-p1-fig1.png?v=db52f860"
-    },
-    {
-      "path": "web/dist/images/GS1-00-8313-p4-fig1.png",
-      "sha256": "cd992adc884da4977c1f347538f67490bdef5795d7a5820241fb6c19de1fbb5d",
-      "size": 83086,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-8313-p4-fig1.png?v=cd992adc"
-    },
-    {
-      "path": "web/dist/images/GS1-00-8539-p3-fig1.png",
-      "sha256": "cd6b6b18559b1a54132934dbee1944b261c0bfc0362c947cb042c47dd4799826",
-      "size": 92504,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-8539-p3-fig1.png?v=cd6b6b18"
-    },
-    {
-      "path": "web/dist/images/GS1-00-8748-p3-fig1.png",
-      "sha256": "cd6b6b18559b1a54132934dbee1944b261c0bfc0362c947cb042c47dd4799826",
-      "size": 92504,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-8748-p3-fig1.png?v=cd6b6b18"
-    },
-    {
-      "path": "web/dist/images/GS1-00-9140-p4-fig1.png",
-      "sha256": "cd992adc884da4977c1f347538f67490bdef5795d7a5820241fb6c19de1fbb5d",
-      "size": 83086,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-9140-p4-fig1.png?v=cd992adc"
-    },
-    {
-      "path": "web/dist/images/GS1-00-9163-p3-fig1.png",
-      "sha256": "cd6b6b18559b1a54132934dbee1944b261c0bfc0362c947cb042c47dd4799826",
-      "size": 92504,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-9163-p3-fig1.png?v=cd6b6b18"
-    },
-    {
-      "path": "web/dist/images/GS1-00-9185-p1-fig1.png",
-      "sha256": "6a6ee2edd7839d3e48dda639dff18967dd5c28e084dbad51c70e54dc895f6d24",
-      "size": 22781,
-      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-9185-p1-fig1.png?v=6a6ee2ed"
+      "path": "web/dist/images/GS1-00-8687-p3-fig1.png",
+      "sha256": "b826191a197514ff87728a5c93ca77c444fa1732d99a3e9ec81054f165a413fe",
+      "size": 366886,
+      "url": "https://gcore.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/images/GS1-00-8687-p3-fig1.png?v=b826191a"
     },
     {
       "path": "web/dist/images/GS1-02-0013-1.png",
@@ -1310,7 +1232,7 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "b91cef08fddcb88094e5c16c0ec59660bac26091045e7c63cfb91d403389311b",
+      "sha256": "266180a758d033bd90d678b1c3adfbc67b67489d25c0c01ae7f16cfcec76b942",
       "size": 694,
       "url": "https://gaoshu-update.onrender.com/web/dist/index.html"
     }
