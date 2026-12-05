@@ -20,21 +20,41 @@ QBANK_FIELDS = db.QBANK_PAYLOAD_FIELDS
 REQUEST_TIMEOUT = 120
 
 
+def _level_of(question_id):
+    """取题目的难度档（0～5）；查不到就返回 None，云端会按 0 算。"""
+    try:
+        row = db.get_question(str(question_id))
+    except Exception:  # noqa: BLE001 - 难度缺失不能影响上传
+        return None
+    if not row:
+        return None
+    try:
+        level = int(row.get("level"))
+    except (TypeError, ValueError):
+        return None
+    return level if 0 <= level <= 5 else None
+
+
 def qbank_upload_attempts(user_id):
     """Prepare local attempts for qbank upload, leaving student questions local."""
     items = []
+    level_cache = {}
     for row in db.attempts_of(user_id, limit=1000000):
         if str(row.get("question_id") or "").startswith("STU-"):
             continue
+        qid = row["question_id"]
+        if qid not in level_cache:
+            level_cache[qid] = _level_of(qid)
         items.append(
             {
                 "attempt_id": str(row["id"]),
-                "qid": row["question_id"],
+                "qid": qid,
                 "correct": 1 if row["result"] == "right" else 0,
                 "use_sec": row["seconds"],
                 "error_type": row.get("error_type") or "",
                 "ts": row["created_at"],
                 "source": row["source"],
+                "level": level_cache[qid],
             }
         )
     return items

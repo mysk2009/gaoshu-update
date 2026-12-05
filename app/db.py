@@ -37,12 +37,18 @@ import unicodedata
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 
+import requests
+
 from app.paths import DATA_DIR, RES_DIR, ensure_runtime_files  # noqa: E402
 
 BASE_DIR = RES_DIR
 ensure_runtime_files()
 KP_PATH = os.path.join(DATA_DIR, "knowledge_points.json")
 DB_PATH = os.environ.get("DB_PATH") or os.path.join(DATA_DIR, "questions.db")
+LEADERBOARD_CLOUD_URL = (
+    os.environ.get("LEADERBOARD_CLOUD_URL")
+    or "https://gaoshu-cloud.onrender.com/api/leaderboard"
+)
 
 LEVELS = 6
 KINDS = ("single", "blank", "calc", "proof")
@@ -2484,13 +2490,42 @@ def rebuild_leaderboard(snapshot_date=None):
     }
 
 
-def leaderboard(limit=20, user_id=None):
+class LeaderboardCloudError(RuntimeError):
+    """Raised when the upstream class leaderboard cannot be loaded."""
+
+
+def _cloud_class_leaderboard(limit, user_id, class_code):
+    params = {"limit": limit, "class_code": class_code}
+    if user_id is not None:
+        params["user_id"] = user_id
+    try:
+        response = requests.get(LEADERBOARD_CLOUD_URL, params=params, timeout=60)
+        response.raise_for_status()
+        payload = response.json()
+    except (requests.RequestException, ValueError) as exc:
+        raise LeaderboardCloudError("云端排行榜暂时拿不到，请稍后再试") from exc
+    if not isinstance(payload, dict):
+        raise LeaderboardCloudError("云端排行榜返回格式不正确")
+    payload["scope"] = "class"
+    payload["class_code"] = payload.get("class_code") or class_code
+    return payload
+
+
+def leaderboard(limit=20, user_id=None, scope="global", class_code=""):
     """Read the latest precomputed snapshot; never aggregate attempts at read time."""
     limit = max(1, min(100, int(limit or 20)))
     try:
         wanted_user_id = int(user_id) if user_id is not None else None
     except (TypeError, ValueError):
         wanted_user_id = None
+    normalized_scope = str(scope or "global").strip().lower()
+    normalized_class_code = str(class_code or "").strip().upper()
+    if normalized_scope == "class" and normalized_class_code:
+        return _cloud_class_leaderboard(
+            limit,
+            wanted_user_id,
+            normalized_class_code,
+        )
 
     with conn() as c:
         summary = c.execute(

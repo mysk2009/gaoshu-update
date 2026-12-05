@@ -14,8 +14,18 @@ router = APIRouter()
 def get_leaderboard(
     limit: int = Query(20, ge=1, le=100),
     user_id: Optional[int] = Query(None, ge=1),
+    scope: str = Query("global"),
+    class_code: str = Query(""),
 ):
-    return db.leaderboard(limit=limit, user_id=user_id)
+    try:
+        return db.leaderboard(
+            limit=limit,
+            user_id=user_id,
+            scope=scope,
+            class_code=class_code,
+        )
+    except db.LeaderboardCloudError as exc:
+        raise HTTPException(502, str(exc)) from exc
 
 
 @router.post("/api/admin/leaderboard/rebuild")

@@ -1696,6 +1696,67 @@ def _dedup_questions(questions):
     return output
 
 
+def _merge_answer_pages(questions):
+    """把答案区页面的条目按题号合并回前面的题目，不新增题。
+
+    「题目在前、答案与解析在后」的卷子，后几页每条都是
+    ``{"number": "n", "stem": "知识点名", "answer": "...", "solution": "..."}``。
+    题号已经出现过且目标题足以确认是完整题目时，只补字段，不替换题干。
+    """
+    merged = []
+    by_number = {}
+    for question in questions or []:
+        if not isinstance(question, dict):
+            continue
+        item = dict(question)
+        number = str(item.get("number") or "").strip()
+        target = by_number.get(number) if number else None
+        if target is None:
+            merged.append(item)
+            if number:
+                by_number[number] = item
+            continue
+
+        target_stem = str(target.get("stem") or "").strip()
+        if len(target_stem) < 12 and not target.get("options"):
+            merged.append(item)
+            continue
+
+        # 同题号、高度相似但并非完全相同，通常是同一道题被重复识别。
+        # 保留两条完整题干，交给后续人工/审核处理，避免静默丢题。
+        item_stem = str(item.get("stem") or "").strip()
+        if target_stem and item_stem:
+            normalized_target = re.sub(r"\s+", " ", target_stem)
+            normalized_item = re.sub(r"\s+", " ", item_stem)
+            similarity = SequenceMatcher(
+                None, normalized_target, normalized_item
+            ).ratio()
+            if 0.85 <= similarity < 1.0:
+                merged.append(item)
+                continue
+
+        # 题号已存在：只补答案/解析/知识点，不替换题干
+        answer = str(item.get("answer") or "").strip()
+        if answer and not str(target.get("answer") or "").strip():
+            target["answer"] = answer
+        solution = str(item.get("solution") or "").strip()
+        if solution:
+            existed = str(target.get("solution") or "")
+            if solution not in existed:
+                target["solution"] = (
+                    (existed + "\n" + solution).strip() if existed else solution
+                )
+        kp = str(item.get("kp_main") or "").strip()
+        if kp and not str(target.get("kp_main") or "").strip():
+            target["kp_main"] = kp
+        note = str(item.get("note") or "").strip()
+        if note and note not in str(target.get("note") or ""):
+            target["note"] = (
+                str(target.get("note") or "") + " " + note
+            ).strip()
+    return merged
+
+
 def transcribe_pdf(
     path,
     key,
@@ -1975,7 +2036,7 @@ def transcribe_pdf(
         ),
     )
     return {
-        "questions": _dedup_questions(ordered),
+        "questions": _merge_answer_pages(_dedup_questions(ordered)),
         "failed_pages": stats["failed_pages"],
         "page_errors": stats["failed_pages"],
         "empty_pages": stats["empty_pages"],
