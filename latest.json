@@ -8,8 +8,8 @@
     },
     {
       "path": "app/ai.py",
-      "sha256": "4382bed54051af57a361659cdcb7c49eec15d11fa5aa6b6e2be29bb5b4468f82",
-      "size": 155020,
+      "sha256": "a25879c11769eed7fc3481020500af1f9a1d1868e44a6f19a118095a2dcf180a",
+      "size": 155532,
       "url": "https://gaoshu-update.onrender.com/app/ai.py"
     },
     {
@@ -589,16 +589,16 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf"
     },
     {
-      "path": "web/dist/assets/index-NxGyPFDL.js",
-      "sha256": "5c06e16134a46f67f4ad574e0cdf3037edc0df341d4c5d8369998bfaf187c24a",
-      "size": 977738,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-NxGyPFDL.js"
+      "path": "web/dist/assets/index-BaR0vonU.js",
+      "sha256": "6ddb5591104f1c567aea049c532f34ac0c3b67136ee901e7e261a43a3ef87b21",
+      "size": 990131,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-BaR0vonU.js"
     },
     {
-      "path": "web/dist/assets/index-tjBkZM7s.css",
-      "sha256": "2eac6727ff8990dc2bb0a91d3a12de8bc6f98c2677be246babb716e0f3f06e45",
-      "size": 210663,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-tjBkZM7s.css"
+      "path": "web/dist/assets/index-DqRkw1j0.css",
+      "sha256": "981dcfc4eb7a340b655e5f01f448ffa177eb1e20d9882e90ffb2bc735b3be539",
+      "size": 212864,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-DqRkw1j0.css"
     },
     {
       "path": "web/dist/bg/bg-abstract-20261108-160041-0.png",
@@ -1304,9 +1304,9 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "ac956eb873e18827c4db03269cabfd75b73cbf30781b3c75ba820e1550f80077",
+      "sha256": "a0709dde5920ca83d861ae750b8a29f144dc67d939b5d4bd2fa2fef3ae87b093",
       "size": 694,
-      "url": "https://cdn.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/index.html?v=ac956eb8"
+      "url": "https://cdn.jsdelivr.net/gh/mysk2009/gaoshu-update@main/web/dist/index.html?v=a0709dde"
     }
   ],
   "generated_at": "",

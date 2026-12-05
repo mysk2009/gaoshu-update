@@ -285,7 +285,10 @@ def pick(candidates, profile, key=None, base=None, model=None, want=8,
               "stem": str(c.get("stem") or "")[:60],
               "p_correct": c.get("p_correct"), "tag": c.get("tag")} for c in cands]
     prompt = ("学生档案摘要：\n%s\n\n候选题目（只能从这里挑）：\n%s\n\n"
-              "必须挑满 %d 道（少给不算完成任务），按补缺口优先。只输出 JSON：{\"picked\":[{\"id\":\"...\",\"why\":\"一句话理由（20字内）\"}]}"
+              "必须挑满 %d 道（少给不算完成任务），按补缺口优先。"
+              "\n输出顺序就是做题顺序：先选择题(single)，再填空题(blank)，再计算题(calc)，最后证明题(proof)。同一题型里按难度从易到难。"
+              "\n如果用户明确要求了别的顺序，以用户要求为准。"
+              "只输出 JSON：{\"picked\":[{\"id\":\"...\",\"why\":\"一句话理由（20字内）\"}]}"
               % (json.dumps(profile or {}, ensure_ascii=False)[:2000],
                  json.dumps(brief, ensure_ascii=False), want))
     if mode == "plan":
@@ -309,6 +312,9 @@ def pick(candidates, profile, key=None, base=None, model=None, want=8,
                 picked.append({"id": pid, "why": str(p.get("why", ""))[:60]})
             if len(picked) >= want:
                 break
+        type_by_id = {c.get("id"): str(c.get("type") or "") for c in cands}
+        type_order = {"single": 0, "blank": 1, "calc": 2, "proof": 3}
+        picked.sort(key=lambda p: type_order.get(type_by_id.get(p.get("id"), ""), 9))
         if not picked:
             return {"fallback": True, "code": "no_valid_pick", "mode": "rules", "picked": []}
         return {"mode": "ai", "fallback": False, "picked": picked}
