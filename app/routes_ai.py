@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
 """AI 路由：全部需要使用者自己的 Key（三个请求头），无 Key 一律降级不报错。"""
+import io
 import json
 import re
+import zipfile
 from datetime import datetime
 from typing import Optional
+from xml.etree import ElementTree
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, File, Header, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from app import ai, auth, db, recommend
@@ -25,6 +28,7 @@ def _key(x_llm_key, x_llm_base, x_llm_model):
 class ExplainIn(BaseModel):
     question_id: str
     hint_level: int = 1
+    web: bool = False
 
 
 @router.post("/api/ai/explain")
@@ -34,12 +38,13 @@ def ai_explain(body: ExplainIn, x_llm_key: Optional[str] = Header(None),
     if not q:
         raise HTTPException(404, "题目不存在")
     key, base, model = _key(x_llm_key, x_llm_base, x_llm_model)
-    return ai.explain(q, body.hint_level, key, base, model)
+    return ai.explain(q, body.hint_level, key, base, model, web=body.web)
 
 
 class MultiSolutionIn(BaseModel):
     question_id: str
     count: int = 2
+    web: bool = False
 
 
 @router.post("/api/ai/multi_solution")
@@ -50,7 +55,14 @@ def ai_multi_solution(body: MultiSolutionIn, x_llm_key: Optional[str] = Header(N
     q = db.get_question(body.question_id)
     if not q:
         raise HTTPException(404, "题目不存在")
-    return ai.multi_solution(q, count=body.count, key=key, base=base, model=model)
+    return ai.multi_solution(
+        q,
+        count=body.count,
+        key=key,
+        base=base,
+        model=model,
+        web=body.web,
+    )
 
 
 class SaveMultiSolutionIn(BaseModel):
@@ -117,6 +129,154 @@ class FollowIn(BaseModel):
     question_id: str
     history: list[Msg] = []
     question: str = ""
+    web: bool = False
+
+
+class ChatMsg(BaseModel):
+    role: str
+    content: str
+    images: list[str] = []
+
+
+class ChatIn(BaseModel):
+    messages: list[ChatMsg] = []
+    prompt: Optional[str] = None
+    web: bool = False
+
+
+DOCUMENT_TEXT_LIMIT = 20000
+DOCUMENT_UPLOAD_LIMIT = 25 * 1024 * 1024
+
+
+def _document_text(value):
+    text = str(value or "").replace("\r\n", "\n").replace("\r", "\n")
+    text = text.replace("\x00", "")
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    text = re.sub(r"\n{4,}", "\n\n\n", text)
+    return text.strip()
+
+
+def _pdf_text(data):
+    try:
+        import pymupdf
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(500, "当前版本缺少 PDF 文本提取组件") from exc
+    try:
+        document = pymupdf.open(stream=data, filetype="pdf")
+    except Exception as exc:
+        raise HTTPException(400, "PDF 文件无法读取或已经损坏") from exc
+    parts = []
+    try:
+        for page in document:
+            parts.append(page.get_text("text") or "")
+            if sum(len(part) for part in parts) >= DOCUMENT_TEXT_LIMIT * 2:
+                break
+    finally:
+        document.close()
+    return "\n".join(parts)
+
+
+def _docx_text(data):
+    """不新增依赖，从 DOCX 的 OOXML 中读取正文文本。"""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as package:
+            xml_data = package.read("word/document.xml")
+    except (KeyError, zipfile.BadZipFile, OSError) as exc:
+        raise HTTPException(
+            400,
+            "暂不支持这个 docx 文件（无法读取正文文本）",
+        ) from exc
+    try:
+        root = ElementTree.fromstring(xml_data)
+    except ElementTree.ParseError as exc:
+        raise HTTPException(
+            400,
+            "暂不支持这个 docx 文件（正文格式无法解析）",
+        ) from exc
+    paragraphs = []
+    for paragraph in root.iter():
+        if not str(paragraph.tag).endswith("}p"):
+            continue
+        chunks = []
+        for node in paragraph.iter():
+            tag = str(node.tag)
+            if tag.endswith("}t") and node.text:
+                chunks.append(node.text)
+            elif tag.endswith("}tab"):
+                chunks.append("\t")
+            elif tag.endswith("}br"):
+                chunks.append("\n")
+        line = "".join(chunks).strip()
+        if line:
+            paragraphs.append(line)
+    return "\n".join(paragraphs)
+
+
+def _text_file(data):
+    for encoding in ("utf-8-sig", "gb18030"):
+        try:
+            return data.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    raise HTTPException(400, "文本文件编码无法识别，请转成 UTF-8 后再试")
+
+
+@router.post("/api/ai/extract_document")
+async def ai_extract_document(file: UploadFile = File(...)):
+    """在内存中提取文档文字；文件不写入本机磁盘。"""
+    filename = str(file.filename or "").strip()
+    suffix = ("." + filename.rsplit(".", 1)[-1].lower()) if "." in filename else ""
+    if suffix not in {".pdf", ".docx", ".txt", ".md"}:
+        raise HTTPException(400, "只支持 PDF、DOCX、TXT 和 Markdown 文档")
+    data = await file.read(DOCUMENT_UPLOAD_LIMIT + 1)
+    await file.close()
+    if len(data) > DOCUMENT_UPLOAD_LIMIT:
+        raise HTTPException(400, "文档超过 25 MB，请先拆分后再上传")
+    if not data:
+        raise HTTPException(400, "文档是空的")
+    if suffix == ".pdf":
+        text = _pdf_text(data)
+    elif suffix == ".docx":
+        text = _docx_text(data)
+    else:
+        text = _text_file(data)
+    text = _document_text(text)
+    if not text:
+        if suffix == ".pdf":
+            raise HTTPException(
+                400,
+                "这个 PDF 没有可提取的文字。扫描版 PDF 请把页面截图作为图片发送。",
+            )
+        raise HTTPException(400, "没有从文档里读到文字")
+    original_chars = len(text)
+    return {
+        "ok": True,
+        "name": filename,
+        "text": text[:DOCUMENT_TEXT_LIMIT],
+        "chars": min(original_chars, DOCUMENT_TEXT_LIMIT),
+        "original_chars": original_chars,
+        "truncated": original_chars > DOCUMENT_TEXT_LIMIT,
+    }
+
+
+@router.post("/api/ai/chat")
+def ai_chat(body: ChatIn, x_llm_key: Optional[str] = Header(None),
+            x_llm_base: Optional[str] = Header(None),
+            x_llm_model: Optional[str] = Header(None)):
+    key, base, model = _key(x_llm_key, x_llm_base, x_llm_model)
+    try:
+        return ai.chat(
+            [message.model_dump() for message in body.messages],
+            prompt=body.prompt,
+            key=key,
+            base=base,
+            model=model,
+            web=body.web,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=str(e)) from e
 
 
 @router.post("/api/ai/followup")
@@ -127,7 +287,15 @@ def ai_followup(body: FollowIn, x_llm_key: Optional[str] = Header(None),
         raise HTTPException(404, "题目不存在")
     key, base, model = _key(x_llm_key, x_llm_base, x_llm_model)
     hist = [m.model_dump() for m in body.history]
-    return ai.followup(q, hist, body.question, key, base, model)
+    return ai.followup(
+        q,
+        hist,
+        body.question,
+        key,
+        base,
+        model,
+        web=body.web,
+    )
 
 
 class RecommendIn(BaseModel):
@@ -293,6 +461,7 @@ def ai_ping(body: PingIn, x_llm_key: Optional[str] = Header(None),
 class ReviewAnalysisIn(BaseModel):
     class_code: str
     force: int = 0
+    web: bool = False
 
 
 def _analysis_time():
@@ -562,6 +731,7 @@ class ReviewQuestionIn(BaseModel):
     class_code: str
     qid: str
     force: int = 0
+    web: bool = False
 
 
 class FollowupMsg(BaseModel):
@@ -574,6 +744,7 @@ class ReviewFollowupIn(BaseModel):
     question: str
     history: list[FollowupMsg] = []
     analysis: Optional[str] = None
+    web: bool = False
 
 
 def _review_question_stats(item):
@@ -748,6 +919,8 @@ def ai_review_question(
             base,
             model,
             json_mode=True,
+            web=body.web,
+            capability="联网" if body.web else "",
         )
     except Exception as exc:
         return _rule_review_question(
@@ -852,7 +1025,14 @@ def ai_review_followup(
     if not key:
         return _review_followup_failure("未填 Key")
     try:
-        answer = ai._post_chat(messages, key, base, model).strip()
+        answer = ai._post_chat(
+            messages,
+            key,
+            base,
+            model,
+            web=body.web,
+            capability="联网" if body.web else "",
+        ).strip()
         if not answer:
             raise RuntimeError("模型返回空内容")
     except Exception as exc:
@@ -912,6 +1092,8 @@ def ai_review_analysis(
             base,
             model,
             json_mode=True,
+            web=body.web,
+            capability="联网" if body.web else "",
         )
     except Exception as exc:
         return _rule_review_analysis(
