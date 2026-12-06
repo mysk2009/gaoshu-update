@@ -29,6 +29,7 @@ class ExplainIn(BaseModel):
     question_id: str
     hint_level: int = 1
     web: bool = False
+    thinking: bool = False
 
 
 @router.post("/api/ai/explain")
@@ -38,13 +39,22 @@ def ai_explain(body: ExplainIn, x_llm_key: Optional[str] = Header(None),
     if not q:
         raise HTTPException(404, "题目不存在")
     key, base, model = _key(x_llm_key, x_llm_base, x_llm_model)
-    return ai.explain(q, body.hint_level, key, base, model, web=body.web)
+    return ai.explain(
+        q,
+        body.hint_level,
+        key,
+        base,
+        model,
+        web=body.web,
+        thinking=body.thinking,
+    )
 
 
 class MultiSolutionIn(BaseModel):
     question_id: str
     count: int = 2
     web: bool = False
+    thinking: bool = False
 
 
 @router.post("/api/ai/multi_solution")
@@ -62,6 +72,7 @@ def ai_multi_solution(body: MultiSolutionIn, x_llm_key: Optional[str] = Header(N
         base=base,
         model=model,
         web=body.web,
+        thinking=body.thinking,
     )
 
 
@@ -130,6 +141,7 @@ class FollowIn(BaseModel):
     history: list[Msg] = []
     question: str = ""
     web: bool = False
+    thinking: bool = False
 
 
 class ChatMsg(BaseModel):
@@ -142,6 +154,7 @@ class ChatIn(BaseModel):
     messages: list[ChatMsg] = []
     prompt: Optional[str] = None
     web: bool = False
+    thinking: bool = False
 
 
 DOCUMENT_TEXT_LIMIT = 20000
@@ -272,6 +285,7 @@ def ai_chat(body: ChatIn, x_llm_key: Optional[str] = Header(None),
             base=base,
             model=model,
             web=body.web,
+            thinking=body.thinking,
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
@@ -295,6 +309,7 @@ def ai_followup(body: FollowIn, x_llm_key: Optional[str] = Header(None),
         base,
         model,
         web=body.web,
+        thinking=body.thinking,
     )
 
 
@@ -441,6 +456,15 @@ class PingIn(BaseModel):
     model: Optional[str] = None
 
 
+@router.post("/api/ai/thinking_capability")
+def ai_thinking_capability(x_llm_key: Optional[str] = Header(None),
+                           x_llm_base: Optional[str] = Header(None),
+                           x_llm_model: Optional[str] = Header(None)):
+    """前端开关加载前做最小真实探测，不支持时可直接置灰。"""
+    key, base, model = _key(x_llm_key, x_llm_base, x_llm_model)
+    return ai.thinking_capability(key, base, model)
+
+
 @router.post("/api/ai/ping")
 def ai_ping(body: PingIn, x_llm_key: Optional[str] = Header(None),
             x_llm_base: Optional[str] = Header(None), x_llm_model: Optional[str] = Header(None)):
@@ -462,6 +486,7 @@ class ReviewAnalysisIn(BaseModel):
     class_code: str
     force: int = 0
     web: bool = False
+    thinking: bool = False
 
 
 def _analysis_time():
@@ -732,6 +757,7 @@ class ReviewQuestionIn(BaseModel):
     qid: str
     force: int = 0
     web: bool = False
+    thinking: bool = False
 
 
 class FollowupMsg(BaseModel):
@@ -745,6 +771,7 @@ class ReviewFollowupIn(BaseModel):
     history: list[FollowupMsg] = []
     analysis: Optional[str] = None
     web: bool = False
+    thinking: bool = False
 
 
 def _review_question_stats(item):
@@ -908,7 +935,7 @@ def ai_review_question(
             [
                 {
                     "role": "system",
-                    "content": ai.SYSTEM + "\n" + (
+                    "content": ai.system_prompt(
                         "你只分析老师指定的这一道题，只输出合法 JSON，"
                         "只使用题目给出的条件，先引用具体数据诊断，再给两种不同讲法。"
                     ),
@@ -920,7 +947,11 @@ def ai_review_question(
             model,
             json_mode=True,
             web=body.web,
-            capability="联网" if body.web else "",
+            capability="、".join(filter(None, [
+                "联网" if body.web else "",
+                "深度思考" if body.thinking else "",
+            ])),
+            thinking=body.thinking,
         )
     except Exception as exc:
         return _rule_review_question(
@@ -998,7 +1029,7 @@ def ai_review_followup(
     background = str(body.analysis or "").strip()[:2000]
     messages = [{
         "role": "system",
-        "content": ai.SYSTEM + "\n" + (
+        "content": ai.system_prompt(
             f"你是帮老师备课的教研助手。当前班级 {local_class_code}。"
             "先引用具体题号、人数、错误率、错因或用时做出诊断，再给可执行方案；"
             "可以联想同章已学知识点和可能缺失的前置知识，但要明确是基于数据的推断。"
@@ -1031,7 +1062,11 @@ def ai_review_followup(
             base,
             model,
             web=body.web,
-            capability="联网" if body.web else "",
+            capability="、".join(filter(None, [
+                "联网" if body.web else "",
+                "深度思考" if body.thinking else "",
+            ])),
+            thinking=body.thinking,
         ).strip()
         if not answer:
             raise RuntimeError("模型返回空内容")
@@ -1079,7 +1114,7 @@ def ai_review_analysis(
             [
                 {
                     "role": "system",
-                    "content": ai.SYSTEM + "\n" + (
+                    "content": ai.system_prompt(
                         "你只做班级错题批量分析。严格使用给定题号，"
                         "先引用人数、错误率、用时和错因做诊断，再给方案；"
                         "允许基于数据推断同章薄弱知识点；只输出合法 JSON，"
@@ -1093,7 +1128,11 @@ def ai_review_analysis(
             model,
             json_mode=True,
             web=body.web,
-            capability="联网" if body.web else "",
+            capability="、".join(filter(None, [
+                "联网" if body.web else "",
+                "深度思考" if body.thinking else "",
+            ])),
+            thinking=body.thinking,
         )
     except Exception as exc:
         return _rule_review_analysis(

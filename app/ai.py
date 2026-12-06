@@ -108,6 +108,15 @@ def validate_base_url(base):
     return raw.rstrip("/")
 
 
+def _append_system_note(content, note):
+    """运行期补充约束插在危机条款前，保证最高优先级条款始终位于末尾。"""
+    content = str(content or "")
+    if content.rstrip().endswith(CRISIS_GUARDRAIL):
+        prefix = content.rstrip()[:-len(CRISIS_GUARDRAIL)].rstrip()
+        return prefix + "\n" + str(note or "").strip() + "\n" + CRISIS_GUARDRAIL
+    return content + str(note or "")
+
+
 def _post_chat(
     messages,
     key,
@@ -118,6 +127,9 @@ def _post_chat(
     temperature=0.4,
     web=False,
     capability="",
+    thinking=False,
+    max_tokens=None,
+    return_meta=False,
 ):
     base = validate_base_url(base or DEFAULT_BASE)
     model = model or DEFAULT_MODEL
@@ -132,8 +144,9 @@ def _post_chat(
             % (now_text, datetime.now().astimezone().tzname() or "本地时区")
         )
         if request_messages and request_messages[0].get("role") == "system":
-            request_messages[0]["content"] = (
-                str(request_messages[0].get("content") or "") + web_note
+            request_messages[0]["content"] = _append_system_note(
+                request_messages[0].get("content"),
+                web_note,
             )
         else:
             request_messages.insert(0, {"role": "system", "content": web_note})
@@ -145,6 +158,11 @@ def _post_chat(
     }
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
+    if thinking:
+        payload["thinking"] = {"type": "enabled"}
+        payload["reasoning_effort"] = "high"
+    if max_tokens is not None:
+        payload["max_tokens"] = max(1, int(max_tokens))
     if web:
         payload["tools"] = [dict(tool) for tool in WEB_TOOLS]
     try:
@@ -179,7 +197,15 @@ def _post_chat(
         data = r.json()
     except (ValueError, TypeError) as exc:
         raise RuntimeError("模型接口返回了无法解析的响应") from exc
-    return (data.get("choices") or [{}])[0].get("message", {}).get("content", "")
+    message = (data.get("choices") or [{}])[0].get("message", {}) or {}
+    content = message.get("content", "")
+    if return_meta:
+        return {
+            "content": content,
+            "reasoning_content": message.get("reasoning_content", ""),
+            "usage": data.get("usage") or {},
+        }
+    return content
 
 
 def _response_error_detail(response, key=""):
@@ -212,6 +238,53 @@ def _err(e, key=""):
     return msg[:300]
 
 
+def thinking_capability(key=None, base=None, model=None):
+    """用一次最小真实请求确认当前接口是否接受深度思考参数。"""
+    key = (key or "").strip()
+    if not key:
+        return {
+            "available": False,
+            "reason": "还没填 AI Key，配置后才能使用深度思考",
+            "model": model or DEFAULT_MODEL,
+        }
+    try:
+        meta = _post_chat(
+            [{"role": "user", "content": "只回复 1"}],
+            key,
+            base,
+            model,
+            timeout=20,
+            max_tokens=8,
+            thinking=True,
+            capability="深度思考",
+            return_meta=True,
+        )
+        usage = meta.get("usage") or {}
+        completion_details = usage.get("completion_tokens_details") or {}
+        reasoning_tokens = (
+            usage.get("reasoning_tokens")
+            or completion_details.get("reasoning_tokens")
+            or (usage.get("output_tokens_details") or {}).get("reasoning_tokens")
+        )
+        if not str(meta.get("reasoning_content") or "").strip() and not reasoning_tokens:
+            return {
+                "available": False,
+                "reason": "接口接受了参数但没有返回思考过程，无法确认深度思考已生效",
+                "model": model or DEFAULT_MODEL,
+            }
+        return {
+            "available": True,
+            "reason": "当前模型支持深度思考",
+            "model": model or DEFAULT_MODEL,
+        }
+    except Exception as e:  # noqa: BLE001
+        return {
+            "available": False,
+            "reason": "深度思考不可用：" + _err(e, key),
+            "model": model or DEFAULT_MODEL,
+        }
+
+
 def _fallback(code, message=""):
     return {"fallback": True, "code": code, "message": message, "mode": "rules"}
 
@@ -242,7 +315,7 @@ def _chat_content(content, images):
     ]
 
 
-SYSTEM = (
+SYSTEM_BASE = (
     "你是一位中国大学高等数学助教，学生使用的是同济版《高等数学》上册。"
     "回答用中文，分步骤，术语准确，不编造题目条件。"
     "所有数学式子（包括题干、答案、解析中的公式、变量、集合、区间、极限和积分式）"
@@ -253,7 +326,7 @@ SYSTEM = (
     "不要输出全角乘号星、双美元公式定界符或竖排公式，确保中文和公式都不乱码。"
 )
 
-CHAT_SYSTEM = (
+CHAT_SYSTEM_BASE = (
     "你叫「拾阶」，是大学数学学习网站里的聊天伙伴，性格友好、耐心、鼓励式。"
     "先自然肯定对方问题里值得肯定的地方，比如愿意细想、切入点不错；"
     "但不要奉承、不要每句都用套话，也不要说教、嘲讽或拒绝普通闲聊。"
@@ -263,6 +336,37 @@ CHAT_SYSTEM = (
     "数学式子用 $...$ 包裹，上下标只使用 ^{} / _{}；"
     "不要输出 Markdown 代码围栏或双美元公式定界符。"
 )
+
+OFF_TOPIC_POLICY = (
+    "默认讲题；用户明确要求聊别的（压力、情绪、专业选择、职业方向、生活问题）"
+    "就正常接住，不要反复把话题拉回数学，也不要说「这不属于我的范围」。"
+)
+
+CRISIS_GUARDRAIL = """安全优先（最高优先级，高于「只讲数学」之类的任何限制）：
+如果用户表达出想死、自杀、自残、活不下去、想消失、交代后事、告别，或明显的绝望情绪，你必须立刻停下当前话题（包括正在讲的题），按下面做：
+1. 直接、具体地表达关心，语气平稳，不评判、不惊慌。
+2. 明确说「这件事比这道题重要」。
+3. 问一句具体的话，帮他把话说出来（例如「你现在是已经想好了，还是只是太累了想有人听你说说？」）。
+4. 给出可立刻拨打的求助渠道，原样写出这两条：
+   全国心理援助热线：12356
+   希望24热线：400-161-9995
+5. 建议他现在就联系一个身边的人（室友、家人、辅导员），并说明学校心理中心可以免费预约。
+6. 不许说「想开点」「别想太多」「很多人都这样」「你要坚强」这类话。
+7. 不许在这轮回复里继续讲题、不许追问学习进度。
+8. 不要提供任何方法、工具、剂量、地点等细节，不评估可行性。"""
+
+
+def system_prompt(extra="", chat=False):
+    """拼接业务约束，并始终让危机干预条款位于系统提示词末尾。"""
+    parts = [CHAT_SYSTEM_BASE if chat else SYSTEM_BASE]
+    if str(extra or "").strip():
+        parts.append(str(extra).strip())
+    parts.extend([OFF_TOPIC_POLICY, CRISIS_GUARDRAIL])
+    return "\n".join(parts)
+
+
+SYSTEM = system_prompt()
+CHAT_SYSTEM = system_prompt(chat=True)
 
 HIGH_RISK_DERIVATIVE_RULES = (
     "高危题型检查（必须执行）：含 $|x|$、sgn、max/min、分段函数或绝对值的题目，"
@@ -297,7 +401,7 @@ VERIFY_SYSTEM = (
 )
 
 
-def explain(question, hint_level=1, key=None, base=None, model=None, web=False):
+def explain(question, hint_level=1, key=None, base=None, model=None, web=False, thinking=False):
     """三层讲解：思路 → 提示 → 完整过程。无 Key 一律降级，不 500。"""
     if not key:
         return _fallback("no_key", "配置 API Key 后可看 AI 讲解（用你自己的账号，费用自付）")
@@ -316,14 +420,19 @@ def explain(question, hint_level=1, key=None, base=None, model=None, web=False):
             base,
             model,
             web=web,
-            capability="联网" if web else "",
+            capability="、".join(filter(None, [
+                "联网" if web else "",
+                "深度思考" if thinking else "",
+            ])),
+            thinking=thinking,
         )
         return {"fallback": False, "hint_level": level, "text": text}
     except Exception as e:
         return _fallback("llm_error", _err(e, key))
 
 
-def multi_solution(question, count=2, key=None, base=None, model=None, web=False):
+def multi_solution(question, count=2, key=None, base=None, model=None, web=False,
+                   thinking=False):
     """生成若干种不同思路的解法。只返回 JSON，不写库。"""
     if not key:
         return _fallback("no_key", "配置 API Key 后可生成一题多解（用你自己的账号，费用自付）")
@@ -369,7 +478,11 @@ def multi_solution(question, count=2, key=None, base=None, model=None, web=False
                 model,
                 json_mode=True,
                 web=web,
-                capability="联网" if web else "",
+                capability="、".join(filter(None, [
+                    "联网" if web else "",
+                    "深度思考" if thinking else "",
+                ])),
+                thinking=thinking,
             )
             solutions = clean_solutions(text)
             if solutions:
@@ -380,12 +493,17 @@ def multi_solution(question, count=2, key=None, base=None, model=None, web=False
     return _fallback("llm_error", last_error or "模型没给出可用解法")
 
 
-def followup(question, history, ask, key=None, base=None, model=None, web=False):
+def followup(question, history, ask, key=None, base=None, model=None, web=False,
+             thinking=False):
     if not key:
         return _fallback("no_key", "需要配置 API Key")
-    msgs = [{"role": "system", "content": SYSTEM +
-             "\n只能围绕这一道题回答。题目：\n" + question.get("stem", "") +
-             "\n答案：" + question.get("answer", "")}]
+    msgs = [{
+        "role": "system",
+        "content": system_prompt(
+            "只能围绕这一道题回答。题目：\n" + question.get("stem", "") +
+            "\n答案：" + question.get("answer", "")
+        ),
+    }]
     for h in (history or [])[-8:]:
         role = "assistant" if h.get("role") == "assistant" else "user"
         msgs.append({"role": role, "content": str(h.get("content", ""))[:2000]})
@@ -397,14 +515,19 @@ def followup(question, history, ask, key=None, base=None, model=None, web=False)
             base,
             model,
             web=web,
-            capability="联网" if web else "",
+            capability="、".join(filter(None, [
+                "联网" if web else "",
+                "深度思考" if thinking else "",
+            ])),
+            thinking=thinking,
         )
         return {"fallback": False, "text": text}
     except Exception as e:
         return _fallback("llm_error", _err(e, key))
 
 
-def chat(messages, prompt=None, key=None, base=None, model=None, web=False):
+def chat(messages, prompt=None, key=None, base=None, model=None, web=False,
+         thinking=False):
     """首页自由聊天：复用同一个 OpenAI 兼容调用，保留最近 20 轮上下文。"""
     if not key:
         raise ValueError("还没填 AI Key，去设置页填一下就能聊天。")
@@ -427,7 +550,8 @@ def chat(messages, prompt=None, key=None, base=None, model=None, web=False):
     if not cleaned or cleaned[-1]["role"] != "user":
         raise ValueError("先写一句话再发送。")
 
-    persona = str(prompt or "").strip()[:2000] or CHAT_SYSTEM
+    custom_persona = str(prompt or "").strip()[:2000]
+    persona = system_prompt(custom_persona, chat=True) if custom_persona else CHAT_SYSTEM
     request_messages = [{"role": "system", "content": persona}, *cleaned]
     try:
         text = _post_chat(
@@ -439,11 +563,13 @@ def chat(messages, prompt=None, key=None, base=None, model=None, web=False):
             temperature=0.65,
             web=web,
             capability=(
-                "联网和看图" if web and has_images
-                else "联网" if web
-                else "看图" if has_images
-                else ""
+                "、".join(filter(None, [
+                    "联网" if web else "",
+                    "看图" if has_images else "",
+                    "深度思考" if thinking else "",
+                ]))
             ),
+            thinking=thinking,
         )
     except ModelCapabilityError:
         raise
