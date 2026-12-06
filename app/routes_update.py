@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 """Application update API."""
+import json
 import threading
+from pathlib import Path
 
 from fastapi import APIRouter
+from fastapi.responses import JSONResponse
 
 import remote_update
 
@@ -66,3 +69,36 @@ def app_update_check():
 @router.post("/api/app/update/apply")
 def app_update_apply():
     return remote_update.check_for_updates(auto_apply=True)
+
+
+def _apk_manifest_path():
+    app_dir = Path(__file__).resolve().parent
+    candidates = (
+        app_dir.parent / "apk-latest.json",
+        app_dir / "apk-latest.json",
+        Path.cwd() / "apk-latest.json",
+    )
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+@router.get("/apk-latest.json")
+def apk_latest():
+    path = _apk_manifest_path()
+    if path is None:
+        return JSONResponse(
+            status_code=404,
+            content={"detail": "apk-latest.json 不存在"},
+            headers={"Cache-Control": "no-store"},
+        )
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": f"apk-latest.json 解析失败：{exc}"},
+            headers={"Cache-Control": "no-store"},
+        )
+    return JSONResponse(content=data, headers={"Cache-Control": "no-store"})
