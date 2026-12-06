@@ -8,8 +8,9 @@
   · 三种降级：无 Key → 规则层结果；Key 无效/超时 → 退回规则并说明；Key 正常 → AI 结果。
   · 推荐只在候选集里挑，挑出候选集外的 id 一律丢弃。
 """
-import json
+import hashlib
 import ipaddress
+import json
 import math
 import os
 
@@ -74,6 +75,18 @@ SKIP_REASON_CODES = frozenset({
 
 class ModelCapabilityError(ValueError):
     """模型明确不支持当前消息能力（图片/联网/文件）时使用。"""
+
+    def __init__(self, message, status_code=None):
+        super().__init__(message)
+        self.status_code = status_code
+
+
+class ModelHTTPError(RuntimeError):
+    """模型接口失败，并保留 HTTP 状态供临时故障与明确拒绝分流。"""
+
+    def __init__(self, message, status_code=None):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 def mask_key(key):
@@ -177,21 +190,29 @@ def _post_chat(
             },
         )
     except requests.RequestException as exc:
-        raise RuntimeError("连接模型接口失败：%s" % _err(exc, key)) from exc
+        raise ModelHTTPError("连接模型接口失败：%s" % _err(exc, key)) from exc
     if r.status_code != 200:
         detail = _response_error_detail(r, key)
-        if r.status_code in (400, 404, 415, 422) and capability:
+        if 400 <= r.status_code < 500 and r.status_code not in (401, 403, 408, 429) and capability:
             raise ModelCapabilityError(
                 "当前模型或接口不支持%s（HTTP %s）%s"
-                % (capability, r.status_code, "：" + detail if detail else "")
+                % (capability, r.status_code, "：" + detail if detail else ""),
+                status_code=r.status_code,
             )
         if r.status_code in (401, 403):
-            raise RuntimeError("AI Key 无效或没有调用权限（HTTP %s）" % r.status_code)
+            raise ModelHTTPError(
+                "AI Key 无效或没有调用权限（HTTP %s）" % r.status_code,
+                status_code=r.status_code,
+            )
         if r.status_code == 429:
-            raise RuntimeError("模型调用太频繁或额度不足，请稍后再试")
-        raise RuntimeError(
+            raise ModelHTTPError(
+                "模型调用太频繁或额度不足，请稍后再试",
+                status_code=r.status_code,
+            )
+        raise ModelHTTPError(
             "模型接口返回 HTTP %s%s"
-            % (r.status_code, "：" + detail if detail else "")
+            % (r.status_code, "：" + detail if detail else ""),
+            status_code=r.status_code,
         )
     try:
         data = r.json()
@@ -238,6 +259,37 @@ def _err(e, key=""):
     return msg[:300]
 
 
+THINKING_CAPABILITY_TTL = 10 * 60
+_THINKING_CAPABILITY_CACHE = {}
+_THINKING_CAPABILITY_CACHE_LOCK = threading.Lock()
+
+
+def _thinking_cache_key(key, base, model):
+    return (
+        (base or DEFAULT_BASE).rstrip("/"),
+        model or DEFAULT_MODEL,
+        hashlib.sha256(key.encode("utf-8")).hexdigest(),
+    )
+
+
+def _get_cached_thinking_capability(cache_key):
+    now = time.monotonic()
+    with _THINKING_CAPABILITY_CACHE_LOCK:
+        cached = _THINKING_CAPABILITY_CACHE.get(cache_key)
+        if not cached:
+            return None
+        cached_at, result = cached
+        if now - cached_at >= THINKING_CAPABILITY_TTL:
+            _THINKING_CAPABILITY_CACHE.pop(cache_key, None)
+            return None
+        return dict(result)
+
+
+def _cache_thinking_capability(cache_key, result):
+    with _THINKING_CAPABILITY_CACHE_LOCK:
+        _THINKING_CAPABILITY_CACHE[cache_key] = (time.monotonic(), dict(result))
+
+
 def thinking_capability(key=None, base=None, model=None):
     """用一次最小真实请求确认当前接口是否接受深度思考参数。"""
     key = (key or "").strip()
@@ -247,6 +299,10 @@ def thinking_capability(key=None, base=None, model=None):
             "reason": "还没填 AI Key，配置后才能使用深度思考",
             "model": model or DEFAULT_MODEL,
         }
+    cache_key = _thinking_cache_key(key, base, model)
+    cached = _get_cached_thinking_capability(cache_key)
+    if cached is not None:
+        return cached
     try:
         meta = _post_chat(
             [{"role": "user", "content": "只回复 1"}],
@@ -254,7 +310,7 @@ def thinking_capability(key=None, base=None, model=None):
             base,
             model,
             timeout=20,
-            max_tokens=8,
+            max_tokens=256,
             thinking=True,
             capability="深度思考",
             return_meta=True,
@@ -266,23 +322,46 @@ def thinking_capability(key=None, base=None, model=None):
             or completion_details.get("reasoning_tokens")
             or (usage.get("output_tokens_details") or {}).get("reasoning_tokens")
         )
-        if not str(meta.get("reasoning_content") or "").strip() and not reasoning_tokens:
-            return {
+        result = {
+            "available": True,
+            "reason": (
+                "深度思考已确认生效"
+                if str(meta.get("reasoning_content") or "").strip() or reasoning_tokens
+                else "接口接受深度思考参数（未返回思考过程，但可用）"
+            ),
+            "model": model or DEFAULT_MODEL,
+        }
+    except ModelCapabilityError as e:
+        result = {
+            "available": False,
+            "reason": "接口明确不支持深度思考：" + _err(e, key)[:100],
+            "model": model or DEFAULT_MODEL,
+        }
+    except ModelHTTPError as e:
+        status_code = getattr(e, "status_code", None)
+        if status_code and 400 <= status_code < 500 and status_code not in (401, 403, 408, 429):
+            result = {
                 "available": False,
-                "reason": "接口接受了参数但没有返回思考过程，无法确认深度思考已生效",
+                "reason": "接口明确不支持深度思考：" + _err(e, key)[:100],
                 "model": model or DEFAULT_MODEL,
             }
-        return {
-            "available": True,
-            "reason": "当前模型支持深度思考",
-            "model": model or DEFAULT_MODEL,
-        }
+        else:
+            detail = _err(e, key)
+            result = {
+                "available": True,
+                "degraded": True,
+                "reason": "暂时没探测成功，仍可尝试" + ("（%s）" % detail if detail else ""),
+                "model": model or DEFAULT_MODEL,
+            }
     except Exception as e:  # noqa: BLE001
-        return {
-            "available": False,
-            "reason": "深度思考不可用：" + _err(e, key),
+        result = {
+            "available": True,
+            "degraded": True,
+            "reason": "暂时没探测成功，仍可尝试：" + _err(e, key),
             "model": model or DEFAULT_MODEL,
         }
+    _cache_thinking_capability(cache_key, result)
+    return result
 
 
 def _fallback(code, message=""):
