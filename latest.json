@@ -601,16 +601,16 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/donate-qr-Bflxg1aV.png"
     },
     {
-      "path": "web/dist/assets/index-2x5tLir9.js",
-      "sha256": "c99b0ef3abf84a5e10184d834a71e31731e77b05ae0467d84f2a5ccbfea3dbd9",
-      "size": 1051540,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-2x5tLir9.js"
+      "path": "web/dist/assets/index-BT4o15dX.js",
+      "sha256": "cfd0871c7f487fcf669fa3fa37d0940b682975b4da80b1b40630365be99fe294",
+      "size": 1052556,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-BT4o15dX.js"
     },
     {
-      "path": "web/dist/assets/index-D_kdnwXO.css",
-      "sha256": "fe604aa460e7098ad16de1ede9a9eae218014fddf4cf44764eac0dbcef3c2392",
-      "size": 243864,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-D_kdnwXO.css"
+      "path": "web/dist/assets/index-p5h31snP.css",
+      "sha256": "04fd76eabfc717343831631e0d9a287bee110e1b8c459f343b0dbf05fe1edf8f",
+      "size": 246158,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-p5h31snP.css"
     },
     {
       "path": "web/dist/bg/bg-abstract-20261108-160041-0.png",
@@ -1238,7 +1238,7 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "a3371e373e1c71a72dd2f9175e09913be1335ee2d9d658b222c44b14f733ea42",
+      "sha256": "53266a5b2bcdb42669cab8b4fc626ed422d21982d265db675814a054fcfc504e",
       "size": 694,
       "url": "https://gaoshu-update.onrender.com/web/dist/index.html"
     }
