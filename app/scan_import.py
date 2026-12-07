@@ -217,7 +217,13 @@ def _post_vision(
     payload = {
         "model": model or DEFAULT_MODEL,
         "messages": [
-            {"role": "system", "content": "只做图像文字与公式转录，只输出 JSON。"},
+            {
+                "role": "system",
+                "content": (
+                    "只做图像文字与公式转录，只输出 JSON。"
+                    "上下标花括号内必须有实际内容，禁止输出 e^{}、x_{} 这类空上下标。"
+                ),
+            },
             {
                 "role": "user",
                 "content": [
