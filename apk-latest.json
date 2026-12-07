@@ -1,8 +1,8 @@
 {
-  "versionCode": 22,
+  "versionCode": 23,
   "versionName": "2.0",
-  "url": "https://gaoshu-download.onrender.com/GaoshuTiku-2.1.apk",
-  "size": 1554021,
-  "sha256": "b9d1fe47c8fd4b9cf188947bbdee2f64c9eab9fbf8cba35123f4d3a01462a19a",
-  "notes": "键盘弹起推起输入框（三层兜底）、选图不限张数、固定签名可覆盖安装"
+  "url": "https://gaoshu-download.onrender.com/GaoshuTiku-2.0.apk",
+  "size": 1555669,
+  "sha256": "393146f1858ce3320d0f4ca6d25557d713ab90d8c26389656635a4a7d761b8fa",
+  "notes": "自更新不再每次弹（可跳过/24h限流/失败静默）"
 }
