@@ -296,9 +296,6 @@ async def harden(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["Referrer-Policy"] = "same-origin"
-    if path == "/apk-latest.json":
-        # Post-response guard: no downstream handler can leave CDN cache directives.
-        response.headers["Cache-Control"] = "no-store"
     return response
 
 
