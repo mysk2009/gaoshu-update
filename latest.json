@@ -56,8 +56,8 @@
     },
     {
       "path": "app/import_csv.py",
-      "sha256": "2e1564ad770e294bbb30321ce1957ade8edfde09e40a5c771bfc4d6b37b51b36",
-      "size": 43342,
+      "sha256": "d4401a09320b49f888b8fcf185d41236bee3e8e9eeb28248968a81e8151e4844",
+      "size": 61634,
       "url": "https://gaoshu-update.onrender.com/app/import_csv.py"
     },
     {
@@ -74,8 +74,8 @@
     },
     {
       "path": "app/main.py",
-      "sha256": "a61caf5a954aef07ab2dbd93ebd0f0b49906a86c9187c41465265ff06bac0b0c",
-      "size": 14768,
+      "sha256": "0e4069af53414bdb2e83ebfbf6f0ff7b7cd3b09e18e29acb7d4e1e42ed67b3e3",
+      "size": 15443,
       "url": "https://gaoshu-update.onrender.com/app/main.py"
     },
     {
@@ -134,8 +134,8 @@
     },
     {
       "path": "app/routes_admin.py",
-      "sha256": "e6d9ea3c00207e3ab7575bc5a0205039d9a362c7d4ebdb8ca34585a3535dc7e1",
-      "size": 105607,
+      "sha256": "01a1d50171e6a033285b0072b92ad490b1ea37224eee3da1fe492c90cb9b31a1",
+      "size": 106432,
       "url": "https://gaoshu-update.onrender.com/app/routes_admin.py"
     },
     {
@@ -206,8 +206,8 @@
     },
     {
       "path": "app/scan_import.py",
-      "sha256": "859109849fcd5ef3f8c0ec1534da42bc96c992835bd6883b7084ea845b9ca0f0",
-      "size": 41890,
+      "sha256": "65818b2a38c10d0088a5d54b361a814bf1f5d9e47f84dfae82ef63aad0b55d7b",
+      "size": 43258,
       "url": "https://gaoshu-update.onrender.com/app/scan_import.py"
     },
     {
@@ -601,10 +601,10 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-CQcwrlVb.css"
     },
     {
-      "path": "web/dist/assets/index-D_RLe_R1.js",
-      "sha256": "0c3d729d48e9d50d040a66d43228c4585920e5ae9d1db3f12a177edf3283cbf8",
-      "size": 1059488,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-D_RLe_R1.js"
+      "path": "web/dist/assets/index-CX5N-aZn.js",
+      "sha256": "8abd566feb4d2cc15b209eff4a08f5881f3a9b654008b66849113065f89eb7bc",
+      "size": 1060271,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-CX5N-aZn.js"
     },
     {
       "path": "web/dist/bg/bg-abstract-20261108-160041-0.png",
@@ -1232,12 +1232,12 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "cdd502097059c9956af0a329ed3b298b9a3450fcad46488b489d0794bb3768ef",
+      "sha256": "e86f4f949526a6a17de9735c8ef5303fa335b995079cb4f93c22f9f9bb80951e",
       "size": 694,
       "url": "https://gaoshu-update.onrender.com/web/dist/index.html"
     }
   ],
   "generated_at": "",
   "schema": 1,
-  "version": "80"
+  "version": "81"
 }

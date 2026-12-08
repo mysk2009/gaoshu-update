@@ -7,6 +7,7 @@
 首次启动会自动建库；如果库里没有题、而 data/questions.csv 存在，就自动导入一次。
 """
 import os
+import logging
 import re
 import threading
 import time
@@ -40,6 +41,7 @@ _seed_lock = threading.RLock()
 _seed_thread = None
 _leaderboard_lock = threading.Lock()
 _leaderboard_thread = None
+_log = logging.getLogger("uvicorn.error")
 
 
 class ImageStaticFiles(StaticFiles):
@@ -235,6 +237,27 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
             messages.append(f"字段 {label} 不合法")
     detail = "；".join(dict.fromkeys(messages)) or "请求参数不合法，请检查后重试"
     return JSONResponse({"detail": detail}, status_code=422)
+
+
+@app.exception_handler(Exception)
+async def internal_error_handler(request: Request, exc: Exception):
+    request_id = os.urandom(6).hex()
+    _log.exception(
+        "Unhandled request error request_id=%s method=%s path=%s",
+        request_id,
+        request.method,
+        request.url.path,
+    )
+    return JSONResponse(
+        {
+            "detail": {
+                "code": "internal_error",
+                "message": "导入服务处理失败，请稍后重试；若反复出现，请联系维护人员",
+                "request_id": request_id,
+            }
+        },
+        status_code=500,
+    )
 
 
 @app.middleware("http")

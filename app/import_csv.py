@@ -124,16 +124,302 @@ def _formula_dollar_count(value):
     return count
 
 
-def formula_warning(stem="", answer="", solution=""):
-    """返回公式定界符告警；该告警只影响预览状态，不阻止入库。"""
+def _amount_dollar_end(text, index):
+    """Return the end of a plain-text dollar amount, or -1 for a formula."""
+    amount = re.match(r"^\$\d+(?:\.\d+)?", text[index:])
+    if not amount:
+        return -1
+    previous = next((ch for ch in reversed(text[:index]) if not ch.isspace()), "")
+    not_formula_end = not previous or not (
+        previous in "}^_"
+        or (previous.isascii() and previous.isalpha())
+        or previous == ")"
+    )
+    rest = text[index + amount.end():].lstrip()
+    following = rest[:1]
+    amount_context = (
+        not following
+        or following in "。；！？，、）"
+        or "\u4e00" <= following <= "\u9fff"
+    )
+    return index + amount.end() if not_formula_end and amount_context else -1
+
+
+def _is_escaped(text, index):
+    backslashes = 0
+    cursor = index - 1
+    while cursor >= 0 and text[cursor] == "\\":
+        backslashes += 1
+        cursor -= 1
+    return backslashes % 2 == 1
+
+
+def _find_unescaped(text, needle, start):
+    cursor = start
+    while True:
+        found = text.find(needle, cursor)
+        if found < 0:
+            return -1
+        if not _is_escaped(text, found):
+            return found
+        cursor = found + 1
+
+
+def _formula_ranges(value):
+    """Return inclusive-exclusive spans for $...$ and $$...$$ delimiters."""
+    text = str(value or "")
+    ranges = []
+    cursor = 0
+    while cursor < len(text):
+        if text[cursor] != "$" or _is_escaped(text, cursor):
+            cursor += 1
+            continue
+        amount_end = _amount_dollar_end(text, cursor)
+        if amount_end >= 0:
+            cursor = amount_end
+            continue
+        width = 2 if text[cursor:cursor + 2] == "$$" else 1
+        closing = _find_unescaped(text, "$" * width, cursor + width)
+        end = len(text) if closing < 0 else closing + width
+        ranges.append((cursor, end))
+        cursor = end
+    return ranges
+
+
+def _position_inside_formula(position, ranges):
+    return any(start < position < end for start, end in ranges)
+
+
+def _formula_safe_fragments(value):
+    """Split explicit separators only while outside formula delimiters."""
+    text = str(value or "")
+    ranges = _formula_ranges(text)
+    fragments = []
+    buffer = []
+    cursor = 0
+
+    def flush():
+        fragment = _clean_solution_step("".join(buffer))
+        if fragment:
+            fragments.append(fragment)
+        buffer.clear()
+
+    def append_text(chunk):
+        parts = re.split(r"\n|\\\||\||｜", chunk)
+        for index, part in enumerate(parts):
+            buffer.append(part)
+            if index + 1 < len(parts):
+                flush()
+
+    for start, end in ranges:
+        if cursor < start:
+            append_text(text[cursor:start])
+        buffer.append(text[start:end])
+        cursor = end
+    if cursor < len(text):
+        append_text(text[cursor:])
+    flush()
+    return fragments
+
+
+_MIXED_FORMULA_DELIMITER_PATTERNS = (
+    (re.compile(r"(?<!\\)\\\([\s\S]*?\\\)"), r"\(...\)"),
+    (re.compile(r"(?<!\\)\\\[[\s\S]*?\\\]"), r"\[...\]"),
+)
+
+
+def _mixed_formula_delimiters(value):
+    """Return escaped delimiter forms nested inside dollar-delimited math."""
+    text = str(value or "")
+    found = []
+    for start, end in _formula_ranges(text):
+        width = 2 if text[start:start + 2] == "$$" else 1
+        body = text[start + width:end - width]
+        for pattern, label in _MIXED_FORMULA_DELIMITER_PATTERNS:
+            if pattern.search(body) and label not in found:
+                found.append(label)
+    return found
+
+
+def mixed_formula_delimiter_warning(
+    stem="",
+    answer="",
+    solution="",
+    options=None,
+):
+    """Describe dollar math that contains another escaped math delimiter pair."""
+    if isinstance(solution, (list, tuple)):
+        solution = "\n".join(str(item or "") for item in solution)
+    fields = [("题干", stem), ("答案", answer), ("解析", solution)]
+    if isinstance(options, (list, tuple)):
+        fields.extend(
+            ("选项 %s" % chr(65 + index), value)
+            for index, value in enumerate(options)
+        )
+    elif options not in (None, ""):
+        fields.append(("选项", options))
+
+    parts = []
+    for label, value in fields:
+        delimiters = _mixed_formula_delimiters(value)
+        if not delimiters:
+            continue
+        parts.append(
+            "%s里的 $...$ 又套了 %s。两套公式定界符混用会让页面显示乱码；"
+            "请只保留外层的 $...$。"
+            % (label, "、".join(delimiters))
+        )
+    return "；".join(parts)
+
+
+SOLUTION_FORMULA_PENDING_NOTE = "解析公式待修，可用 AI 修公式"
+
+
+def stem_formula_blocking_reason(stem):
+    """Return the only formula errors that make an imported row unusable."""
+    text = str(stem or "").strip()
+    if not text:
+        return "题干为空"
+    mixed = mixed_formula_delimiter_warning(stem=text)
+    if mixed:
+        return mixed
+    if _formula_dollar_count(text) % 2:
+        return "题干公式 $ 未配对"
+    return ""
+
+
+def formula_warning(stem="", answer="", solution="", options=None):
+    """返回公式结构提示；调用方只应根据题干字段决定是否阻断。"""
     if isinstance(solution, (list, tuple)):
         solution = "\n".join(str(item or "") for item in solution)
     parts = []
+    mixed = mixed_formula_delimiter_warning(stem, answer, solution, options)
+    if mixed:
+        parts.append(mixed)
     for label, value in (("题干", stem), ("答案", answer), ("解析", solution)):
         count = _formula_dollar_count(value)
         if count % 2:
             parts.append("%s公式 $ 未配对（%d 个）" % (label, count))
     return "；".join(parts)
+
+
+def solution_formula_pending_note(solution="", math_report=None):
+    """Return the shared non-blocking note for a malformed solution formula."""
+    if isinstance(solution, (list, tuple)):
+        solution = "\n".join(str(step or "") for step in solution)
+    if formula_warning(solution=solution):
+        return SOLUTION_FORMULA_PENDING_NOTE
+    result = ((math_report or {}).get("fields") or {}).get("solution") or {}
+    if not result.get("ok", True):
+        return SOLUTION_FORMULA_PENDING_NOTE
+    if any(
+        warning.get("field") == "solution"
+        for warning in (math_report or {}).get("warnings") or []
+    ):
+        return SOLUTION_FORMULA_PENDING_NOTE
+    return ""
+
+
+def math_validation_reason(math_report, only_fields=None):
+    """把首个公式校验错误整理成能直接展示给导入用户的人话。"""
+    fields = (math_report or {}).get("fields") or {}
+    allowed = set(only_fields or ("stem", "answer", "solution"))
+    for field in ("stem", "answer", "solution"):
+        if field not in allowed:
+            continue
+        result = fields.get(field) or {}
+        if result.get("ok", True):
+            continue
+        label = {"stem": "题干", "answer": "答案", "solution": "解析"}[field]
+        if field == "solution" and result.get("error_step"):
+            label += "第 %s 步" % result["error_step"]
+        error = str(result.get("error") or "").strip() or "公式无法渲染"
+        error = re.sub(r"^KaTeX parse error:\s*", "", error, flags=re.I)
+        original = str(result.get("original") or "").strip()
+        if field == "solution" and error.startswith("公式 $ 未配对"):
+            original = re.sub(r"\s+", " ", original)
+            excerpt = original[:60] + ("…" if len(original) > 60 else "")
+            return "解析里 $ 未配对（整段共 %d 个 $）——原文：%s" % (
+                _formula_dollar_count(original),
+                excerpt or "空",
+            )
+        original = re.sub(r"\s+", " ", original)
+        original_excerpt = original[:40] + ("…" if len(original) > 40 else "")
+        formula = str(result.get("formula") or "").strip()
+        subject = "%s里的公式 %s" % (
+            label,
+            _formula_display(formula, error),
+        ) if formula else label
+        return "%s（原文前 40 字：%s）渲染失败：%s" % (
+            subject,
+            original_excerpt or "空",
+            error[:300],
+        )
+    if only_fields is None:
+        return "公式渲染失败（请检查题干、答案和解析）"
+    return ""
+
+
+def _formula_display(formula, error=""):
+    """Return a compact dollar-delimited formula excerpt around the error."""
+    value = str(formula or "").strip()
+    limit = 160
+    if len(value) > limit:
+        command = re.search(r"\\([A-Za-z]+)", str(error or ""))
+        anchor = value.find("\\" + command.group(1)) if command else -1
+        if anchor < 0:
+            anchor = 0
+        start = max(0, anchor - 50)
+        end = min(len(value), start + limit)
+        value = (
+            ("…" if start else "")
+            + value[start:end]
+            + ("…" if end < len(value) else "")
+        )
+    if value.startswith("$") and value.endswith("$"):
+        return value
+    return "$%s$" % value
+
+
+def math_validation_warnings(math_report):
+    """Format non-blocking KaTeX warnings retained after tolerant retries."""
+    warnings = []
+    fields = (math_report or {}).get("fields") or {}
+    for warning in (math_report or {}).get("warnings") or []:
+        field = warning.get("field") or ""
+        result = fields.get(field) or {}
+        label = {"stem": "题干", "answer": "答案", "solution": "解析"}.get(
+            field,
+            "公式",
+        )
+        step = warning.get("error_step")
+        if field == "solution" and step:
+            label += "第 %s 步" % step
+        formula = str(warning.get("formula") or "").strip()
+        subject = "%s里的公式 %s" % (
+            label,
+            _formula_display(formula, warning.get("error")),
+        ) if formula else label
+        original = str(
+            warning.get("original") or result.get("original") or ""
+        ).strip()
+        original = re.sub(r"\s+", " ", original)
+        original_excerpt = original[:40] + ("…" if len(original) > 40 else "")
+        command = str(warning.get("tolerant_command") or "").strip()
+        suffix = "（已宽容放行 \\%s）" % command if command else "（已宽容放行）"
+        error = re.sub(
+            r"^KaTeX parse error:\s*",
+            "",
+            str(warning.get("error") or "").strip(),
+            flags=re.I,
+        )
+        warnings.append("%s（原文前 40 字：%s）渲染提醒：%s%s" % (
+            subject,
+            original_excerpt or "空",
+            error[:240],
+            suffix,
+        ))
+    return warnings
 
 
 def _split_options(raw):
@@ -405,7 +691,7 @@ def _options_text(value):
     )
 
 
-def validate(row, line_no):
+def validate(row, line_no, math_validate=True):
     """返回 (question_dict, 驳回原因, 警告原因)；前两者互斥。"""
     external_id = _pick(row, ID_KEYS)
     stem = _pick(row, STEM_KEYS)
@@ -424,14 +710,13 @@ def validate(row, line_no):
         return None, "题干为空", None
     if IMG_PAT.search(stem):
         return None, "题干里出现了图片形态（截图/base64/<img>），题目只收 LaTeX 文本", None
-    if not answer:
-        return None, "答案为空", None
+    warning = ""
+    # 证明题通常没有独立的最终答案文本；答案只作展示字段，空字符串可正常入库。
     # 先按行切；未到句末标点的行继续接到下一行，避免源文件一行一个短句时被硬拆。
     steps = split_solution_text(solution_raw)
     banned_hit = [x for x in steps if x in BANNED]
     if banned_hit:
         return None, "解析里出现「%s」，这类占位一律驳回" % banned_hit[0], None
-    warning = ""
     if raw_kp and not kp:
         warning = "知识点「%s」匹配不到现有知识点，待你补充或新增" % raw_kp
         source = "；".join(
@@ -448,10 +733,26 @@ def validate(row, line_no):
         options = _split_options(opt_raw)
         for option_index, option in enumerate(options, 1):
             if option.count("$") % 2:
-                return None, "选项里的 $ 未配对，拒绝入库（第 %d 个选项）" % option_index, None
+                warning = "；".join(part for part in (
+                    warning,
+                    "选项 %d 公式待修，可用 AI 修公式" % option_index,
+                ) if part)
         pipe_count = sum(option.count("|") for option in options)
         if pipe_count % 2:
             return None, "选项中的 | 未成对（共 %d 个），拒绝入库" % pipe_count, None
+    mixed_formula_reason = mixed_formula_delimiter_warning(
+        stem,
+        answer,
+        solution_raw,
+        options,
+    )
+    if mixed_formula_delimiter_warning(stem=stem):
+        return None, mixed_formula_reason, None
+    if mixed_formula_reason:
+        warning = "；".join(part for part in (
+            warning,
+            mixed_formula_reason,
+        ) if part)
 
     qtype = _norm_type(type_raw, options)
     if str(type_raw or "").strip():
@@ -497,16 +798,11 @@ def validate(row, line_no):
         "_kp_raw": raw_kp,
         "_kp_invalid": bool(raw_kp and not kp),
     }
-    q, math_report = mathnorm.normalize_question(q)
+    q, math_report = mathnorm.normalize_question(q, validate=math_validate)
     q["_math_normalization"] = math_report
     q["_import_original"] = math_report["original"]
     if not math_report["ok"]:
-        failed_fields = [
-            {"stem": "题干", "answer": "答案", "solution": "解析"}[field]
-            for field, result in math_report["fields"].items()
-            if not result["ok"]
-        ]
-        math_warning = "公式仍无法排版：%s" % "、".join(failed_fields)
+        math_warning = math_validation_reason(math_report)
         warning = "；".join(part for part in (warning, math_warning) if part)
     return q, None, warning or None
 
@@ -517,13 +813,19 @@ def prepare_for_db(question):
     q.pop("_kp_raw", None)
     q.pop("_kp_invalid", None)
     original = q.pop("_import_original", None)
-    if original:
+    review_metadata = {}
+    for field in ("answer_source", "solution_source", "needs_review"):
+        if field in q:
+            review_metadata[field] = q.pop(field)
+    if original or review_metadata:
         stats = dict(q.get("stats") or {
             "attempts": 0,
             "correct_rate": None,
             "level_fit": None,
         })
-        stats["import_original"] = original
+        if original:
+            stats["import_original"] = original
+        stats.update(review_metadata)
         q["stats"] = stats
     return q
 
@@ -842,15 +1144,28 @@ def detect_and_read(path):
 
 
 # ------------------------------------------------------------------ 主流程
+def _garbled_stem_reason(stem):
+    """Preview-only guard for text layers that produced replacement chars."""
+    text = str(stem or "")
+    bad = text.count("\ufffd")
+    ratio = bad / max(1, len(text))
+    if bad >= 3 or ratio > 0.05:
+        return "题干含乱码字符（OCR 失败），建议重新识别"
+    return ""
+
+
 def preview_questions(entries, filename):
     """把已校验题目或驳回项整理成统一预览结构，不写题目库。
 
-    entries 是 ``{"line", "question", "reason", "status", ...}`` 序列：
+    entries 是 ``{"line", "question", "reason", "notes", ...}`` 序列：
     - ``question`` 有值时沿用现有 validate 产出的题目对象；
     - ``question`` 为空时表示该行已驳回；
-    - ``status="warn"`` 的题目仍会放进 ``_questions``，提交时可正常入库。
+    - 只有题干为空或公式结构/渲染异常才 reject；
+    - 缺答案、缺解析、疑似 OCR 拍平、公式未包裹、缺知识点等
+      都写入 ``notes``，状态仍为 pass。
     """
     report = {
+        # warn 仅为兼容旧前端/历史缓存保留，新预览不会再产生 warn。
         "total": len(entries), "pass": 0, "reject": 0, "warn": 0,
         "pending_tag": 0,
         "items": [], "rejects": [], "file": os.path.basename(filename),
@@ -872,17 +1187,27 @@ def preview_questions(entries, filename):
         type_raw = str(fields.get("type") or "")
         math_report = {}
         original_texts = {}
+        notes = []
+
+        def add_note(value):
+            for part in re.split(r"[；;]", str(value or "")):
+                text = part.strip()
+                if text and text not in notes:
+                    notes.append(text)
+
         formula_unwrapped = any(
             has_unwrapped_math(value) for value in (stem, answer, solution_raw)
         )
 
         if q is None:
             report["reject"] += 1
+            reason = reason or "题干为空"
             report["rejects"].append({"line": line_no, "reason": reason})
             status = "reject"
+            add_note(reason)
         else:
-            stem = q["stem"]
-            answer = q["answer"]
+            stem = str(q.get("stem") or "")
+            answer = str(q.get("answer") or "")
             solution_raw = q.get("solution") or ""
             if isinstance(solution_raw, (list, tuple)):
                 solution_raw = "\n".join(str(item or "") for item in solution_raw)
@@ -897,30 +1222,120 @@ def preview_questions(entries, filename):
                 "answer": answer,
                 "solution": solution_raw,
             }
-            formula_reason = formula_warning(stem, answer, solution_raw)
-            if formula_reason:
-                reason = "；".join(part for part in (reason, formula_reason) if part)
+            for note in (
+                entry.get("notes")
+                if isinstance(entry.get("notes"), (list, tuple))
+                else [entry.get("notes")]
+            ):
+                add_note(note)
+            add_note(reason)
+
+            math_warnings = math_validation_warnings(math_report)
+            original_stem = original_texts.get("stem") or stem
+            original_answer = original_texts.get("answer") or answer
+            original_solution = original_texts.get("solution")
+            if isinstance(original_solution, (list, tuple)):
+                original_solution = "\n".join(
+                    str(item or "") for item in original_solution
+                )
+            stem_formula_reason = ""
+            for check_stem in (original_stem, stem):
+                if str(check_stem or "").strip():
+                    stem_formula_reason = stem_formula_blocking_reason(check_stem)
+                    if stem_formula_reason:
+                        break
+            stem_math_reason = math_validation_reason(
+                math_report,
+                only_fields=("stem",),
+            )
+            answer_formula_reason = formula_warning(answer=original_answer)
+            answer_math_reason = math_validation_reason(
+                math_report,
+                only_fields=("answer",),
+            )
+            solution_formula_reason = solution_formula_pending_note(
+                (
+                    original_solution
+                    if original_solution is not None
+                    else solution_raw
+                ),
+                math_report,
+            )
+            suspicious_reason = ""
+            for check_text in (
+                original_texts.get("stem"),
+                original_texts.get("answer"),
+                original_solution,
+                stem,
+                answer,
+                solution_raw,
+            ):
+                suspicious_reason = mathnorm.suspicious_math_reason(
+                    str(check_text or "")
+                )
+                if suspicious_reason:
+                    break
+            for extra_reason in (
+                stem_formula_reason,
+                stem_math_reason,
+                answer_formula_reason,
+                answer_math_reason,
+                solution_formula_reason,
+                suspicious_reason,
+            ):
+                add_note(extra_reason)
+            for math_warning in math_warnings:
+                add_note(math_warning)
+
             formula_unwrapped = any(
-                has_unwrapped_math(value) for value in (stem, answer, solution_raw)
+                has_unwrapped_math(value)
+                for value in (
+                    original_texts.get("stem"),
+                    original_texts.get("answer"),
+                    original_solution,
+                    stem,
+                    answer,
+                    solution_raw,
+                )
             )
             if formula_unwrapped:
-                unwrapped_reason = "公式未用 $ 包裹（可用 AI 修公式修）"
-                reason = "；".join(
-                    part for part in (reason, unwrapped_reason) if part
-                )
-            # 未包裹公式只做字段级提示；其他公式问题仍保留原警告口径。
-            status = (
-                "warn"
-                if entry.get("status") == "warn" or formula_reason
-                else "pass"
-            )
-            if status == "warn":
-                report["warn"] += 1
+                add_note("公式未用 $ 包裹（可用 AI 修公式）")
+
+            if not answer.strip():
+                add_note("缺答案，可用 AI 补")
+            if not solution_raw.strip():
+                add_note("缺解析，可用 AI 补")
+
+            garbled_stem_reason = ""
+            for check_stem in (original_texts.get("stem"), stem):
+                garbled_stem_reason = _garbled_stem_reason(check_stem)
+                if garbled_stem_reason:
+                    break
+            add_note(garbled_stem_reason)
+
+            blocking_formula_reason = stem_formula_reason or stem_math_reason
+            if (
+                not stem.strip()
+                or blocking_formula_reason
+                or garbled_stem_reason
+            ):
+                status = "reject"
+                if not stem.strip():
+                    add_note("题干为空")
+                report["reject"] += 1
+                report["rejects"].append({
+                    "line": line_no,
+                    "reason": "；".join(notes) or reason or "题干为空",
+                })
+                q = None
             else:
+                status = "pass"
                 report["pass"] += 1
-            if not kp:
-                report["pending_tag"] += 1
-            report["_questions"][line_key] = q
+                if not kp:
+                    report["pending_tag"] += 1
+                report["_questions"][line_key] = q
+
+        reason = "；".join(notes) if notes else reason
 
         report["items"].append({
             "line": line_no,
@@ -934,10 +1349,20 @@ def preview_questions(entries, filename):
             "level": level,
             "type": type_raw,
             "reason": reason,
+            "notes": list(notes),
+            "warnings": [
+                part.strip()
+                for part in reason.split("；")
+                if part.strip()
+            ],
             "formula_unwrapped": formula_unwrapped,
             "options": list((q or {}).get("options") or []),
             "solution": list((q or {}).get("solution") or []),
             "images": list((q or {}).get("images") or []),
+            "images_count": len((q or {}).get("images") or []),
+            "answer_source": (q or {}).get("answer_source") or "",
+            "solution_source": (q or {}).get("solution_source") or "",
+            "needs_review": bool((q or {}).get("needs_review")),
             # 规范化后的正文放在 stem/answer/solution；这里保留原文供对照。
             "check_texts": original_texts,
             "math_normalized": bool(math_report.get("changed")),
@@ -954,9 +1379,40 @@ def preview_questions(entries, filename):
     return report
 
 
+NOT_QUESTION_HINT = (
+    "这份表里没有找到题干列。导入题目需要包含「题干」，通常还要「答案」「解析」「知识点」「难度」「题型」。"
+    "表头可以叫：题干/题目/问题、答案、解析/解答/过程、知识点、难度、题型、出处、选项。"
+)
+
+
+def check_question_table(path):
+    """看一眼表头像不像题目表；不像就当场说清楚，而不是逐行驳回几百条。"""
+    try:
+        rows = detect_and_read(path)
+    except ValueError:
+        raise
+    if not rows:
+        raise ValueError("这个文件里没读到任何数据行，请确认不是空表或只有表头。")
+    first_line, first_row = rows[0]
+    keys = {str(key).strip() for key in (first_row or {}).keys()}
+    if any(alias in keys for alias in STEM_KEYS):
+        return rows
+    if getattr(rows, "sheet_selection_fallback", False):
+        return rows
+    sample = "、".join(list(keys)[:8]) or "（无法识别表头）"
+    raise ValueError(
+        NOT_QUESTION_HINT + "当前这份表读到的列是：%s。" % sample
+    )
+
+
 def preview_file(path):
     """解析并逐行校验，不写题目库；供预览接口复用现有 validate 链路。"""
-    rows = detect_and_read(path)
+    rows = check_question_table(path)
+    return preview_rows(rows, path)
+
+
+def preview_rows(rows, filename):
+    """Validate already-read rows so zip imports can reuse the normal parser."""
     entries = []
     for line_no, row in rows:
         if None in row:
@@ -976,7 +1432,7 @@ def preview_file(path):
             })
             continue
 
-        q, reason, warning = validate(row, line_no)
+        q, reason, warning = validate(row, line_no, math_validate="fast")
         level_raw = str(_pick(row, LEVEL_KEYS) or "")
         try:
             level = int(float(re.sub(r"[^\d.\-]", "", level_raw))) if level_raw else 2
@@ -986,7 +1442,7 @@ def preview_file(path):
             "line": line_no,
             "question": q,
             "reason": warning or reason,
-            "status": "warn" if warning else None,
+            "status": "reject" if q is None else "pass",
             "fields": {
                 "stem": _pick(row, STEM_KEYS),
                 "answer": _pick(row, ANSWER_KEYS),
@@ -996,16 +1452,29 @@ def preview_file(path):
                 "type": _pick(row, TYPE_KEYS),
             },
         })
-    return preview_questions(entries, path)
+    report = preview_questions(entries, filename)
+    report["sheets_read"] = list(getattr(rows, "sheets_read", []) or [])
+    report["sheets_skipped"] = list(getattr(rows, "sheets_skipped", []) or [])
+    return report
 
 
 def import_file(path, progress_cb=None):
     db.init_db()
     rows = detect_and_read(path)
+    return import_rows(rows, progress_cb=progress_cb, filename=path)
+
+
+def import_rows(rows, progress_cb=None, filename=""):
+    """Import already-read rows through the normal validation/write pipeline."""
+    db.init_db()
     report = {"total": len(rows), "ok": 0, "rejected": 0, "skipped": 0,
               "pending": 0, "pending_tag": 0, "pending_solution": 0,
-              "rows": len(rows), "rejects": [], "skipped_reasons": {},
-              "file": os.path.basename(path)}
+              "rows": len(rows), "rejects": [], "warnings": [],
+              "images_imported": 0,
+              "skipped_reasons": {},
+              "sheets_read": list(getattr(rows, "sheets_read", []) or []),
+              "sheets_skipped": list(getattr(rows, "sheets_skipped", []) or []),
+              "file": os.path.basename(filename or "")}
     from app.recommend import predict_p  # noqa: F401  (确保包可加载)
     total = len(rows)
 
@@ -1019,48 +1488,92 @@ def import_file(path, progress_cb=None):
             pass
 
     notify(0)
-    with db.conn() as c:
-        for processed, (line_no, row) in enumerate(rows, 1):
-            if None in row:
+    candidates = []
+    for processed, (line_no, row) in enumerate(rows, 1):
+        if None in row:
+            report["rejected"] += 1
+            if len(report["rejects"]) < 50:
+                report["rejects"].append({"line": line_no,
+                    "reason": "这一行逗号比表头多：含逗号或引号的字段要用英文双引号包起来（LaTeX 里的 \\, 也算逗号）"})
+        else:
+            q, err, _warning = validate(row, line_no, math_validate="fast")
+            if err:
                 report["rejected"] += 1
                 if len(report["rejects"]) < 50:
-                    report["rejects"].append({"line": line_no,
-                        "reason": "这一行逗号比表头多：含逗号或引号的字段要用英文双引号包起来（LaTeX 里的 \\, 也算逗号）"})
+                    report["rejects"].append({"line": line_no, "reason": err})
             else:
-                q, err, _warning = validate(row, line_no)
-                if err:
+                candidates.append((processed, line_no, q))
+
+    imported_images = {
+        str(name)
+        for _processed, _line_no, question in candidates
+        for name in (question.get("images") or [])
+        if str(name or "").strip()
+    }
+    report["images_imported"] = len(imported_images)
+
+    # Deep KaTeX checks happen once for the whole file, immediately before
+    # database writes. Preview parsing stays on the pure-Python fast path.
+    normalized = mathnorm.normalize_questions_bulk(
+        (question for _processed, _line_no, question in candidates),
+        validate=True,
+    )
+
+    with db.conn() as c:
+        for (processed, line_no, _original), (q, math_report) in zip(
+            candidates,
+            normalized,
+        ):
+            if not math_report.get("ok", True):
+                reason = "第 %s 行：%s" % (
+                    line_no,
+                    math_validation_reason(math_report),
+                )
+                report["rejected"] += 1
+                report["rejects"].append({"line": line_no, "reason": reason})
+                continue
+            for warning in math_validation_warnings(math_report):
+                report["warnings"].append({
+                    "line": line_no,
+                    "reason": "第 %s 行：%s" % (line_no, warning),
+                })
+            q["_math_normalization"] = math_report
+            q.setdefault("_import_original", math_report["original"])
+            try:
+                q = prepare_for_db(q)
+                created, hit_id = db.upsert_question(
+                    q,
+                    connection=c,
+                    with_hit=True,
+                )
+            except db.DatabaseBusyError:
+                raise
+            except Exception as e:
+                report["rejected"] += 1
+                report["rejects"].append({"line": line_no, "reason": "写库失败：%s" % e})
+            else:
+                if created:
+                    report["ok"] += 1
+                    report["pending"] += 1
+                    if not q["kp_main"]:
+                        report["pending_tag"] += 1
+                    if not q.get("solution"):
+                        report["pending_solution"] += 1
+                else:
+                    report["skipped"] += 1
+                    reason = "题干与知识点已存在"
+                    report["skipped_reasons"][reason] = (
+                        report["skipped_reasons"].get(reason, 0) + 1
+                    )
                     report["rejected"] += 1
                     if len(report["rejects"]) < 50:
-                        report["rejects"].append({"line": line_no, "reason": err})
-                else:
-                    try:
-                        q = prepare_for_db(q)
-                        created = db.upsert_question(q, connection=c)
-                    except db.DatabaseBusyError:
-                        raise
-                    except Exception as e:
-                        report["rejected"] += 1
-                        report["rejects"].append({"line": line_no, "reason": "写库失败：%s" % e})
-                    else:
-                        if created:
-                            report["ok"] += 1
-                            report["pending"] += 1
-                            if not q["kp_main"]:
-                                report["pending_tag"] += 1
-                            if not q.get("solution"):
-                                report["pending_solution"] += 1
-                        else:
-                            report["skipped"] += 1
-                            reason = "题干与知识点已存在"
-                            report["skipped_reasons"][reason] = (
-                                report["skipped_reasons"].get(reason, 0) + 1
-                            )
-                            report["rejected"] += 1
-                            if len(report["rejects"]) < 50:
-                                report["rejects"].append({
-                                    "line": line_no,
-                                    "reason": reason + "（重复导入）",
-                                })
+                        report["rejects"].append({
+                            "line": line_no,
+                            "reason": "%s（与 %s 重复）" % (
+                                reason,
+                                hit_id or "未知题号",
+                            ),
+                        })
 
             if processed % 200 == 0:
                 c.commit()

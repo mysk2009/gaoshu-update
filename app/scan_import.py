@@ -31,6 +31,7 @@ TEXT_LAYER_MIN_CHARS = 200
 PAGE_TIMEOUT_SECONDS = 150
 FIRST_MAX_TOKENS = 4096
 EMPTY_RETRY_MAX_TOKENS = (FIRST_MAX_TOKENS, 8192, 12288)
+TRANSCRIBE_MAX_TOKENS = EMPTY_RETRY_MAX_TOKENS[-1]
 TRUNCATED_PAGE_ERROR = "输出被截断（finish_reason=length，最大 12288 tokens）"
 RENDER_ZOOM = 3.0
 SCAN_CACHE_VERSION = 4
@@ -76,6 +77,13 @@ TRUNCATION_RETRY_PROMPT = (
     + "\n输出必须是一个完整 JSON 对象。题目多时可以压缩重复排版说明，"
       "但每题页面已有的 solution 必须保留，JSON 结构不能断。"
 )
+
+
+def normalize_vision_model(model):
+    """Return the user-selected vision model, falling back only when empty."""
+    if isinstance(model, str) and model.strip():
+        return model.strip()
+    return DEFAULT_MODEL
 
 
 def page_count(path):
@@ -791,6 +799,31 @@ def _dedup_questions(questions):
     return output
 
 
+def split_page_notices(split_pages):
+    """Build user-facing summaries for pages that needed adaptive splitting."""
+    notices = []
+    for item in split_pages or []:
+        page = item.get("page")
+        depth = int(item.get("max_depth") or 1)
+        blocks = int(item.get("leaf_blocks") or 2)
+        token_limit = int(
+            item.get("token_limit") or TRANSCRIBE_MAX_TOKENS
+        )
+        if depth <= 1:
+            notices.append(
+                "第 %s 页内容超过模型单块输出上限（%d tokens），"
+                "已拆成 2 块分别识别（不是 PDF 损坏）"
+                % (page, token_limit)
+            )
+        else:
+            notices.append(
+                "第 %s 页内容超过模型单块输出上限（%d tokens），"
+                "已先拆成 2 块；较密的部分继续拆分，最终按 %d 块识别"
+                "（不是 PDF 损坏）" % (page, token_limit, blocks)
+            )
+    return notices
+
+
 def transcribe_pdf(
     path,
     key,
@@ -1001,32 +1034,45 @@ def _question_type(stem, options):
     return "calc"
 
 
-def mark_scanned(questions):
-    """给扫描件转录出来的题打标记：来源是扫描件 + 公式风险。
-
-    标记写进 stats，随题目一起入库；审核队列据此拦住"公式没核对就通过"。
-    本地规则修格式在这之前已经跑过（normalize_scanned_latex），这里只判残留风险。
-    """
+def _mark_one(item):
+    """给单道题打扫描件标记（stats.scan / formula_risk 等）。"""
     from app import formula_check
 
-    marked = []
-    for item in questions or []:
-        entry = dict(item)
-        stats = entry.get("stats")
-        if not isinstance(stats, dict):
-            stats = {}
-        else:
-            stats = dict(stats)
-        risk = formula_check.question_risk(entry)
-        stats["scan"] = True
-        stats["formula_risk"] = bool(risk["formula_risk"])
-        if risk["marks"]:
-            stats["formula_marks"] = risk["marks"][:8]
-        if risk["collapsed"]:
-            stats["formula_collapsed"] = True
-        entry["stats"] = stats
-        marked.append(entry)
-    return marked
+    entry = dict(item)
+    stats = entry.get("stats")
+    if not isinstance(stats, dict):
+        stats = {}
+    else:
+        stats = dict(stats)
+    risk = formula_check.question_risk(entry)
+    stats["scan"] = True
+    stats["formula_risk"] = bool(risk["formula_risk"])
+    if risk["marks"]:
+        stats["formula_marks"] = risk["marks"][:8]
+    if risk["collapsed"]:
+        stats["formula_collapsed"] = True
+    entry["stats"] = stats
+    return entry
+
+
+def mark_scanned(questions):
+    """给扫描件转录出来的题打标记，并保持入参容器形状。
+
+    历史调用约定：
+    - dict（行号 -> 题）返回同结构 dict；
+    - list / None 返回 list。
+    """
+    if isinstance(questions, dict):
+        return {
+            line: _mark_one(item)
+            for line, item in questions.items()
+            if isinstance(item, dict)
+        }
+    return [
+        _mark_one(item)
+        for item in (questions or [])
+        if isinstance(item, dict)
+    ]
 
 
 def build_preview(result, filename):

@@ -88,6 +88,14 @@ def _remove_upload(path):
         pass
 
 
+def _raise_import_internal_error(action, exc):
+    _log.exception("导入%s失败", action)
+    raise HTTPException(
+        500,
+        "%s失败，请稍后重试；若反复出现，请联系维护人员" % action,
+    ) from exc
+
+
 def _llm_headers(x_llm_key, x_llm_base, x_llm_model):
     return (
         (x_llm_key or "").strip(),
@@ -604,6 +612,7 @@ def _run_scan_job(job_id, path, filename, actor, key, base, model, pages):
                     "error": "任务已取消",
                 })
     except Exception as exc:  # noqa: BLE001 - background jobs report failure
+        _log.exception("[scan] job failed job=%s", job_id)
         with _scan_jobs_lock:
             current = _scan_jobs.get(job_id)
             if current is not None and current.get("state") == "running":
@@ -855,6 +864,10 @@ async def admin_import(file: UploadFile = File(...), x_admin_token: Optional[str
         raise HTTPException(503, str(e)) from e
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
+    except HTTPException:
+        raise
+    except Exception as exc:
+        _raise_import_internal_error("导入题库", exc)
     finally:
         _remove_upload(path)
 
@@ -897,6 +910,10 @@ def admin_import_preview(file: UploadFile = File(...),
         return report
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
+    except HTTPException:
+        raise
+    except Exception as exc:
+        _raise_import_internal_error("生成导入预览", exc)
     finally:
         _remove_upload(path)
 
@@ -937,6 +954,10 @@ def admin_import_pdf_preview(
         return report
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
+    except HTTPException:
+        raise
+    except Exception as exc:
+        _raise_import_internal_error("生成 PDF 预览", exc)
     finally:
         _remove_upload(path)
 
@@ -1087,6 +1108,11 @@ def admin_import_scan_preview(
     except ValueError as exc:
         _remove_upload(path)
         raise HTTPException(400, str(exc)) from exc
+    except HTTPException:
+        raise
+    except Exception as exc:
+        _remove_upload(path)
+        _raise_import_internal_error("启动扫描转录", exc)
 
 
 @router.get("/api/admin/import/scan/status")
