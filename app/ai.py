@@ -720,6 +720,255 @@ def pick(candidates, profile, key=None, base=None, model=None, want=8,
         return {"fallback": True, "code": "llm_error", "message": _err(e, key), "mode": "rules", "picked": []}
 
 
+def parse_exam_paper_request(request, time_budget_minutes=None, key=None,
+                             base=None, model=None):
+    """Use the configured model to turn a natural-language paper request into filters."""
+    if not key:
+        raise RuntimeError("请先在设置里配置 AI Key，再让 AI 组卷")
+    text = str(request or "").strip()
+    if not text:
+        raise ValueError("请先写下组卷要求")
+    prompt = (
+        "把下面这段自然语言组卷要求解析成 JSON。只输出裸 JSON，不要代码围栏。\n"
+        "字段：year_min, year_max, years, sources, types, difficulty_order, "
+        "requested_count, time_budget_minutes, summary。\n"
+        "规则：\n"
+        "1. 年份写成四位；「24年」「25年」按 2024、2025 解析；"
+        "「近三年」相对 2026 年解析为 2024 到 2026。\n"
+        "2. sources 用来源关键词，如「考研」「竞赛」；没有就空数组。\n"
+        "3. types 只能从 single/blank/calc/proof 中选，没有就空数组。\n"
+        "4. difficulty_order 只能是 easy_to_hard、hard_to_easy 或 original。\n"
+        "5. requested_count 是明确要求的题数；没有写就用 20。\n"
+        "6. time_budget_minutes 是明确给出的分钟数；没有写就填 null。\n"
+        "7. summary 用一句中文概括硬性条件。\n\n"
+        "用户要求：%s" % text
+    )
+    try:
+        raw = _post_chat(
+            [{"role": "system", "content": SYSTEM},
+             {"role": "user", "content": prompt}],
+            key, base, model, json_mode=True,
+        )
+        obj = _json_block(raw)
+    except Exception as e:
+        raise RuntimeError("AI 解析组卷要求失败：%s" % _err(e, key)) from e
+
+    def _int_or_none(value, low, high):
+        try:
+            number = int(value)
+        except (TypeError, ValueError):
+            return None
+        return max(low, min(high, number))
+
+    year_min = _int_or_none(obj.get("year_min"), 1980, 2100)
+    year_max = _int_or_none(obj.get("year_max"), 1980, 2100)
+    if year_min is not None and year_max is not None and year_min > year_max:
+        year_min, year_max = year_max, year_min
+    years = []
+    for value in obj.get("years") or []:
+        year = _int_or_none(value, 1980, 2100)
+        if year is not None and year not in years:
+            years.append(year)
+    if not years and year_min is not None and year_max is not None:
+        years = list(range(year_min, year_max + 1))
+    elif years:
+        year_min = min(years)
+        year_max = max(years)
+
+    sources = [
+        str(value).strip()
+        for value in (obj.get("sources") or [])
+        if str(value).strip()
+    ][:6]
+    type_values = [
+        str(value).strip()
+        for value in (obj.get("types") or [])
+        if str(value).strip() in {"single", "blank", "calc", "proof"}
+    ]
+    difficulty_order = str(obj.get("difficulty_order") or "original")
+    if difficulty_order not in {"easy_to_hard", "hard_to_easy", "original"}:
+        difficulty_order = "original"
+    parsed_minutes = _int_or_none(obj.get("time_budget_minutes"), 0, 1440)
+    if time_budget_minutes is not None:
+        try:
+            parsed_minutes = max(0, min(1440, int(time_budget_minutes)))
+        except (TypeError, ValueError):
+            pass
+    return {
+        "year_min": year_min,
+        "year_max": year_max,
+        "years": years,
+        "sources": sources,
+        "types": type_values,
+        "difficulty_order": difficulty_order,
+        "requested_count": _int_or_none(obj.get("requested_count"), 1, 200) or 20,
+        "time_budget_minutes": parsed_minutes,
+        "summary": str(obj.get("summary") or text)[:240],
+        "raw_request": text,
+    }
+
+
+def _exam_question_minutes(candidate):
+    kind = str(candidate.get("type") or "calc")
+    base = {"single": 2, "judge": 2, "truefalse": 2, "blank": 3,
+            "calc": 6, "proof": 8}.get(kind, 6)
+    level = max(0, min(5, int(candidate.get("level") or 0)))
+    return max(1, min(25, base + level))
+
+
+def _exam_budget_text(minutes):
+    """Format a minute budget the same way the user naturally writes it."""
+    minutes = max(0, int(minutes))
+    if minutes >= 60:
+        hours, rest = divmod(minutes, 60)
+        return f"{hours} 小时" + (f" {rest} 分钟" if rest else "")
+    return f"{minutes} 分钟"
+
+
+def assemble_exam_paper(candidates, criteria, key=None, base=None, model=None):
+    """Let the model select and explain a paper, then enforce the time budget."""
+    if not key:
+        raise RuntimeError("请先在设置里配置 AI Key，再让 AI 组卷")
+    cands = list(candidates or [])[:180]
+    if not cands:
+        return {
+            "mode": "ai",
+            "fallback": False,
+            "criteria": criteria,
+            "items": [],
+            "requested_count": int(criteria.get("requested_count") or 0),
+            "original_count": 0,
+            "selected_count": 0,
+            "full_estimated_minutes": 0,
+            "total_estimated_minutes": 0,
+            "reduction_message": "题库里没有符合这些条件的真题，请放宽年份或来源。",
+            "reduced": True,
+            "difficulty_sequence": [],
+            "selection_reason": "没有可选题，未调用选题模型。",
+            "model_calls": 1,
+        }
+
+    requested = max(1, min(200, int(criteria.get("requested_count") or 20)))
+    # Keep the model response bounded so impossible large requests can still be
+    # reduced by the deterministic time-budget pass within the API timeout.
+    want = min(len(cands), requested, 30)
+    budget_for_pick = criteria.get("time_budget_minutes")
+    if budget_for_pick is not None:
+        remaining = max(0, int(budget_for_pick))
+        feasible = 0
+        for minutes in sorted(_exam_question_minutes(item) for item in cands):
+            if minutes > remaining:
+                break
+            remaining -= minutes
+            feasible += 1
+        want = min(want, max(1, feasible))
+    brief = []
+    for candidate in cands:
+        brief.append({
+            "id": candidate.get("id"),
+            "type": candidate.get("type"),
+            "level": candidate.get("level"),
+            "kp": candidate.get("kp"),
+            "year": candidate.get("exam_year"),
+            "paper": candidate.get("exam_org"),
+            "estimated_minutes": _exam_question_minutes(candidate),
+            "stem": str(candidate.get("stem") or "")[:72],
+        })
+    prompt = (
+        "你是高数组卷助手。用户硬性要求：%s\n"
+        "解析出的条件：%s\n"
+        "候选（只能从这些 id 里挑）：\n%s\n\n"
+        "请挑至多 %d 道，并严格按用户要求排序。"
+        "候选足够时必须尽量挑满用户要求的题数，不要自行预判时间预算而少挑；"
+        "时间预算统一由系统在选题后用预计耗时处理。"
+        "每题给一句具体 why（25 字内）。"
+        "reasoning 必须写清为什么选这些题、按什么难度/来源顺序排。"
+        "如果时间预算放不下，也不要伪造数量；先按条件挑，系统会再按预计耗时减题。"
+        "只输出 JSON：{\"reasoning\":\"...\",\"picked\":[{\"id\":\"...\",\"why\":\"...\"}]}"
+        % (
+            str(criteria.get("raw_request") or "")[:1000],
+            json.dumps(criteria, ensure_ascii=False),
+            json.dumps(brief, ensure_ascii=False),
+            want,
+        )
+    )
+    try:
+        raw = _post_chat(
+            [{"role": "system", "content": SYSTEM},
+             {"role": "user", "content": prompt}],
+            key, base, model, json_mode=True,
+        )
+        obj = _json_block(raw)
+    except Exception as e:
+        raise RuntimeError("AI 组卷失败：%s" % _err(e, key)) from e
+
+    by_id = {str(item.get("id")): item for item in cands}
+    picked = []
+    seen = set()
+    for entry in obj.get("picked") or []:
+        question_id = str(entry.get("id") or "")
+        if question_id not in by_id or question_id in seen:
+            continue
+        seen.add(question_id)
+        question = dict(by_id[question_id])
+        question["estimated_minutes"] = _exam_question_minutes(question)
+        question["why"] = str(entry.get("why") or "").strip()[:100]
+        picked.append(question)
+        if len(picked) >= want:
+            break
+    if not picked:
+        raise RuntimeError("模型没有从符合条件真题中选出可用题目，请换个说法再试")
+
+    order = criteria.get("difficulty_order")
+    if order == "easy_to_hard":
+        picked.sort(key=lambda item: (int(item.get("level") or 0), str(item.get("id"))))
+    elif order == "hard_to_easy":
+        picked.sort(key=lambda item: (-int(item.get("level") or 0), str(item.get("id"))))
+
+    budget = criteria.get("time_budget_minutes")
+    full_minutes = sum(item["estimated_minutes"] for item in picked)
+    kept = picked
+    reduction_message = ""
+    if budget is not None:
+        budget = max(0, int(budget))
+        remaining = budget
+        kept = []
+        for item in picked:
+            cost = item["estimated_minutes"]
+            if cost > remaining:
+                break
+            kept.append(item)
+            remaining -= cost
+        if len(kept) < len(picked):
+            reduction_message = (
+                "为控制在 %s内，已从 %d 道减到 %d 道；预计用时 %d 分钟。"
+                % (_exam_budget_text(budget), max(requested, len(picked)), len(kept), sum(
+                    item["estimated_minutes"] for item in kept
+                ))
+            )
+
+    total_minutes = sum(item["estimated_minutes"] for item in kept)
+    reasoning = str(obj.get("reasoning") or "").strip()
+    if not reasoning:
+        reasoning = "模型按用户给出的年份、来源、题型与难度顺序从真题候选中选题。"
+    return {
+        "mode": "ai",
+        "fallback": False,
+        "criteria": criteria,
+        "items": kept,
+        "requested_count": requested,
+        "original_count": len(picked),
+        "selected_count": len(kept),
+        "full_estimated_minutes": full_minutes,
+        "total_estimated_minutes": total_minutes,
+        "reduction_message": reduction_message,
+        "reduced": bool(reduction_message),
+        "difficulty_sequence": [int(item.get("level") or 0) for item in kept],
+        "selection_reason": reasoning[:1200],
+        "model_calls": 2,
+    }
+
+
 def profile_text(summary, key=None, base=None, model=None):
     """画像文字：无 Key 用模板拼，永远不空着。"""
     topics = (summary or {}).get("topics") or []

@@ -431,6 +431,9 @@ CREATE TABLE IF NOT EXISTS questions (
     level_fit   REAL,
     type        TEXT NOT NULL DEFAULT 'calc',
     source      TEXT,
+    exam_year   INTEGER,
+    exam_type   TEXT,
+    exam_org    TEXT,
     origin      TEXT NOT NULL DEFAULT 'official',
     origin_user INTEGER,
     proof_state TEXT NOT NULL DEFAULT 'rendered',
@@ -749,7 +752,16 @@ def init_db():
             )
         if "origin_user" not in cols:
             c.execute("ALTER TABLE questions ADD COLUMN origin_user INTEGER")
+        if "exam_year" not in cols:
+            c.execute("ALTER TABLE questions ADD COLUMN exam_year INTEGER")
+        if "exam_type" not in cols:
+            c.execute("ALTER TABLE questions ADD COLUMN exam_type TEXT")
+        if "exam_org" not in cols:
+            c.execute("ALTER TABLE questions ADD COLUMN exam_org TEXT")
         c.execute("CREATE INDEX IF NOT EXISTS ix_q_deleted ON questions(deleted_at)")
+        c.execute(
+            "CREATE INDEX IF NOT EXISTS ix_q_exam_year ON questions(exam_year)"
+        )
         attempt_cols = {r[1] for r in c.execute("PRAGMA table_info(attempts)")}
         if "source" not in attempt_cols:
             c.execute("ALTER TABLE attempts ADD COLUMN source TEXT NOT NULL DEFAULT 'practice'")
@@ -901,6 +913,9 @@ def row_to_question(row, with_solution=True, stats=None):
         "level_fit": row["level_fit"],
         "type": row["type"],
         "source": row["source"],
+        "exam_year": row["exam_year"] if "exam_year" in row.keys() else None,
+        "exam_type": row["exam_type"] if "exam_type" in row.keys() else None,
+        "exam_org": row["exam_org"] if "exam_org" in row.keys() else None,
         "origin": row["origin"] if "origin" in row.keys() else "official",
         "origin_user": row["origin_user"] if "origin_user" in row.keys() else None,
         "proof_state": row["proof_state"],
@@ -974,6 +989,15 @@ def _where(filters, student_view=True):
     if filters.get("type"):
         sql.append("type = ?")
         args.append(filters["type"])
+    if filters.get("exam_year") is not None:
+        sql.append("exam_year = ?")
+        args.append(int(filters["exam_year"]))
+    if filters.get("exam_type"):
+        sql.append("exam_type = ?")
+        args.append(filters["exam_type"])
+    if filters.get("exam_org"):
+        sql.append("exam_org = ?")
+        args.append(filters["exam_org"])
     # 章节/节：由知识点反查（章节不是题目字段）
     scope_kps = None
     if filters.get("chapter"):
@@ -1026,6 +1050,7 @@ def list_questions(page=1, size=20, sort="created_at", user_id=None,
         order_args = []
 
     select = ("SELECT id,stem,options,answer,kp_main,kp_rel,level,level_fit,type,source,"
+              "exam_year,exam_type,exam_org,"
               "origin,origin_user,"
               "proof_state,deleted_at,created_at,updated_at,images,NULL AS solution "
               "FROM questions")
@@ -1087,6 +1112,126 @@ def count_questions(student_view=True, **filters):
         return c.execute("SELECT COUNT(*) FROM questions" + where, args).fetchone()[0]
 
 
+def exam_papers():
+    """Return visible exam questions grouped by year and paper name."""
+    where, args = _where({}, student_view=True)
+    sql = (
+        "SELECT exam_year, exam_org, MIN(exam_type) AS exam_type, "
+        "COUNT(*) AS question_count, MIN(id) AS first_question_id "
+        "FROM questions" + where +
+        " AND exam_year IS NOT NULL AND exam_org IS NOT NULL AND exam_org <> ''"
+        " GROUP BY exam_year, exam_org"
+        " ORDER BY exam_year DESC, exam_org ASC"
+    )
+    with conn() as c:
+        rows = c.execute(sql, args).fetchall()
+    return [
+        {
+            "year": int(row["exam_year"]),
+            "paper": str(row["exam_org"]),
+            "exam_type": str(row["exam_type"] or ""),
+            "question_count": int(row["question_count"] or 0),
+            "first_question_id": str(row["first_question_id"] or ""),
+        }
+        for row in rows
+    ]
+
+
+def exam_paper_questions(year, paper):
+    """Return the compact, ordered question list for one exam paper."""
+    where, args = _where({}, student_view=True)
+    sql = (
+        "SELECT id, stem, type, level, kp_main, source, exam_year, exam_type, exam_org "
+        "FROM questions" + where +
+        " AND exam_year = ? AND exam_org = ?"
+        " ORDER BY type ASC, level ASC, id ASC"
+    )
+    with conn() as c:
+        rows = c.execute(sql, args + [int(year), str(paper)]).fetchall()
+    return [
+        {
+            "id": str(row["id"]),
+            "stem": str(row["stem"] or ""),
+            "type": str(row["type"] or ""),
+            "level": int(row["level"] or 0),
+            "kp_main": str(row["kp_main"] or ""),
+            "source": str(row["source"] or ""),
+            "exam_year": int(row["exam_year"]),
+            "exam_type": str(row["exam_type"] or ""),
+            "exam_org": str(row["exam_org"] or ""),
+        }
+        for row in rows
+    ]
+
+
+def exam_candidates(years=None, sources=None, types=None, level_min=None,
+                    level_max=None, limit=300):
+    """Return visible year-tagged candidates for natural-language paper assembly."""
+    where, args = _where({}, student_view=True)
+    clauses = [where]
+    args = list(args)
+    clauses.append("exam_year IS NOT NULL")
+
+    year_values = []
+    for value in years or []:
+        try:
+            year_values.append(int(value))
+        except (TypeError, ValueError):
+            continue
+    if year_values:
+        clauses.append("exam_year IN (%s)" % ",".join("?" * len(year_values)))
+        args.extend(year_values)
+    if level_min is not None:
+        clauses.append("level >= ?")
+        args.append(max(0, min(5, int(level_min))))
+    if level_max is not None:
+        clauses.append("level <= ?")
+        args.append(max(0, min(5, int(level_max))))
+
+    type_values = [str(value) for value in (types or []) if str(value).strip()]
+    if type_values:
+        clauses.append("type IN (%s)" % ",".join("?" * len(type_values)))
+        args.extend(type_values)
+
+    source_values = [str(value).strip() for value in (sources or []) if str(value).strip()]
+    if source_values:
+        source_clauses = []
+        for value in source_values:
+            like = "%" + value + "%"
+            source_clauses.append(
+                "(exam_type LIKE ? OR exam_org LIKE ? OR IFNULL(source,'') LIKE ?)"
+            )
+            args.extend([like, like, like])
+        clauses.append("(" + " OR ".join(source_clauses) + ")")
+
+    sql_where = " WHERE " + " AND ".join(
+        clause.removeprefix(" WHERE ") if clause.startswith(" WHERE ") else clause
+        for clause in clauses
+    )
+    sql = (
+        "SELECT id, stem, type, level, kp_main, source, exam_year, exam_type, exam_org "
+        "FROM questions" + sql_where +
+        " ORDER BY exam_year DESC, level ASC, id ASC LIMIT ?"
+    )
+    args.append(max(1, min(500, int(limit or 300))))
+    with conn() as c:
+        rows = c.execute(sql, args).fetchall()
+    return [
+        {
+            "id": str(row["id"]),
+            "stem": str(row["stem"] or ""),
+            "type": str(row["type"] or ""),
+            "level": int(row["level"] or 0),
+            "kp": str(row["kp_main"] or ""),
+            "source": str(row["source"] or ""),
+            "exam_year": int(row["exam_year"]),
+            "exam_type": str(row["exam_type"] or ""),
+            "exam_org": str(row["exam_org"] or ""),
+        }
+        for row in rows
+    ]
+
+
 def qbank_version():
     """Return a cheap fingerprint and visible count for polling clients."""
     where, args = _where({}, student_view=True)
@@ -1125,7 +1270,8 @@ def export_questions():
     with conn() as c:
         rows = c.execute("SELECT * FROM questions ORDER BY id").fetchall()
     fields = ("id", "stem", "answer", "solution", "options", "images",
-              "kp_main", "kp_rel", "level", "type", "source")
+              "kp_main", "kp_rel", "level", "type", "source",
+              "exam_year", "exam_type", "exam_org")
     return [
         {key: row_to_question(row, with_solution=True, stats={}).get(key)
          for key in fields}
@@ -1703,6 +1849,9 @@ def _upsert_question(c, d):
                     d.get("level_fit"),
                     d.get("type") or "calc",
                     d.get("source"),
+                    d.get("exam_year"),
+                    d.get("exam_type"),
+                    d.get("exam_org"),
                     d.get("origin") or "official",
                     d.get("origin_user"),
                     d.get("proof_state") or "rendered",
@@ -1722,7 +1871,8 @@ def _upsert_question(c, d):
                 restored = c.execute(
                     "UPDATE questions SET "
                     "stem=?,options=?,answer=?,solution=?,kp_main=?,kp_rel=?,"
-                    "level=?,level_fit=?,type=?,source=?,origin=?,origin_user=?,"
+                    "level=?,level_fit=?,type=?,source=?,exam_year=?,exam_type=?,"
+                    "exam_org=?,origin=?,origin_user=?,"
                     "proof_state=?,created_at=?,updated_at=?,stats=?,images=?,"
                     "deleted_at=NULL WHERE id=? AND deleted_at IS NOT NULL",
                     values,
@@ -1739,13 +1889,15 @@ def _upsert_question(c, d):
             raise RuntimeError("题号连续碰撞，放弃写入：%s" % d.get("stem", "")[:40])
     inserted = c.execute(
         "INSERT INTO questions(id,stem,options,answer,solution,kp_main,kp_rel,level,level_fit,"
-        "type,source,origin,origin_user,proof_state,created_at,updated_at,stats,images) "
-        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "type,source,exam_year,exam_type,exam_org,origin,origin_user,proof_state,"
+        "created_at,updated_at,stats,images) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (d["id"], d["stem"], json.dumps(d.get("options") or [], ensure_ascii=False),
          d["answer"], json.dumps(d.get("solution") or [], ensure_ascii=False),
          d.get("kp_main"), json.dumps(d.get("kp_rel") or [], ensure_ascii=False),
          int(d.get("level", 2)), d.get("level_fit"), d.get("type") or "calc",
-         d.get("source"), d.get("origin") or "official", d.get("origin_user"),
+         d.get("source"), d.get("exam_year"), d.get("exam_type"),
+         d.get("exam_org"), d.get("origin") or "official", d.get("origin_user"),
          d.get("proof_state") or "rendered",
          d.get("created_at") or now_str(), d.get("updated_at") or now_str(),
          json.dumps(d.get("stats") or {"attempts": 0, "correct_rate": None, "level_fit": None},
@@ -1993,7 +2145,8 @@ def insert_question(d):
 def update_question(qid, patch, actor="admin", role="admin", log=True):
     allowed = (
         "stem", "options", "answer", "solution", "kp_main", "kp_rel", "level",
-        "level_fit", "source", "type", "proof_state", "deleted_at", "images",
+        "level_fit", "source", "exam_year", "exam_type", "exam_org", "type",
+        "proof_state", "deleted_at", "images",
     )
     patch = dict(patch or {})
     if "kp_main" in patch and not str(patch.get("kp_main") or "").strip():
@@ -2009,7 +2162,10 @@ def update_question(qid, patch, actor="admin", role="admin", log=True):
         for k in allowed:
             if k not in patch:
                 continue
-            if patch[k] is None and k not in ("kp_main", "level_fit", "deleted_at"):
+            if patch[k] is None and k not in (
+                "kp_main", "level_fit", "deleted_at", "exam_year", "exam_type",
+                "exam_org",
+            ):
                 continue
             v = patch[k]
             if k in ("options", "solution", "kp_rel", "images"):

@@ -29,6 +29,8 @@ SCHEMA_VERSION = 1
 ALLOWED_PREFIXES = ("app/", "web/dist/")
 # 根目录下允许单独更新的文件（精确匹配，不做前缀放行）
 ALLOWED_ROOT_FILES = ("remote_update.py",)
+ALLOWED_DATA_FILES = ("data/update_20261208.json",)
+ALLOWED_EXACT_FILES = ALLOWED_ROOT_FILES + ALLOWED_DATA_FILES
 WEB_DIST_PREFIX = "web/dist/"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico")
@@ -631,7 +633,7 @@ def _validate_relative_path(raw):
         or "." in path.parts
         or not (
             any(text.startswith(prefix) for prefix in ALLOWED_PREFIXES)
-            or text in ALLOWED_ROOT_FILES
+            or text in ALLOWED_EXACT_FILES
         )
     ):
         raise UpdateError("清单包含不允许的文件路径：%s" % raw)
@@ -734,7 +736,7 @@ def _compare(remote):
         path for path in old_paths - new_paths
         if path and (
             any(path.startswith(prefix) for prefix in ALLOWED_PREFIXES)
-            or path in ALLOWED_ROOT_FILES
+            or path in ALLOWED_EXACT_FILES
         )
     )
     version_changed = str(previous.get("version") or "") != remote["version"]

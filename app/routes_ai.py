@@ -336,6 +336,48 @@ def ai_recommend(body: RecommendIn, x_llm_key: Optional[str] = Header(None),
     return out
 
 
+class ExamPaperIn(BaseModel):
+    request: str
+    time_budget_minutes: Optional[int] = None
+
+
+@router.post("/api/ai/exam-paper")
+def ai_exam_paper(body: ExamPaperIn, x_llm_key: Optional[str] = Header(None),
+                  x_llm_base: Optional[str] = Header(None),
+                  x_llm_model: Optional[str] = Header(None)):
+    """Parse a natural-language request with AI, then let AI select the actual paper."""
+    key, base, model = _key(x_llm_key, x_llm_base, x_llm_model)
+    try:
+        criteria = ai.parse_exam_paper_request(
+            body.request,
+            body.time_budget_minutes,
+            key,
+            base,
+            model,
+        )
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(502, str(exc)) from exc
+
+    candidates = db.exam_candidates(
+        years=criteria.get("years"),
+        sources=criteria.get("sources"),
+        types=criteria.get("types"),
+        limit=300,
+    )
+    try:
+        return ai.assemble_exam_paper(
+            candidates,
+            criteria,
+            key,
+            base,
+            model,
+        )
+    except RuntimeError as exc:
+        raise HTTPException(502, str(exc)) from exc
+
+
 class ProfileIn(BaseModel):
     user_id: Optional[int] = None
     profile_summary: Optional[dict] = None

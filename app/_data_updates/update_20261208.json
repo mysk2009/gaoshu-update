@@ -1,0 +1,3858 @@
+{
+  "schema": 1,
+  "update": "20261208",
+  "questions": [
+    {
+      "id": "GS1-01-0363",
+      "stem": "当 $x\\to0$ 时，$\\alpha(x)$、$\\beta(x)$ 是非零无穷小量，给出以下四个命题：① 若 $\\alpha(x)\\sim\\beta(x)$，则 $\\alpha^{2}(x)\\sim\\beta^{2}(x)$；② 若 $\\alpha^{2}(x)\\sim\\beta^{2}(x)$，则 $\\alpha(x)\\sim\\beta(x)$；③ 若 $\\alpha(x)\\sim\\beta(x)$，则 $\\alpha(x)-\\beta(x)=o(\\alpha(x))$；④ 若 $\\alpha(x)-\\beta(x)=o(\\alpha(x))$，则 $\\alpha(x)\\sim\\beta(x)$。其中正确的序号是（ ）",
+      "options": [
+        "①②",
+        "①④",
+        "①③④",
+        "②③④"
+      ],
+      "answer": "C",
+      "solution": [
+        "若 $\\alpha\\sim\\beta$，则 $\\lim\\alpha/\\beta=1$，故 $\\lim\\alpha^{2}/\\beta^{2}=1$，即 $\\alpha^{2}\\sim\\beta^{2}$；且 $\\lim(\\alpha-\\beta)/\\alpha=1-1=0$，即 $\\alpha-\\beta=o(\\alpha)$，①③正确。若 $\\alpha^{2}\\sim\\beta^{2}$，则 $\\lim\\alpha/\\beta=\\pm1$，取 $\\lim\\alpha/\\beta=-1$ 时不等价，②错误。若 $\\alpha-\\beta=o(\\alpha)$，则 $\\lim\\alpha/\\beta=\\lim\\alpha/[\\alpha-o(\\alpha)]=1$，即 $\\alpha\\sim\\beta$，④正确。综上选 C。"
+      ],
+      "kp_main": "无穷小阶的估计",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（二）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-01-0364",
+      "stem": "当 $x\\to0$ 时，$\\alpha(x)$、$\\beta(x)$ 是非零无穷小量，给出以下四个命题：① 若 $\\alpha(x)\\sim\\beta(x)$，则 $\\alpha^{2}(x)\\sim\\beta^{2}(x)$；② 若 $\\alpha^{2}(x)\\sim\\beta^{2}(x)$，则 $\\alpha(x)\\sim\\beta(x)$；③ 若 $\\alpha(x)\\sim\\beta(x)$，则 $\\alpha(x)-\\beta(x)=o(\\alpha(x))$；④ 若 $\\alpha(x)-\\beta(x)=o(\\alpha(x))$，则 $\\alpha(x)\\sim\\beta(x)$。其中正确的序号是（ ）",
+      "options": [
+        "①②",
+        "①④",
+        "①③④",
+        "②③④"
+      ],
+      "answer": "C",
+      "solution": [
+        "若 $\\alpha\\sim\\beta$，则 $\\lim\\alpha/\\beta=1$，故 $\\lim\\alpha^{2}/\\beta^{2}=1$，即 $\\alpha^{2}\\sim\\beta^{2}$；且 $\\lim(\\alpha-\\beta)/\\alpha=0$，即 $\\alpha-\\beta=o(\\alpha)$，①③正确。若 $\\alpha^{2}\\sim\\beta^{2}$，则 $\\lim\\alpha/\\beta=\\pm1$，取 $-1$ 时不等价，②错误。若 $\\alpha-\\beta=o(\\alpha)$，则 $\\lim\\alpha/\\beta=1$，即 $\\alpha\\sim\\beta$，④正确。综上选 C。"
+      ],
+      "kp_main": "无穷小阶的估计",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（三）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-01-2219",
+      "stem": "函数 $f(x)=|x|^{\\frac{1}{(1-x)(x-2)}}$ 的第一类间断点的个数是（ ）",
+      "options": [
+        "3",
+        "2",
+        "1",
+        "0"
+      ],
+      "answer": "C",
+      "solution": [
+        "无定义的点为 $1,2,0$。$\\lim_{x\\to1}|x|^{\\frac{1}{(1-x)(x-2)}}=e$，$\\lim_{x\\to2^-}|x|^{\\frac{1}{(1-x)(x-2)}}=+\\infty$，$\\lim_{x\\to0^+}|x|^{\\frac{1}{(1-x)(x-2)}}=+\\infty$，故第一类间断点的个数是 1 个，选 C。"
+      ],
+      "kp_main": "间断点分类",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（二）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-01-2267",
+      "stem": "当 $x\\to0$ 时，函数 $f(x)=ax+bx^{2}+\\ln(1+x)$ 与 $g(x)=e^{x^{2}}-\\cos x$ 是等价无穷小，则 $ab=$________",
+      "options": [],
+      "answer": "$-2$",
+      "solution": [
+        "$\\lim_{x\\to0}\\frac{f}{g}=1$。$f(x)=ax+bx^{2}+x-\\frac12 x^{2}+o(x^{2})$，$g(x)=1+x^{2}+o(x^{2})-(1-\\frac12 x^{2}+o(x^{2}))=\\frac32 x^{2}+o(x^{2})$。比较系数得 $a+1=0$，$b-\\frac12=\\frac32$，即 $a=-1,b=2$，故 $ab=-2$。"
+      ],
+      "kp_main": "等价无穷小替换",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-01-4227",
+      "stem": "设函数 $f(x)=\\lim_{n\\to\\infty}\\frac{1+x}{1+n x^{2n}}$，则 $f(x)$（ ）",
+      "options": [
+        "在 $x=1$，$x=-1$ 处都连续",
+        "在 $x=1$ 处连续，在 $x=-1$ 处不连续",
+        "在 $x=1$，$x=-1$ 处都不连续",
+        "在 $x=1$ 处不连续，在 $x=-1$ 处连续"
+      ],
+      "answer": "D",
+      "solution": [
+        "当 $|x|<1$ 时 $\\lim_{n\\to\\infty}\\frac{1+x}{1+n x^{2n}}=1+x$；当 $|x|>1$ 时极限为 $0$；当 $x=1$ 时 $\\lim \\frac{2}{1+n}=0$；当 $x=-1$ 时 $\\lim \\frac{0}{1+n}=0$。故 $f(x)=\\begin{cases}1+x,&-1<x<1\\\\ 0,&\\text{其他}\\end{cases}$，在 $x=-1$ 处连续，在 $x=1$ 处不连续，选 D。"
+      ],
+      "kp_main": "连续性",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（三）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-01-4233",
+      "stem": "设数列 $\\{x_n\\},\\{y_n\\}$ 满足 $x_1=y_1=\\frac12$，$x_{n+1}=\\sin x_n$，$y_{n+1}=\\frac12 y_n$，当 $n\\to\\infty$ 时（ ）",
+      "options": [
+        "$x_n$ 是 $y_n$ 的高阶无穷小",
+        "$y_n$ 是 $x_n$ 的高阶无穷小",
+        "$x_n$ 是 $y_n$ 的等价无穷小",
+        "$x_n$ 是 $y_n$ 的同阶但非等价无穷小"
+      ],
+      "answer": "B",
+      "solution": [
+        "在 $(0,\\frac{\\pi}{2})$ 中 $\\frac{2}{\\pi}x<\\sin x$，故 $x_{n+1}=\\sin x_n>\\frac{2}{\\pi}x_n$；而 $y_{n+1}=\\frac12 y_n$，$\\frac{y_{n+1}}{x_{n+1}}<\\frac{1/2}{2/\\pi}\\cdot\\frac{y_n}{x_n}=\\frac{\\pi}{4}\\cdot\\frac{y_n}{x_n}<\\cdots<\\left(\\frac{\\pi}{4}\\right)^n\\frac{y_1}{x_1}$，故 $\\lim\\frac{y_n}{x_n}=0$，$y_n$ 是 $x_n$ 的高阶无穷小，选 B。"
+      ],
+      "kp_main": "数列极限",
+      "level": 4,
+      "type": "single",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-01-4626",
+      "stem": "已知数列 $\\{a_n\\}(a_n\\neq0)$，若 $\\{a_n\\}$ 发散，则（ ）",
+      "options": [
+        "$\\{a_n+\\frac{1}{a_n}\\}$ 发散",
+        "$\\{a_n-\\frac{1}{a_n}\\}$ 发散",
+        "$\\{e^{a_n}+\\frac{1}{e^{a_n}}\\}$ 发散",
+        "$\\{e^{a_n}-\\frac{1}{e^{a_n}}\\}$ 发散"
+      ],
+      "answer": "D",
+      "solution": [
+        "A 取 $a_n=2,\\frac12,2,\\cdots$，$u_n=a_n+\\frac1{a_n}=\\frac52$ 收敛；B 取 $a_n=(-1)^{n-1}$，$u_n=a_n-\\frac1{a_n}=0$ 收敛；C 取 $a_n=(-1)^n$，$u_n=e^{a_n}+e^{-a_n}=e+e^{-1}$ 收敛；故选 D。"
+      ],
+      "kp_main": "数列极限",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（二）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-01-5870",
+      "stem": "$\\lim_{x\\to0}\\left(\\frac{1+e^{x}}{2}\\right)^{\\cot x}=$________",
+      "options": [],
+      "answer": "$e^{\\frac12}$",
+      "solution": [
+        "原式 $=e^{\\lim_{x\\to0}\\cot x\\ln\\frac{1+e^{x}}{2}}=e^{\\lim_{x\\to0}\\frac{x-1}{2\\tan x}}=e^{\\frac12}$。"
+      ],
+      "kp_main": "1^∞型极限",
+      "level": 2,
+      "type": "blank",
+      "source": "考研数学（二）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-01-5871",
+      "stem": "$\\lim_{x\\to0}\\left(\\frac{1+e^{x}}{2}\\right)^{\\cot x}=$________",
+      "options": [],
+      "answer": "$e^{\\frac12}$",
+      "solution": [
+        "原式 $=e^{\\lim_{x\\to0}\\cot x\\ln\\frac{1+e^{x}}{2}}=e^{\\lim_{x\\to0}\\frac{e^{x}-1}{2\\tan x}}=e^{\\frac12}$。"
+      ],
+      "kp_main": "1^∞型极限",
+      "level": 2,
+      "type": "blank",
+      "source": "考研数学（三）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-01-6217",
+      "stem": "已知 $a_{n}=\\sqrt[n]{n}-\\frac{(-1)^{n}}{n}\\ (n=1,2,\\cdots)$，则 $\\{a_{n}\\}$（ ）",
+      "options": [
+        "有最大值，有最小值",
+        "有最大值，没有最小值",
+        "没有最大值，有最小值",
+        "没有最大值，没有最小值"
+      ],
+      "answer": "A",
+      "solution": [
+        "$a_{1}=2>1$，$a_{2}=\\sqrt2-\\frac12<1$，又 $\\lim_{n\\to\\infty}a_{n}=1$，故存在 $N>0$，当 $n>N$ 时 $a_{2}<a_{n}<a_{1}$，所以 $\\{a_{n}\\}$ 有最大值和最小值，选 A。"
+      ],
+      "kp_main": "数列有界性",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（三）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-01-8921",
+      "stem": "已知 $\\lim_{x\\to0}\\left[a\\arctan\\frac1x+(1+|x|)^{\\frac1x}\\right]$ 存在，求 $a$ 的值。",
+      "options": [],
+      "answer": "$a=\\frac{1}{\\pi}\\left(\\frac1e-e\\right)$",
+      "solution": [
+        "右极限：$\\lim_{x\\to0^{+}}\\left[a\\arctan\\frac1x+(1+x)^{\\frac1x}\\right]=\\frac{\\pi}{2}a+e$；左极限：$\\lim_{x\\to0^{-}}\\left[a\\arctan\\frac1x+(1-x)^{\\frac1x}\\right]=-\\frac{\\pi}{2}a+\\frac1e$。极限存在须左右相等：$\\frac{\\pi}{2}a+e=-\\frac{\\pi}{2}a+\\frac1e$，得 $a\\pi=\\frac1e-e$，即 $a=\\frac{1}{\\pi}\\left(\\frac1e-e\\right)$。"
+      ],
+      "kp_main": "左极限与右极限",
+      "level": 3,
+      "type": "calc",
+      "source": "考研数学（三）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-01-9108",
+      "stem": "设有数列 $\\{x_{n}\\}$，$-\\frac{\\pi}{2}\\leq x_{n}\\leq\\frac{\\pi}{2}$，则（ ）",
+      "options": [
+        "若 $\\lim_{n\\to\\infty}\\cos(\\sin x_{n})$ 存在，则 $\\lim_{n\\to\\infty}x_{n}$ 存在",
+        "若 $\\lim_{n\\to\\infty}\\sin(\\cos x_{n})$ 存在，则 $\\lim_{n\\to\\infty}x_{n}$ 存在",
+        "若 $\\lim_{n\\to\\infty}\\cos(\\sin x_{n})$ 存在，则 $\\lim_{n\\to\\infty}\\sin x_{n}$ 存在，但 $\\lim_{n\\to\\infty}x_{n}$ 不一定存在",
+        "若 $\\lim_{n\\to\\infty}\\sin(\\cos x_{n})$ 存在，则 $\\lim_{n\\to\\infty}\\cos x_{n}$ 存在，但 $\\lim_{n\\to\\infty}x_{n}$ 不一定存在"
+      ],
+      "answer": "D",
+      "solution": [
+        "取 $x_{n}=(-1)^{n}$ 可否定 A、B、C。对于 D，设 $\\lim\\sin(\\cos x_{n})=A$，由于 $\\sin x$ 在 $[0,\\frac{\\pi}{2}]$ 上单调，故 $\\lim\\cos x_{n}=\\arcsin A$；但取 $x_{n}=(-1)^{n}$ 时 $\\lim x_{n}$ 不一定存在，选 D。"
+      ],
+      "kp_main": "收敛数列的性质",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（二）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-02-0552",
+      "stem": "已知可导函数 $y=y(x)$ 满足 $ae^{x}+y^{2}+y-\\ln(1+x)\\cos y+b=0$，且 $y(0)=0,y'(0)=0$。（I）求 $a,b$ 的值；（II）判断 $x=0$ 是否为函数 $y(x)$ 的极值点。",
+      "options": [],
+      "answer": "（I）$a=1,b=-1$；（II）$x=0$ 是 $y(x)$ 的极大值点",
+      "solution": [
+        "（I）方程两边对 $x$ 求导：$ae^{x}+2yy'+y'-\\frac{\\cos y}{1+x}+\\ln(1+x)\\cdot\\sin y\\cdot y'=0$①。将 $x=0,y=0$ 代入原方程得 $a+b=0$；将 $x=0,y=0,y'(0)=0$ 代入①得 $a-1=0$，故 $a=1,b=-1$。（II）在①两边再对 $x$ 求导，代入 $x=0,y=0,y'(0)=0$ 得 $y''(0)=-a-1=-2<0$；又 $y'(0)=0$，故 $x=0$ 是 $y(x)$ 的极大值点。"
+      ],
+      "kp_main": "隐函数求导",
+      "level": 4,
+      "type": "calc",
+      "source": "考研数学（三）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-02-2479",
+      "stem": "设函数 $y=f(x)$ 由参数方程 $\\begin{cases}x=1+t^{3}\\\\ y=e^{t^{2}}\\end{cases}$ 确定，则 $\\lim_{x\\to+\\infty}x\\left[f\\left(2+\\frac{2}{x}\\right)-f(2)\\right]=$（ ）",
+      "options": [
+        "$2e$",
+        "$\\frac{4e}{3}$",
+        "$\\frac{2e}{3}$",
+        "$\\frac{e}{3}$"
+      ],
+      "answer": "B",
+      "solution": [
+        "$f'(x)=\\frac{dy/dt}{dx/dt}=\\frac{e^{t^{2}}\\cdot 2t}{3t^{2}}$，当 $x=2,t=1$ 时 $f'(2)=\\frac{e^{t^{2}}\\cdot 2t}{3t^{2}}\\Big|_{t=1}=\\frac{2}{3}e$。原式 $=2\\lim_{x\\to+\\infty}\\frac{f(2+2/x)-f(2)}{2/x}=2f'(2)=\\frac{4e}{3}$，选 B。"
+      ],
+      "kp_main": "参数方程求导",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（二）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-02-3213",
+      "stem": "设函数 $y=y(x)$ 由参数方程 $\\begin{cases}x=2e^{t}+t+1\\\\ y=4(t-1)e^{t}+t^{2}\\end{cases}$ 确定，则 $\\frac{\\mathrm{d}^{2}y}{\\mathrm{d}x^{2}}\\Big|_{t=0}=$________",
+      "options": [],
+      "answer": "$\\frac23$",
+      "solution": [
+        "$\\frac{\\mathrm{d}y}{\\mathrm{d}x}=\\frac{4te^{t}+2t}{2e^{t}+1}$，$\\frac{\\mathrm{d}^{2}y}{\\mathrm{d}x^{2}}=\\frac{(4e^{t}+4te^{t}+2)(2e^{t}+1)-(4te^{t}+2t)2e^{t}}{(2e^{t}+1)^{3}}$；将 $t=0$ 代入得 $\\frac{\\mathrm{d}^{2}y}{\\mathrm{d}x^{2}}\\Big|_{t=0}=\\frac23$。"
+      ],
+      "kp_main": "参数方程d²y/dx²",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（二）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-02-3675",
+      "stem": "已知函数 $f(x)=e^{\\sin x}+e^{-\\sin x}$，则 $f'''(2\\pi)=$________.",
+      "options": [],
+      "answer": "$0$",
+      "solution": [
+        "$f(-x)=f(x)$，故 $f$ 为偶函数，且周期 $T=2\\pi$；于是 $f'(x)$ 为奇函数，$f''(x)$ 为偶函数，$f'''(x)$ 为奇函数，$f'''(0)=0$，由周期性 $f'''(2\\pi)=f'''(0)=0$。"
+      ],
+      "kp_main": "高阶导数",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（三）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-02-4430",
+      "stem": "已知函数 $f(x)$ 在 $x=1$ 处可导，满足 $\\lim_{x\\to0}\\frac{f(e^{x^{2}})-3f(1+\\sin^{2}x)}{x^{2}}=2$，求 $f'(1)$。",
+      "options": [],
+      "answer": "$f'(1)=-1$",
+      "solution": [
+        "由极限存在且分母趋于 0，得 $\\lim_{x\\to0}f(e^{x^{2}})-3f(1+\\sin^{2}x)=0$，即 $f(1)=0$。拆项：原式 $=\\lim\\frac{f(e^{x^{2}})-f(1)}{e^{x^{2}}-1}\\cdot\\frac{e^{x^{2}}-1}{x^{2}}-3\\lim\\frac{f(1+\\sin^{2}x)-f(1)}{\\sin^{2}x}\\cdot\\frac{\\sin^{2}x}{x^{2}}=f'(1)-3f'(1)=-2f'(1)=2$，故 $f'(1)=-1$。"
+      ],
+      "kp_main": "导数定义",
+      "level": 3,
+      "type": "calc",
+      "source": "考研数学（二）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-02-4645",
+      "stem": "已知函数 $f(x)=(e^{x}+1)x^{2}$，则 $f^{(5)}(1)=$________",
+      "options": [],
+      "answer": "$31e$",
+      "solution": [
+        "由莱布尼茨公式 $f^{(5)}(x)=C_{5}^{0}(e^{x}+1)^{(5)}x^{2}+C_{5}^{1}(e^{x}+1)^{(4)}2x+C_{5}^{2}(e^{x}+1)^{(3)}2$，即得 $f^{(5)}(1)=31e$。"
+      ],
+      "kp_main": "高阶导数",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（二）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-02-4660",
+      "stem": "有一圆柱体底面半径与高随时间变化的速率分别为 $2\\,\\mathrm{cm/s}$，$-3\\,\\mathrm{cm/s}$，当底面半径为 $10\\,\\mathrm{cm}$，高为 $5\\,\\mathrm{cm}$ 时，圆柱体的体积与侧面积随时间变化的速率分别为（ ）",
+      "options": [
+        "$125\\pi\\,\\mathrm{cm^{3}/s},40\\pi\\,\\mathrm{cm^{2}/s}$",
+        "$125\\pi\\,\\mathrm{cm^{3}/s},-40\\pi\\,\\mathrm{cm^{2}/s}$",
+        "$-100\\pi\\,\\mathrm{cm^{3}/s},40\\pi\\,\\mathrm{cm^{2}/s}$",
+        "$-100\\pi\\,\\mathrm{cm^{3}/s},-40\\pi\\,\\mathrm{cm^{2}/s}$"
+      ],
+      "answer": "D",
+      "solution": [
+        "$\\frac{\\mathrm{d}r}{\\mathrm{d}t}=2$，$\\frac{\\mathrm{d}h}{\\mathrm{d}t}=-3$，$V=\\pi r^{2}h$，$S=2\\pi rh$。$\\frac{\\mathrm{d}V}{\\mathrm{d}t}=2\\pi rh\\frac{\\mathrm{d}r}{\\mathrm{d}t}+\\pi r^{2}\\frac{\\mathrm{d}h}{\\mathrm{d}t}$，$\\frac{\\mathrm{d}S}{\\mathrm{d}t}=2\\pi h\\frac{\\mathrm{d}r}{\\mathrm{d}t}+2\\pi r\\frac{\\mathrm{d}h}{\\mathrm{d}t}$；代入 $r=10,h=5$ 得 $\\frac{\\mathrm{d}V}{\\mathrm{d}t}=-100\\pi$，$\\frac{\\mathrm{d}S}{\\mathrm{d}t}=-40\\pi$，选 D。"
+      ],
+      "kp_main": "相关变化率",
+      "level": 2,
+      "type": "single",
+      "source": "考研数学（二）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-02-4706",
+      "stem": "设函数 $y=f(x)$ 由 $\\begin{cases}x=2t+|t|\\\\ y=|t|\\sin t\\end{cases}$ 确定，则（ ）",
+      "options": [
+        "$f(x)$ 连续，$f'(0)$ 不存在",
+        "$f'(0)$ 不存在，$f(x)$ 在 $x=0$ 处不连续",
+        "$f'(x)$ 连续，$f''(0)$ 不存在",
+        "$f'(0)$ 存在，$f'(x)$ 在 $x=0$ 处不连续"
+      ],
+      "answer": "C",
+      "solution": [
+        "$t\\geq0$ 时 $x=3t,y=t\\sin t$，得 $y=\\frac{x}{3}\\sin\\frac{x}{3}$；$t<0$ 时 $x=t,y=-t\\sin t$，得 $y=-x\\sin x$。综上 $y=\\begin{cases}\\frac{x}{3}\\sin\\frac{x}{3},&x\\geq0\\\\ -x\\sin x,&x<0\\end{cases}$，求得 $y'(0)=0$，$y'$ 在 $x=0$ 连续；但 $y''_{+}(0)=\\frac29$，$y''_{-}(0)=-2$，$f''(0)$ 不存在，选 C。"
+      ],
+      "kp_main": "参数方程求导",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-02-5717",
+      "stem": "已知函数 $y=y(x)$ 由方程 $x^{2}+xy+y^{3}=3$ 确定，则 $y''(1)=$________.",
+      "options": [],
+      "answer": "$-\\frac{31}{32}$",
+      "solution": [
+        "由方程得 $y(1)=1$。两端对 $x$ 求导：$2x+y+xy'+3y^{2}y'=0$，代入 $y(1)=1$ 得 $y'(1)=-\\frac34$。再求导：$2+2y'+xy''+6y(y')^{2}+3y^{2}y''=0$，代入 $y(1)=1$，$y'(1)=-\\frac34$ 得 $y''(1)=-\\frac{31}{32}$。"
+      ],
+      "kp_main": "隐函数高阶导数",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（二）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-02-6102",
+      "stem": "若 $y=\\cos e^{-\\sqrt{x}}$，则 $\\frac{\\mathrm{d}y}{\\mathrm{d}x}\\Big|_{x=1}=$________",
+      "options": [],
+      "answer": "$\\frac{\\sin e^{-1}}{2e}$",
+      "solution": [
+        "$y'=-\\sin(e^{-\\sqrt{x}})\\cdot e^{-\\sqrt{x}}\\cdot\\left(-\\frac{1}{2\\sqrt{x}}\\right)=\\frac{e^{-\\sqrt{x}}\\sin e^{-\\sqrt{x}}}{2\\sqrt{x}}$，代入 $x=1$ 得 $y'\\Big|_{x=1}=\\frac{e^{-1}\\sin e^{-1}}{2}=\\frac{\\sin e^{-1}}{2e}$。"
+      ],
+      "kp_main": "复合函数求导",
+      "level": 1,
+      "type": "blank",
+      "source": "考研数学（三）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-02-7433",
+      "stem": "曲线 $3x^{3}=y^{5}+2y^{3}$ 在 $x=1$ 对应点处的法线斜率为________",
+      "options": [],
+      "answer": "$-\\frac{11}{9}$",
+      "solution": [
+        "两边对 $x$ 求导：$9x^{2}=5y^{4}y'+6y^{2}y'$。当 $x=1$ 时 $3=y^{5}+2y^{3}\\Rightarrow y=1$；代入得 $9=5y'+6y'$，$y'\\big|_{(1,1)}=\\frac{9}{11}$，故法线斜率为 $-\\frac{11}{9}$。"
+      ],
+      "kp_main": "隐函数求导",
+      "level": 2,
+      "type": "blank",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-02-8768",
+      "stem": "函数 $f(x)=\\begin{cases}\\frac{e^{x}-1}{x},&x\\neq0\\\\ 1,&x=0\\end{cases}$ 在 $x=0$ 处（ ）",
+      "options": [
+        "连续且取极大值",
+        "连续且取得极小值",
+        "可导且导数等于零",
+        "可导且导数不为零"
+      ],
+      "answer": "D",
+      "solution": [
+        "$\\lim_{x\\to0}\\frac{e^{x}-1}{x}=1=f(0)$，函数连续；又 $\\lim_{x\\to0}\\frac{\\frac{e^{x}-1}{x}-1}{x}=\\lim_{x\\to0}\\frac{e^{x}-1-x}{x^{2}}=\\frac12$，故可导且导数为 $\\frac12\\neq0$，选 D。"
+      ],
+      "kp_main": "可导与连续的关系",
+      "level": 2,
+      "type": "single",
+      "source": "考研数学（二）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-02-8769",
+      "stem": "函数 $f(x)=\\begin{cases}\\frac{e^{x}-1}{x},&x\\neq0\\\\ 1,&x=0\\end{cases}$ 在 $x=0$ 处（ ）",
+      "options": [
+        "连续且取极大值",
+        "连续且取得极小值",
+        "可导且导数等于零",
+        "可导且导数不为零"
+      ],
+      "answer": "D",
+      "solution": [
+        "$\\lim_{x\\to0}\\frac{e^{x}-1}{x}=1=f(0)$，函数连续；又 $\\lim_{x\\to0}\\frac{\\frac{e^{x}-1}{x}-1}{x}=\\lim_{x\\to0}\\frac{e^{x}-1-x}{x^{2}}=\\frac12$，故可导且导数为 $\\frac12\\neq0$，选 D。"
+      ],
+      "kp_main": "可导与连续的关系",
+      "level": 2,
+      "type": "single",
+      "source": "考研数学（三）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-1565",
+      "stem": "设函数 $f(x)=\\sec x$ 在 $x=0$ 处的 2 次泰勒多项式为 $1+ax+bx^{2}$，则（ ）",
+      "options": [
+        "$a=1,b=-\\frac12$",
+        "$a=1,b=\\frac12$",
+        "$a=0,b=-\\frac12$",
+        "$a=0,b=\\frac12$"
+      ],
+      "answer": "D",
+      "solution": [
+        "由 $f(x)=f(0)+f'(0)x+\\frac{f''(0)}{2!}x^{2}+o(x^{2})$，$\\sec0=1$，$f'(0)=0$，$f''(0)=1$，故 $\\sec x=1+\\frac12 x^{2}+o(x^{2})$，即 $a=0,b=\\frac12$，选 D。"
+      ],
+      "kp_main": "泰勒多项式",
+      "level": 2,
+      "type": "single",
+      "source": "考研数学（二）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-2272",
+      "stem": "设 $t>0$，平面有界区域 $D$ 由曲线 $y=x\\,e^{-2x}$ 与直线 $x=t$，$x=2t$ 及 $x$ 轴围成，$D$ 的面积为 $S(t)$，求 $S(t)$ 的最大值。",
+      "options": [],
+      "answer": "最大值 $S(\\ln2)=\\frac{1}{16}\\ln2+\\frac{3}{64}$",
+      "solution": [
+        "$S(t)=\\int_{t}^{2t}x e^{-2x}\\,\\mathrm{d}x$，$S'(t)=4t e^{-4t}-t e^{-2t}=t e^{-4t}(4-e^{2t})$；令 $S'(t)=0\\Rightarrow t=\\ln2$。当 $0<t<\\ln2$ 时 $S'(t)>0$，当 $t>\\ln2$ 时 $S'(t)<0$，故 $t=\\ln2$ 时取最大值，$S(\\ln2)=\\int_{\\ln2}^{\\ln4}x e^{-2x}\\,\\mathrm{d}x=-\\frac12\\left(xe^{-2x}+\\frac12 e^{-2x}\\right)\\Big|_{\\ln2}^{\\ln4}=\\frac{1}{16}\\ln2+\\frac{3}{64}$。"
+      ],
+      "kp_main": "面积最值",
+      "level": 4,
+      "type": "calc",
+      "source": "考研数学（三）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-2592",
+      "stem": "$\\lim_{x\\to\\infty}x^{2}\\left(2-x\\sin\\frac1x-\\cos\\frac1x\\right)=$________",
+      "options": [],
+      "answer": "$\\frac23$",
+      "solution": [
+        "令 $u=1/x$，$\\sin u=u-\\frac{u^{3}}{6}+o(u^{3})$，$\\cos u=1-\\frac{u^{2}}{2}+o(u^{2})$。$x\\sin\\frac1x=1-\\frac{1}{6x^{2}}+o(\\frac1{x^{2}})$，$\\cos\\frac1x=1-\\frac{1}{2x^{2}}+o(\\frac1{x^{2}})$，故 $2-x\\sin\\frac1x-\\cos\\frac1x=\\frac{1}{6x^{2}}+\\frac{1}{2x^{2}}+o(\\frac1{x^{2}})=\\frac{2}{3x^{2}}+o(\\frac1{x^{2}})$，乘 $x^{2}$ 得极限 $\\frac23$。"
+      ],
+      "kp_main": "泰勒公式",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（三）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-3547",
+      "stem": "设函数 $f(x)=(x^{2}+a)e^{x}$，若 $f(x)$ 没有极值点，但曲线 $y=f(x)$ 有拐点，则 $a$ 的取值范围是（ ）",
+      "options": [
+        "$[0,1)$",
+        "$[1,+\\infty)$",
+        "$[1,2)$",
+        "$[2,+\\infty)$"
+      ],
+      "answer": "C",
+      "solution": [
+        "$f'(x)=(x^{2}+a+2x)e^{x}$，$f''(x)=(x^{2}+4x+a+2)e^{x}$。$f$ 无极值点 $\\Rightarrow 4-4a\\leq0$，即 $a\\geq1$；$f$ 有拐点 $\\Rightarrow 16-4(a+2)>0$，即 $a<2$。综上 $a\\in[1,2)$，选 C。"
+      ],
+      "kp_main": "极值",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-4759",
+      "stem": "设 $f(x)$ 在 $(-\\infty,+\\infty)$ 有二阶连续导数，证明 $f''(x)\\geq0$ 的充要条件为对于不同实数 $a,b$，$f\\left(\\frac{a+b}{2}\\right)\\leq\\frac{1}{b-a}\\int_{a}^{b}f(x)\\,\\mathrm{d}x$。",
+      "options": [],
+      "answer": "证明：$f''(x)\\geq0$（曲线为凹）当且仅当中点函数值不超过区间上的平均函数值",
+      "solution": [
+        "必要性：将 $f(x)$ 在中点 $x=\\frac{a+b}{2}$ 处用泰勒公式展开，$f(x)=f(\\frac{a+b}{2})+f'(\\frac{a+b}{2})(x-\\frac{a+b}{2})+\\frac{f''(\\xi)}{2}(x-\\frac{a+b}{2})^{2}$。若 $f''(x)\\geq0$，积分得 $\\int_{a}^{b}f(x)\\,\\mathrm{d}x\\geq(b-a)f(\\frac{a+b}{2})$，一次项积分为零，即得不等式。充分性：任取 $x_{0}$，在邻域 $(x_{0}-\\delta,x_{0}+\\delta)$ 上令 $a=x_{0}-\\delta,b=x_{0}+\\delta$，由条件 $\\int_{x_{0}-\\delta}^{x_{0}+\\delta}f(x)\\,\\mathrm{d}x-2\\delta f(x_{0})\\geq0$；令 $\\delta\\to0$，由二阶导数定义与局部保号性得 $\\frac13 f''(x_{0})\\geq0$，即 $f''(x_{0})\\geq0$。由 $x_{0}$ 任意性，$f''(x)\\geq0$，证毕。"
+      ],
+      "kp_main": "泰勒公式证不等式",
+      "level": 5,
+      "type": "proof",
+      "source": "考研数学（二）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-4860",
+      "stem": "设函数 $f(x)=ax-b\\ln x\\ (a>0)$，有 2 个零点，则 $\\frac{b}{a}$ 的取值范围为（ ）",
+      "options": [
+        "$(e,+\\infty)$",
+        "$(0,e)$",
+        "$(0,\\frac1e)$",
+        "$(\\frac1e,+\\infty)$"
+      ],
+      "answer": "A",
+      "solution": [
+        "若 $b<0$ 不满足条件；若 $b>0$，令 $f'(x)=a-\\frac{b}{x}=0$ 得 $x=\\frac{b}{a}$，在 $(0,\\frac{b}{a})$ 上 $f'<0$，在 $(\\frac{b}{a},+\\infty)$ 上 $f'>0$，两端极限均为 $+\\infty$。要有两个零点，须极小值 $f(\\frac{b}{a})=b(1-\\ln\\frac{b}{a})<0$，即 $\\ln\\frac{b}{a}>1$，$\\frac{b}{a}>e$，选 A。"
+      ],
+      "kp_main": "根的个数",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（二）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-4861",
+      "stem": "设函数 $f(x)=ax-b\\ln x\\ (a>0)$，有 2 个零点，则 $\\frac{b}{a}$ 的取值范围为（ ）",
+      "options": [
+        "$(e,+\\infty)$",
+        "$(0,e)$",
+        "$(0,\\frac1e)$",
+        "$(\\frac1e,+\\infty)$"
+      ],
+      "answer": "A",
+      "solution": [
+        "若 $b<0$ 不满足条件，舍去；若 $b>0$，令 $f'(x)=a-\\frac{b}{x}=0$ 得 $x=\\frac{b}{a}$，在 $(0,\\frac{b}{a})$ 上 $f'<0$，在 $(\\frac{b}{a},+\\infty)$ 上 $f'>0$，两端极限均为 $+\\infty$。要有两个零点，须极小值 $f(\\frac{b}{a})=b(1-\\ln\\frac{b}{a})<0$，即 $\\ln\\frac{b}{a}>1$，$\\frac{b}{a}>e$，选 A。"
+      ],
+      "kp_main": "根的个数",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（三）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-6299",
+      "stem": "曲线 $y^{2}=x$ 在 $(0,0)$ 处的曲率圆方程为________",
+      "options": [],
+      "answer": "$(x-\\frac12)^{2}+y^{2}=\\frac14$（或 $x^{2}-x+y^{2}=0$）",
+      "solution": [
+        "曲线参数方程为 $\\begin{cases}x=y^{2}\\\\ y=y\\end{cases}$，由曲率公式得 $(0,0)$ 处曲率 $K=2$，曲率半径 $R=\\frac12$；曲线在 $(0,0)$ 处切线为 $y$ 轴，曲率中心为 $(\\frac12,0)$，故曲率圆方程为 $(x-\\frac12)^{2}+y^{2}=\\frac14$，即 $x^{2}-x+y^{2}=0$。"
+      ],
+      "kp_main": "曲率",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（二）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-6635",
+      "stem": "$y=x\\ln\\left(e+\\frac{1}{x-1}\\right)$ 的斜渐近线方程是（ ）",
+      "options": [
+        "$y=x+e$",
+        "$y=x+\\frac1e$",
+        "$y=x$",
+        "$y=x-\\frac1e$"
+      ],
+      "answer": "B",
+      "solution": [
+        "$k=\\lim_{x\\to\\infty}\\frac{y}{x}=\\lim_{x\\to\\infty}\\ln\\left(e+\\frac{1}{x-1}\\right)=1$；$b=\\lim_{x\\to\\infty}[y-kx]=\\lim_{x\\to\\infty}x\\left[\\ln\\left(e+\\frac{1}{x-1}\\right)-\\ln e\\right]=\\lim_{x\\to\\infty}x\\ln\\left[1+\\frac{1}{e(x-1)}\\right]=\\frac1e$。故斜渐近线为 $y=x+\\frac1e$，选 B。"
+      ],
+      "kp_main": "渐近线",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-6716",
+      "stem": "某产品的价格函数 $p=\\begin{cases}25-0.25Q,&Q\\leq20\\\\ 35-0.75Q,&Q>20\\end{cases}$（$p$ 为单价，单位：万元；$Q$ 为产量，单位：件），总成本函数为 $C=150+5Q+0.25Q^{2}$（万元），则经营该产品可获得的最大利润为________（万元）。",
+      "options": [],
+      "answer": "$50$",
+      "solution": [
+        "利润 $L=PQ-C$，分段整理得 $L=\\begin{cases}-0.5(Q-20)^{2}+50,&Q\\leq20\\\\ -(Q-15)^{2}+75,&Q>20\\end{cases}$。两段分别在 $Q=20$ 与 $Q=15$ 处取峰值，比较得 $Q=20$ 时 $L=50$ 为最大利润。"
+      ],
+      "kp_main": "最值",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（三）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-8833",
+      "stem": "设函数 $f(x)$ 具有 2 阶导数，且 $f'(0)=f'(1)$，$|f''(x)|\\leq1$。证明：1）当 $x\\in(0,1)$ 时，$|f(x)-f(0)(1-x)-f(1)x|\\leq\\frac{x(1-x)}{2}$；2）$\\left|\\int_{0}^{1}f(x)\\,\\mathrm{d}x-\\frac{f(0)+f(1)}{2}\\right|\\leq\\frac{1}{12}$。",
+      "options": [],
+      "answer": "证明题（见解析）",
+      "solution": [
+        "由泰勒公式：$f(x)=f(0)+f'(0)x+\\frac{f''(\\xi_{1})}{2}x^{2}$ ①；$f(x)=f(1)+f'(1)(x-1)+\\frac{f''(\\xi_{2})}{2}(x-1)^{2}$ ②。①$\\cdot(1-x)+$②$\\cdot x$，结合 $f'(0)=f'(1)$ 消去一阶项，得 $|f(x)-f(0)(1-x)-f(1)x|\\leq\\frac12 x^{2}(1-x)+\\frac12 x(1-x)^{2}=\\frac12 x(1-x)$。(2) 将(1)在 $[0,1]$ 上积分，$\\left|\\int_{0}^{1}f(x)\\,\\mathrm{d}x-\\frac{f(0)+f(1)}{2}\\right|\\leq\\int_{0}^{1}\\frac{x(1-x)}{2}\\,\\mathrm{d}x=\\frac{1}{12}$。"
+      ],
+      "kp_main": "中值定理的证明题",
+      "level": 5,
+      "type": "proof",
+      "source": "考研数学（三）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-9194",
+      "stem": "设函数 $f(x)$ 在 $x=x_{0}$ 处有 2 阶导数，则（ ）",
+      "options": [
+        "当 $f(x)$ 在 $x_{0}$ 的某邻域内单调增加时，$f'(x_{0})>0$",
+        "当 $f'(x_{0})>0$ 时，$f(x)$ 在 $x_{0}$ 的某邻域内单调增加",
+        "当 $f(x)$ 在 $x_{0}$ 的某邻域内是凹函数时，$f''(x_{0})>0$",
+        "当 $f''(x_{0})>0$ 时，$f(x)$ 在 $x_{0}$ 的某邻域内是凹函数"
+      ],
+      "answer": "B",
+      "solution": [
+        "$f''(x_{0})=\\lim_{x\\to x_{0}}\\frac{f'(x)-f'(x_{0})}{x-x_{0}}$ 存在，从而 $\\lim_{x\\to x_{0}}f'(x)=f'(x_{0})$。当 $f'(x_{0})>0$ 时，由极限的局部保号性，存在 $\\delta>0$，当 $x\\in U(x_{0},\\delta)$ 时 $f'(x)>0$，即 $f(x)$ 在该邻域内单调增加，选 B。A、C 中导数或二阶导数在一点为零也可满足条件；D 中一点二阶导为正不能保证邻域内凹。"
+      ],
+      "kp_main": "单调性判定",
+      "level": 2,
+      "type": "single",
+      "source": "考研数学（二）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-9225",
+      "stem": "已知 $f(x)=\\frac{x|x|}{1+x}$，求曲线 $y=f(x)$ 的凹凸性及渐近线。",
+      "options": [],
+      "answer": "凹区间 $(-\\infty,-1),(0,+\\infty)$；凸区间 $(-1,0)$；铅直渐近线 $x=-1$；斜渐近线 $y=x-1$，$y=-x+1$",
+      "solution": [
+        "$x=-1$ 为间断点。$x>0$ 时 $f(x)=\\frac{x^{2}}{1+x}$，$f''(x)=\\frac{2}{(1+x)^{3}}>0$，在 $(0,+\\infty)$ 凹；$x<0$ 且 $x\\neq-1$ 时 $f(x)=-\\frac{x^{2}}{1+x}$，$f''(x)=-\\frac{2}{(1+x)^{3}}$，$x<-1$ 时凹，$-1<x<0$ 时凸。$\\lim_{x\\to-1}f(x)=\\infty$ 得铅直渐近线 $x=-1$；$x\\to+\\infty$ 时 $k=1,b=-1$，得 $y=x-1$；$x\\to-\\infty$ 时 $k=-1,b=1$，得 $y=-x+1$；无水平渐近线。"
+      ],
+      "kp_main": "凹凸性与拐点",
+      "level": 3,
+      "type": "calc",
+      "source": "考研数学（二）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-9280",
+      "stem": "设函数 $f(x)$ 在 $[-a,a]$ 上具有 2 阶连续导数。证明：（I）若 $f(0)=0$，则存在 $\\xi\\in(-a,a)$，使得 $f''(\\xi)=\\frac{1}{a^{2}}[f(a)+f(-a)]$；（II）若 $f(x)$ 在 $(-a,a)$ 内取得极值，则存在 $\\eta\\in(-a,a)$，使得 $|f''(\\eta)|\\geq\\frac{1}{2a^{2}}|f(a)-f(-a)|$。",
+      "options": [],
+      "answer": "证明题（见解析）",
+      "solution": [
+        "（I）泰勒展开 $f(a)=f'(0)a+\\frac{f''(\\eta_{1})}{2!}a^{2}$，$f(-a)=f'(0)(-a)+\\frac{f''(\\eta_{2})}{2!}a^{2}$，相加得 $f(a)+f(-a)=\\frac{a^{2}}{2}[f''(\\eta_{1})+f''(\\eta_{2})]$；由 $f''$ 连续及介值定理，存在 $\\xi\\in[\\eta_{2},\\eta_{1}]\\subset(-a,a)$，使 $\\frac{f''(\\eta_{1})+f''(\\eta_{2})}{2}=f''(\\xi)$，即得证。（II）设在 $x_0\\in(-a,a)$ 取极值，则 $f'(x_0)=0$；在 $x_0$ 处泰勒展开并分别代入 $x=\\pm a$，两式相减，由 $|f''|$ 连续取最大值 $M=\\max\\{|f''(\\eta_{1})|,|f''(\\eta_{2})|\\}$，得 $|f(a)-f(-a)|\\leq M(a^{2}+x_0^{2})\\leq2Ma^{2}$，故 $M\\geq\\frac{1}{2a^{2}}|f(a)-f(-a)|$，即存在 $\\eta=\\eta_{1}$ 或 $\\eta_{2}$ 满足结论。"
+      ],
+      "kp_main": "中值定理的证明题",
+      "level": 5,
+      "type": "proof",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-9281",
+      "stem": "设函数 $f(x)$ 在 $[-a,a]$ 上具有 2 阶连续导数。证明：（I）若 $f(0)=0$，则存在 $\\xi\\in(-a,a)$，使得 $f''(\\xi)=\\frac{1}{a^{2}}[f(a)+f(-a)]$；（II）若 $f(x)$ 在 $(-a,a)$ 内取得极值，则存在 $\\eta\\in(-a,a)$，使得 $|f''(\\eta)|\\geq\\frac{1}{2a^{2}}|f(a)-f(-a)|$。",
+      "options": [],
+      "answer": "证明题（见解析）",
+      "solution": [
+        "（I）泰勒展开 $f(a)=f'(0)a+\\frac{f''(\\eta_{1})}{2!}a^{2}$，$f(-a)=f'(0)(-a)+\\frac{f''(\\eta_{2})}{2!}a^{2}$，相加得 $f(a)+f(-a)=\\frac{a^{2}}{2}[f''(\\eta_{1})+f''(\\eta_{2})]$；由 $f''$ 连续及介值定理，存在 $\\xi\\in[\\eta_{2},\\eta_{1}]\\subset(-a,a)$，使 $\\frac{f''(\\eta_{1})+f''(\\eta_{2})}{2}=f''(\\xi)$，即得证。（II）设在 $x_0\\in(-a,a)$ 取极值，则 $f'(x_0)=0$；在 $x_0$ 处泰勒展开并分别代入 $x=\\pm a$，两式相减，由 $|f''|$ 连续取最大值 $M=\\max\\{|f''(\\eta_{1})|,|f''(\\eta_{2})|\\}$，得 $|f(a)-f(-a)|\\leq M(a^{2}+x_0^{2})\\leq2Ma^{2}$，故 $M\\geq\\frac{1}{2a^{2}}|f(a)-f(-a)|$，即存在 $\\eta=\\eta_{1}$ 或 $\\eta_{2}$ 满足结论。"
+      ],
+      "kp_main": "中值定理的证明题",
+      "level": 5,
+      "type": "proof",
+      "source": "考研数学（三）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-03-9315",
+      "stem": "设函数 $f(x)$ 具有 2 阶导数，且 $f'(0)=f'(1)$，$|f''(x)|\\leq1$，证明：1）当 $x\\in(0,1)$ 时，$|f(x)-f(0)(1-x)-f(1)x|\\leq\\frac{x(1-x)}{2}$；2）$\\left|\\int_{0}^{1}f(x)\\,\\mathrm{d}x-\\frac{f(0)+f(1)}{2}\\right|\\leq\\frac{1}{12}$。",
+      "options": [],
+      "answer": "证明题（见解析）",
+      "solution": [
+        "令 $g(x)=f(0)(1-x)+f(1)x$。(1) 分别令 $F(x)=f(x)-g(x)-\\frac{x(1-x)}{2}$ 与 $F(x)=f(x)-g(x)+\\frac{x(1-x)}{2}$，$F(0)=F(1)=0$；由 $F''(x)=f''(x)+1\\geq0$（凹）与 $F''(x)=f''(x)-1\\leq0$（凸），$|f(x)-f(0)(1-x)-f(1)x|\\leq\\frac{x(1-x)}{2}$。(2) 将(1) 的不等式在 $[0,1]$ 上积分，即得 $\\left|\\int_{0}^{1}f(x)\\,\\mathrm{d}x-\\frac{f(0)+f(1)}{2}\\right|\\leq\\frac{1}{12}$。"
+      ],
+      "kp_main": "拉格朗日中值定理",
+      "level": 5,
+      "type": "proof",
+      "source": "考研数学（二）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-04-2617",
+      "stem": "$\\int_{0}^{2}\\frac{2x-4}{x^{2}+2x+4}\\,\\mathrm{d}x=$________.",
+      "options": [],
+      "answer": "$\\ln3-\\frac{\\sqrt3\\pi}{3}$",
+      "solution": [
+        "原式 $=\\int_{0}^{2}\\frac{2x+2}{x^{2}+2x+4}\\,\\mathrm{d}x-6\\int_{0}^{2}\\frac{1}{(x+1)^{2}+(\\sqrt3)^{2}}\\,\\mathrm{d}x=\\ln(x^{2}+2x+4)\\Big|_{0}^{2}-\\frac{6}{\\sqrt3}\\arctan\\frac{x+1}{\\sqrt3}\\Big|_{0}^{2}=\\ln3-\\frac{\\sqrt3\\pi}{3}$。"
+      ],
+      "kp_main": "有理函数积分",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（三）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-04-4817",
+      "stem": "$\\int_{0}^{1}\\frac{2x+3}{x^{2}-x+1}\\,\\mathrm{d}x=$________.",
+      "options": [],
+      "answer": "$\\frac{8\\sqrt3}{9}\\pi$",
+      "solution": [
+        "原式 $=\\int_{0}^{1}\\frac{2x-1}{x^{2}-x+1}\\,\\mathrm{d}x+\\int_{0}^{1}\\frac{4}{x^{2}-x+1}\\,\\mathrm{d}x=\\int_{0}^{1}\\frac{1}{x^{2}-x+1}\\,\\mathrm{d}(x^{2}-x+1)+4\\int_{0}^{1}\\frac{1}{(x-\\frac12)^{2}+\\frac34}\\,\\mathrm{d}x=\\ln(x^{2}-x+1)\\Big|_{0}^{1}+\\frac{8}{\\sqrt3}\\arctan\\frac{2x-1}{\\sqrt3}\\Big|_{0}^{1}=\\frac{8\\sqrt3}{9}\\pi$。"
+      ],
+      "kp_main": "有理函数积分",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（二）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-04-9858",
+      "stem": "函数 $f(x)=\\begin{cases}\\frac{1}{\\sqrt{1+x^{2}}},&x\\leq0\\\\ (x+1)\\cos x,&x>0\\end{cases}$ 的一个原函数为（ ）",
+      "options": [
+        "$F(x)=\\begin{cases}\\ln(\\sqrt{1+x^{2}}-x),&x\\leq0\\\\ (x+1)\\cos x-\\sin x,&x>0\\end{cases}$",
+        "$F(x)=\\begin{cases}\\ln(\\sqrt{1+x^{2}}-x)+1,&x\\leq0\\\\ (x+1)\\cos x-\\sin x,&x>0\\end{cases}$",
+        "$F(x)=\\begin{cases}\\ln(\\sqrt{1+x^{2}}-x),&x\\leq0\\\\ (x+1)\\sin x+\\cos x,&x>0\\end{cases}$",
+        "$F(x)=\\begin{cases}\\ln(\\sqrt{1+x^{2}}+x)+1,&x\\leq0\\\\ (x+1)\\sin x+\\cos x,&x>0\\end{cases}$"
+      ],
+      "answer": "D",
+      "solution": [
+        "$x\\leq0$ 时 $\\int f\\,\\mathrm{d}x=\\int\\frac{\\mathrm{d}x}{\\sqrt{1+x^{2}}}=\\ln(x+\\sqrt{1+x^{2}})+C_{1}$；$x>0$ 时 $\\int (x+1)\\cos x\\,\\mathrm{d}x=(x+1)\\sin x+\\cos x+C_{2}$。原函数在 $x=0$ 连续，$C_{1}=1+C_{2}$，取 $C_{2}=0,C_{1}=1$，对照选项得 $F(x)$ 为 (D)。"
+      ],
+      "kp_main": "原函数与不定积分",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-04-9859",
+      "stem": "函数 $f(x)=\\begin{cases}\\frac{1}{\\sqrt{1+x^{2}}},&x\\leq0\\\\ (x+1)\\cos x,&x>0\\end{cases}$ 的一个原函数为（ ）",
+      "options": [
+        "$F(x)=\\begin{cases}\\ln(\\sqrt{1+x^{2}}-x),&x\\leq0\\\\ (x+1)\\cos x-\\sin x,&x>0\\end{cases}$",
+        "$F(x)=\\begin{cases}\\ln(\\sqrt{1+x^{2}}-x)+1,&x\\leq0\\\\ (x+1)\\cos x-\\sin x,&x>0\\end{cases}$",
+        "$F(x)=\\begin{cases}\\ln(\\sqrt{1+x^{2}}-x),&x\\leq0\\\\ (x+1)\\sin x+\\cos x,&x>0\\end{cases}$",
+        "$F(x)=\\begin{cases}\\ln(\\sqrt{1+x^{2}}+x)+1,&x\\leq0\\\\ (x+1)\\sin x+\\cos x,&x>0\\end{cases}$"
+      ],
+      "answer": "D",
+      "solution": [
+        "$x\\leq0$ 时 $\\int f\\,\\mathrm{d}x=\\int\\frac{\\mathrm{d}x}{\\sqrt{1+x^{2}}}=\\ln(x+\\sqrt{1+x^{2}})+C_{1}$；$x>0$ 时 $\\int (x+1)\\cos x\\,\\mathrm{d}x=(x+1)\\sin x+\\cos x+C_{2}$。原函数在 $x=0$ 连续，$C_{1}=1+C_{2}$，取 $C_{2}=0,C_{1}=1$，对照选项得 $F(x)$ 为 (D)。"
+      ],
+      "kp_main": "原函数与不定积分",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（三）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-1822",
+      "stem": "已知 $I_{1}=\\int_{0}^{1}\\frac{x}{2(1+\\cos x)}\\,\\mathrm{d}x$，$I_{2}=\\int_{0}^{1}\\frac{\\ln(1+x)}{1+\\cos x}\\,\\mathrm{d}x$，$I_{3}=\\int_{0}^{1}\\frac{2x}{1+\\sin x}\\,\\mathrm{d}x$，则（ ）",
+      "options": [
+        "$I_{1}<I_{2}<I_{3}$",
+        "$I_{2}<I_{1}<I_{3}$",
+        "$I_{1}<I_{3}<I_{2}$",
+        "$I_{3}<I_{2}<I_{1}$"
+      ],
+      "answer": "A",
+      "solution": [
+        "令 $f(x)=\\frac{x}{2}-\\ln(1+x)$，$x\\in(0,1)$，$f(0)=0$，$f'(x)=\\frac12-\\frac{1}{1+x}=\\frac{x-1}{2(1+x)}<0$，故 $f(x)<0$，即 $\\frac{x}{2}<\\ln(1+x)$，得 $I_{1}<I_{2}$。又 $\\ln(1+x)<x$，$\\frac{1+\\sin x}{2}<1+\\cos x$，$x\\in(0,1)$，故 $\\frac{\\ln(1+x)}{1+\\cos x}<\\frac{x}{\\frac{1+\\sin x}{2}}$，得 $I_{3}>I_{2}$。综上 $I_{1}<I_{2}<I_{3}$，选 A。"
+      ],
+      "kp_main": "定积分估值",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（二）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-1823",
+      "stem": "已知 $I_{1}=\\int_{0}^{1}\\frac{x}{2(1+\\cos x)}\\,\\mathrm{d}x$，$I_{2}=\\int_{0}^{1}\\frac{\\ln(1+x)}{1+\\cos x}\\,\\mathrm{d}x$，$I_{3}=\\int_{0}^{1}\\frac{2x}{1+\\sin x}\\,\\mathrm{d}x$，则（ ）",
+      "options": [
+        "$I_{1}<I_{2}<I_{3}$",
+        "$I_{2}<I_{1}<I_{3}$",
+        "$I_{1}<I_{3}<I_{2}$",
+        "$I_{3}<I_{2}<I_{1}$"
+      ],
+      "answer": "A",
+      "solution": [
+        "令 $f(x)=\\frac{x}{2}-\\ln(1+x)$，$x\\in(0,1)$，$f(0)=0$，$f'(x)=\\frac{x-1}{2(1+x)}<0$，故 $\\frac{x}{2}<\\ln(1+x)$，得 $I_{1}<I_{2}$。又 $\\ln(1+x)<x$，$\\frac{1+\\sin x}{2}<1+\\cos x$，故 $\\frac{\\ln(1+x)}{1+\\cos x}<\\frac{x}{\\frac{1+\\sin x}{2}}$，得 $I_{3}>I_{2}$。综上 $I_{1}<I_{2}<I_{3}$，选 A。"
+      ],
+      "kp_main": "定积分估值",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（三）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-2863",
+      "stem": "$\\int_{-\\infty}^{+\\infty}|x|3^{-x^{2}}\\,\\mathrm{d}x=$________",
+      "options": [],
+      "answer": "$\\frac{1}{\\ln3}$",
+      "solution": [
+        "被积函数为偶函数，$=2\\int_{0}^{+\\infty}x\\cdot3^{-x^{2}}\\,\\mathrm{d}x=-\\int_{0}^{+\\infty}3^{-x^{2}}\\,\\mathrm{d}(-x^{2})=-\\frac{1}{\\ln3}3^{-x^{2}}\\Big|_{0}^{+\\infty}=\\frac{1}{\\ln3}$。"
+      ],
+      "kp_main": "反常积分",
+      "level": 2,
+      "type": "blank",
+      "source": "考研数学（二）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-3124",
+      "stem": "设 $I=\\int_{a}^{a+k\\pi}|\\sin x|\\,\\mathrm{d}x$，$k$ 为整数，则 $I$ 的值（ ）",
+      "options": [
+        "只与 $a$ 有关",
+        "只与 $k$ 有关",
+        "与 $a,k$ 均有关",
+        "与 $a,k$ 均无关"
+      ],
+      "answer": "B",
+      "solution": [
+        "$I=\\int_{0}^{k\\pi}|\\sin x|\\,\\mathrm{d}x=k\\int_{0}^{\\pi}\\sin x\\,\\mathrm{d}x=2k$，只与整数 $k$ 有关，选 B。"
+      ],
+      "kp_main": "周期函数的定积分",
+      "level": 2,
+      "type": "single",
+      "source": "考研数学（三）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-3576",
+      "stem": "某物体以速度 $v(t)=t+k\\sin\\pi t$ 做直线运动，若它是从 $t=0$ 到 $t=3$ 的时间段内平均速度为 $\\frac52$，则 $k=$________",
+      "options": [],
+      "answer": "$\\frac{3\\pi}{2}$",
+      "solution": [
+        "由函数平均值公式 $\\frac{\\int_{0}^{3}(t+k\\sin\\pi t)\\,\\mathrm{d}t}{3}=\\frac52$，解得 $k=\\frac{3\\pi}{2}$。"
+      ],
+      "kp_main": "定积分定义",
+      "level": 2,
+      "type": "blank",
+      "source": "考研数学（二）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-3651",
+      "stem": "设连续函数 $f(x)$ 满足 $f(x+2)-f(x)=x$，$\\int_{0}^{2}f(x)\\,\\mathrm{d}x=0$，则 $\\int_{1}^{3}f(x)\\,\\mathrm{d}x=$________",
+      "options": [],
+      "answer": "$\\frac12$",
+      "solution": [
+        "$\\int_{1}^{3}f(x)\\,\\mathrm{d}x=\\int_{1}^{2}f(x)\\,\\mathrm{d}x+\\int_{2}^{3}f(x)\\,\\mathrm{d}x$，后段令 $x=t+2$ 换元 $=\\int_{0}^{1}f(t+2)\\,\\mathrm{d}t=\\int_{0}^{1}[f(t)+t]\\,\\mathrm{d}t$。结合 $\\int_{0}^{2}f=0$，整理得原式 $=\\int_{0}^{1}x\\,\\mathrm{d}x=\\frac12$。"
+      ],
+      "kp_main": "定积分性质",
+      "level": 4,
+      "type": "blank",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-4135",
+      "stem": "设函数 $f(x)=\\int_{0}^{\\sin x}\\sin t^{3}\\,\\mathrm{d}t$，$g(x)=\\int_{0}^{x}f(t)\\,\\mathrm{d}t$，则（ ）",
+      "options": [
+        "$f(x)$ 是奇函数，$g(x)$ 是奇函数",
+        "$f(x)$ 是奇函数，$g(x)$ 是偶函数",
+        "$f(x)$ 是偶函数，$g(x)$ 是偶函数",
+        "$f(x)$ 是偶函数，$g(x)$ 是奇函数"
+      ],
+      "answer": "D",
+      "solution": [
+        "令 $h(x)=\\int_{0}^{x}\\sin t^{3}\\,\\mathrm{d}t$，$h(x)$ 是偶函数，所以 $f(x)=h(\\sin x)$ 为偶函数，从而 $g(x)$ 为奇函数，选 D。"
+      ],
+      "kp_main": "变限积分",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（二）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-6320",
+      "stem": "设函数 $f(x)$ 在区间 $[0,1]$ 上连续，则 $\\int_{0}^{1}f(x)\\,\\mathrm{d}x=$（ ）",
+      "options": [
+        "$\\lim_{n\\to\\infty}\\sum_{k=1}^{n}f\\left(\\frac{2k-1}{2n}\\right)\\frac{1}{2n}$",
+        "$\\lim_{n\\to\\infty}\\sum_{k=1}^{n}f\\left(\\frac{2k-1}{2n}\\right)\\frac1n$",
+        "$\\lim_{n\\to\\infty}\\sum_{k=1}^{2n}f\\left(\\frac{k-1}{2n}\\right)\\frac1n$",
+        "$\\lim_{n\\to\\infty}\\sum_{k=1}^{2n}f\\left(\\frac{k}{2n}\\right)\\frac2n$"
+      ],
+      "answer": "B",
+      "solution": [
+        "由定积分定义，将 $[0,1]$ $n$ 等分、取中点函数值作小矩形的高，$\\int_{0}^{1}f(x)\\,\\mathrm{d}x=\\lim_{n\\to\\infty}\\sum_{k=1}^{n}f\\left(\\frac{2k-1}{2n}\\right)\\frac1n$，选 B。"
+      ],
+      "kp_main": "定积分定义",
+      "level": 2,
+      "type": "single",
+      "source": "考研数学（二）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-6736",
+      "stem": "$\\int_{2}^{+\\infty}\\frac{5}{x^{4}+3x^{2}-4}\\,\\mathrm{d}x=$________",
+      "options": [],
+      "answer": "$\\frac12\\ln3-\\frac{\\pi}{8}$",
+      "solution": [
+        "$x^{4}+3x^{2}-4=(x^{2}-1)(x^{2}+4)$，部分分式 $\\frac{5}{(x^{2}-1)(x^{2}+4)}=\\frac{1}{x^{2}-1}-\\frac{1}{x^{2}+4}$。积分 $=\\left[\\frac12\\ln\\left|\\frac{x-1}{x+1}\\right|-\\frac12\\arctan\\frac{x}{2}\\right]_{2}^{+\\infty}=\\frac12(0-\\ln\\frac13)-\\frac12(\\frac{\\pi}{2}-\\frac{\\pi}{4})=\\frac12\\ln3-\\frac{\\pi}{8}$。"
+      ],
+      "kp_main": "反常积分",
+      "level": 4,
+      "type": "blank",
+      "source": "考研数学（三）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-8393",
+      "stem": "设非负函数 $f(x)$ 在 $[0,+\\infty)$ 上连续，给出以下三个命题：①若 $\\int_{0}^{+\\infty}f^{2}(x)\\,\\mathrm{d}x$ 收敛，则 $\\int_{0}^{+\\infty}f(x)\\,\\mathrm{d}x$ 收敛；②若存在 $p>1$，使得 $\\lim_{x\\to+\\infty}x^{p}f(x)$ 存在，则 $\\int_{0}^{+\\infty}f(x)\\,\\mathrm{d}x$ 收敛；③若 $\\int_{0}^{+\\infty}f(x)\\,\\mathrm{d}x$ 收敛，则存在 $p>1$，使得 $\\lim_{x\\to+\\infty}x^{p}f(x)$ 存在。其中真命题个数为（ ）",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": "B",
+      "solution": [
+        "①错误：$f(x)=\\frac{1}{x+1}$ 时 $\\int f^{2}$ 收敛，但 $\\int f=\\ln(1+x)\\Big|_{0}^{+\\infty}=+\\infty$ 发散；②正确：$p>1$ 时 $\\int_{0}^{+\\infty}\\frac{1}{x^{p}}\\,\\mathrm{d}x$ 收敛，由比较判别法知 $\\int f(x)\\,\\mathrm{d}x$ 收敛；③错误：$f(x)=\\frac{1}{(x+1)\\ln^{2}(x+1)}$，$p>1$ 时 $\\lim x^{p}f(x)=+\\infty$ 不存在。故选 B。"
+      ],
+      "kp_main": "反常积分的判敛",
+      "level": 4,
+      "type": "single",
+      "source": "考研数学（二）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-8829",
+      "stem": "设 $p$ 为常数，若反常积分 $\\int_{0}^{1}\\frac{\\ln x}{x^{p}(1-x)^{1-p}}\\,\\mathrm{d}x$ 收敛，则 $p$ 的取值范围是（ ）",
+      "options": [
+        "$(-1,1)$",
+        "$(-1,2)$",
+        "$(-\\infty,1)$",
+        "$(-\\infty,2)$"
+      ],
+      "answer": "A",
+      "solution": [
+        "当 $p=1$ 时，积分为 $\\int_{0}^{1}\\frac{\\ln x}{x}\\,\\mathrm{d}x$，发散，排除 B、D；当 $p=-1$ 时，被积函数在 $x\\to0^{+}$ 处与无界函数 $\\frac{(1-x)\\ln(1-x)}{x^{2}}$ 同阶，由无界函数反常积分审敛法知发散，排除 C。故选 A。"
+      ],
+      "kp_main": "反常积分的敛散性",
+      "level": 4,
+      "type": "single",
+      "source": "考研数学（二）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-8965",
+      "stem": "当 $x\\to0$ 时，$\\int_{0}^{x}\\frac{(1+t^{2})\\sin t^{2}}{1+\\cos^{2}t}\\,\\mathrm{d}t$ 与 $x^{k}$ 是同阶无穷小，则 $k=$________",
+      "options": [],
+      "answer": "$k=3$",
+      "solution": [
+        "当 $x\\to0$ 时被积函数 $\\frac{(1+t^{2})\\sin t^{2}}{1+\\cos^{2}t}\\sim \\frac{t^{2}}{2}$，故 $\\int_{0}^{x}\\cdots\\mathrm{d}t\\sim A x^{3}$，从而 $k=3$。"
+      ],
+      "kp_main": "变限积分",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（三）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-9137",
+      "stem": "$\\int_{\\sqrt5}^{5}\\frac{x}{\\sqrt{|x^{2}-9}|}\\,\\mathrm{d}x=$________",
+      "options": [],
+      "answer": "$6$",
+      "solution": [
+        "以 $x=3$ 为奇点分段：原式 $=\\int_{\\sqrt5}^{3}\\frac{x}{\\sqrt{9-x^{2}}}\\,\\mathrm{d}x+\\int_{3}^{5}\\frac{x}{\\sqrt{x^{2}-9}}\\,\\mathrm{d}x=-\\frac12\\int_{\\sqrt5}^{3}\\frac{1}{\\sqrt{9-x^{2}}}\\,\\mathrm{d}(9-x^{2})+\\frac12\\int_{3}^{5}\\frac{1}{\\sqrt{x^{2}-9}}\\,\\mathrm{d}(x^{2}-9)=2+4=6$。"
+      ],
+      "kp_main": "绝对值积分",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（三）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-9420",
+      "stem": "若函数 $f(\\alpha)=\\int_{2}^{+\\infty}\\frac{1}{x(\\ln x)^{\\alpha+1}}\\,\\mathrm{d}x$ 在 $\\alpha=\\alpha_{0}$ 处取得最小值，则 $\\alpha_{0}=$（ ）",
+      "options": [
+        "$-\\frac{1}{\\ln(\\ln2)}$",
+        "$-\\ln(\\ln2)$",
+        "$-\\frac{1}{\\ln2}$",
+        "$\\ln2$"
+      ],
+      "answer": "A",
+      "solution": [
+        "令 $u=\\ln x$，$f(\\alpha)=\\int_{\\ln2}^{+\\infty}u^{-(\\alpha+1)}\\,\\mathrm{d}u=\\frac{1}{\\alpha(\\ln2)^{\\alpha}}$。取对数 $\\ln f=-\\ln\\alpha-\\alpha\\ln(\\ln2)$，令 $f'/f=-\\frac1\\alpha-\\ln(\\ln2)=0$，得 $\\alpha_{0}=-\\frac{1}{\\ln(\\ln2)}$，选 A。"
+      ],
+      "kp_main": "反常积分",
+      "level": 4,
+      "type": "single",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-9442",
+      "stem": "求极限 $\\lim_{x\\to0}\\left(\\frac{1+\\int_{0}^{x}e^{t^{2}}\\,\\mathrm{d}t}{e^{x}-1}-\\frac{1}{\\sin x}\\right)$。",
+      "options": [],
+      "answer": "$\\frac12$",
+      "solution": [
+        "通分后原式 $=\\lim_{x\\to0}\\frac{\\sin x\\left(1+\\int_{0}^{x}e^{t^{2}}\\,\\mathrm{d}t\\right)-(e^{x}-1)}{(e^{x}-1)\\sin x}=\\lim_{x\\to0}\\frac{\\sin x\\left(1+\\int_{0}^{x}e^{t^{2}}\\,\\mathrm{d}t\\right)-(e^{x}-1)}{x^{2}}$。拆成 $\\lim\\frac{\\cos x-1}{2x}+\\lim\\frac{\\cos x\\int_{0}^{x}e^{t^{2}}\\,\\mathrm{d}t}{2x}+\\lim\\frac{\\sin x\\cdot e^{x^{2}}}{2x}+\\lim\\frac{1-e^{x}}{2x}=0+\\frac12+\\frac12-\\frac12=\\frac12$。"
+      ],
+      "kp_main": "变限积分",
+      "level": 3,
+      "type": "calc",
+      "source": "考研数学（二）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-9450",
+      "stem": "当 $x\\to0$，$\\int_{0}^{x^{2}}(e^{t^{3}}-1)\\,\\mathrm{d}t$ 是 $x^{7}$ 的（ ）",
+      "options": [
+        "低阶无穷小",
+        "等价无穷小",
+        "高阶无穷小",
+        "同阶但非等价无穷小"
+      ],
+      "answer": "C",
+      "solution": [
+        "$\\lim_{x\\to0}\\frac{\\int_{0}^{x^{2}}(e^{t^{3}}-1)\\,\\mathrm{d}t}{x^{7}}=\\lim_{x\\to0}\\frac{2x(e^{x^{6}}-1)}{7x^{6}}=\\lim_{x\\to0}\\frac{2x^{6}}{7x^{6}}=0$，故为高阶无穷小，选 C。"
+      ],
+      "kp_main": "变限积分",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（二）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-05-9451",
+      "stem": "当 $x\\to0$，$\\int_{0}^{x^{2}}(e^{t^{3}}-1)\\,\\mathrm{d}t$ 是 $x^{7}$ 的（ ）",
+      "options": [
+        "低阶无穷小",
+        "等价无穷小",
+        "高阶无穷小",
+        "同阶但非等价无穷小"
+      ],
+      "answer": "C",
+      "solution": [
+        "$\\lim_{x\\to0}\\frac{\\int_{0}^{x^{2}}(e^{t^{3}}-1)\\,\\mathrm{d}t}{x^{7}}=\\lim_{x\\to0}\\frac{2x(e^{x^{6}}-1)}{7x^{6}}=\\lim_{x\\to0}\\frac{2x^{6}}{7x^{6}}=0$，故为高阶无穷小，选 C。"
+      ],
+      "kp_main": "变限积分",
+      "level": 3,
+      "type": "single",
+      "source": "考研数学（三）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-06-3351",
+      "stem": "曲线 $y=\\int_{-\\sqrt3}^{x}\\sqrt{3-t^{2}}\\,\\mathrm{d}t$ 的弧长为________",
+      "options": [],
+      "answer": "$\\sqrt3+\\frac{4\\pi}{3}$",
+      "solution": [
+        "$y'=\\sqrt{3-x^{2}}$，由弧长公式 $l=\\int_{-\\sqrt3}^{\\sqrt3}\\sqrt{1+y'^{2}}\\,\\mathrm{d}x=\\int_{-\\sqrt3}^{\\sqrt3}\\sqrt{4-x^{2}}\\,\\mathrm{d}x$，令 $x=2\\sin t$，$=2\\int_{0}^{\\frac{\\pi}{3}}4\\cos^{2}t\\,\\mathrm{d}t=4\\int_{0}^{\\frac{\\pi}{3}}(1+\\cos2t)\\,\\mathrm{d}t=\\sqrt3+\\frac{4\\pi}{3}$。"
+      ],
+      "kp_main": "平面曲线弧长",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-06-3615",
+      "stem": "设函数 $f(x)$ 满足 $\\int\\frac{f(x)}{\\sqrt{x}}\\,\\mathrm{d}x=\\frac16 x^{2}-x+C$，$L$ 为曲线 $y=f(x)\\ (4\\leq x\\leq9)$，$L$ 的弧长为 $s$，$L$ 绕 $x$ 轴旋转一周所形成曲面的面积为 $A$，求 $s$ 和 $A$。",
+      "options": [],
+      "answer": "$s=\\frac{22}{3}$，$A=\\frac{425\\pi}{9}$",
+      "solution": [
+        "两端对 $x$ 求导得 $\\frac{f(x)}{\\sqrt{x}}=\\frac13 x-1$，故 $f(x)=\\frac13 x^{\\frac32}-\\sqrt{x}$，$f'(x)=\\frac12 x^{\\frac12}-\\frac12 x^{-\\frac12}$。$s=\\int_{4}^{9}\\sqrt{1+[f'(x)]^{2}}\\,\\mathrm{d}x=\\int_{4}^{9}\\left(\\frac12 x^{\\frac12}+\\frac12 x^{-\\frac12}\\right)\\mathrm{d}x=\\left(\\frac13 x^{\\frac32}+x^{\\frac12}\\right)\\Big|_{4}^{9}=\\frac{22}{3}$。$A=2\\pi\\int_{4}^{9}y\\sqrt{1+y'^{2}}\\,\\mathrm{d}x=\\frac{\\pi}{3}\\int_{4}^{9}(x-3)(x+1)\\,\\mathrm{d}x=\\frac{425\\pi}{9}$。"
+      ],
+      "kp_main": "平面曲线弧长",
+      "level": 4,
+      "type": "calc",
+      "source": "考研数学（二）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-06-6268",
+      "stem": "设 $t>0$，平面有界区域 D 由曲线 $y=\\sqrt{x}\\,e^{-x}$ 与直线 $x=t$，$x=2t$ 及 $x$ 轴旋转一周所成旋转体的体积为 $V(t)$，求 $V(t)$ 的最大值。",
+      "options": [],
+      "answer": "最大值 $V(\\ln2)=\\frac{\\pi}{16}\\left(\\ln2+\\frac34\\right)$",
+      "solution": [
+        "$V(t)=\\int_{t}^{2t}\\pi x e^{-2x}\\,\\mathrm{d}x=-\\frac{\\pi}{2}\\left[(2t+\\frac12)e^{-4t}-(t+\\frac12)e^{-2t}\\right]$；$V'(t)=-\\pi t e^{-2t}(1-4e^{-2t})$，令 $V'(t)=0\\Rightarrow t=\\ln2$；$t\\in(\\ln2-\\delta,\\ln2)$ 时 $V'(t)>0$，$t\\in(\\ln2,\\ln2+\\delta)$ 时 $V'(t)<0$，故 $t=\\ln2$ 为最大值点，$V(\\ln2)=\\frac{\\pi}{16}(\\ln2+\\frac34)$。"
+      ],
+      "kp_main": "旋转体体积",
+      "level": 4,
+      "type": "calc",
+      "source": "考研数学（二）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-06-8428",
+      "stem": "已知平面区域 $D=\\{(x,y)\\mid 0\\leq y\\leq\\frac{1}{x\\sqrt{1+x^{2}}},\\ x\\geq1\\}$。（I）求平面区域 $D$ 的面积；（II）求平面区域 $D$ 绕 $x$ 轴旋转一周所成旋转体的体积。",
+      "options": [],
+      "answer": "（I）$S_D=\\frac12\\ln\\frac{\\sqrt2+1}{\\sqrt2-1}$；（II）$V=\\pi\\left(1-\\frac{\\pi}{4}\\right)$",
+      "solution": [
+        "（I）$S_D=\\int_{1}^{+\\infty}\\frac{1}{x\\sqrt{1+x^{2}}}\\,\\mathrm{d}x$，令 $x=\\tan t$，$=\\int_{\\frac{\\pi}{4}}^{\\frac{\\pi}{2}}\\frac{\\sin t}{\\sin^{2}t}\\,\\mathrm{d}t=\\frac12\\ln\\left|\\frac{\\cos t-1}{\\cos t+1}\\right|\\Big|_{\\frac{\\pi}{4}}^{\\frac{\\pi}{2}}=\\frac12\\ln\\frac{\\sqrt2+1}{\\sqrt2-1}$。（II）$V=\\pi\\int_{1}^{+\\infty}y^{2}\\,\\mathrm{d}x=\\pi\\int_{1}^{+\\infty}\\frac{1}{x^{2}(1+x^{2})}\\,\\mathrm{d}x=\\pi\\int_{1}^{+\\infty}\\left(\\frac1{x^{2}}-\\frac{1}{1+x^{2}}\\right)\\mathrm{d}x=\\pi\\left(1-\\frac{\\pi}{4}\\right)$。"
+      ],
+      "kp_main": "平面图形面积",
+      "level": 4,
+      "type": "calc",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-06-8429",
+      "stem": "已知平面区域 $D=\\{(x,y)\\mid 0\\leq y\\leq\\frac{1}{x\\sqrt{1+x^{2}}},\\ x\\geq1\\}$。（I）求平面区域 $D$ 的面积；（II）求平面区域 $D$ 绕 $x$ 轴旋转一周所成旋转体的体积。",
+      "options": [],
+      "answer": "（I）$S_D=\\frac12\\ln\\frac{\\sqrt2+1}{\\sqrt2-1}$；（II）$V=\\pi\\left(1-\\frac{\\pi}{4}\\right)$",
+      "solution": [
+        "（I）$S_D=\\int_{1}^{+\\infty}\\frac{1}{x\\sqrt{1+x^{2}}}\\,\\mathrm{d}x$，令 $x=\\tan t$，$=\\int_{\\frac{\\pi}{4}}^{\\frac{\\pi}{2}}\\frac{\\sin t}{\\sin^{2}t}\\,\\mathrm{d}t=\\frac12\\ln\\left|\\frac{\\cos t-1}{\\cos t+1}\\right|\\Big|_{\\frac{\\pi}{4}}^{\\frac{\\pi}{2}}=\\frac12\\ln\\frac{\\sqrt2+1}{\\sqrt2-1}$。（II）$V=\\pi\\int_{1}^{+\\infty}y^{2}\\,\\mathrm{d}x=\\pi\\int_{1}^{+\\infty}\\frac{1}{x^{2}(1+x^{2})}\\,\\mathrm{d}x=\\pi\\int_{1}^{+\\infty}\\left(\\frac1{x^{2}}-\\frac{1}{1+x^{2}}\\right)\\mathrm{d}x=\\pi\\left(1-\\frac{\\pi}{4}\\right)$。"
+      ],
+      "kp_main": "平面图形面积",
+      "level": 4,
+      "type": "calc",
+      "source": "考研数学（三）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-06-8732",
+      "stem": "已知曲线 $L$ 的极坐标方程为 $r=\\sin 3\\theta\\ (0\\leq\\theta\\leq\\frac{\\pi}{3})$，则 $L$ 所围成的有界区域的面积为________.",
+      "options": [],
+      "answer": "$\\frac{\\pi}{12}$",
+      "solution": [
+        "面积 $A=\\frac12\\int_{0}^{\\frac{\\pi}{3}}(\\sin 3\\theta)^{2}\\,\\mathrm{d}\\theta=\\frac16\\int_{0}^{\\pi}(\\sin t)^{2}\\,\\mathrm{d}t=\\frac16\\int_{0}^{\\pi}\\frac{1-\\cos 2t}{2}\\,\\mathrm{d}t=\\frac{\\pi}{12}$。"
+      ],
+      "kp_main": "极坐标曲线面积",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（二）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-06-9230",
+      "stem": "设平面区域 $D$ 由曲线 $y=\\sqrt{x}\\sin\\pi x\\ (0\\leq x\\leq1)$ 与 $x$ 轴围成，则 $D$ 绕 $x$ 轴旋转一周所成的旋转体体积为________.",
+      "options": [],
+      "answer": "$\\frac{\\pi}{4}$",
+      "solution": [
+        "由旋转体体积公式 $V=\\pi\\int_{a}^{b}y^{2}(x)\\,\\mathrm{d}x=\\pi\\int_{0}^{1}x\\sin^{2}\\pi x\\,\\mathrm{d}x=\\frac{\\pi}{4}$。"
+      ],
+      "kp_main": "旋转体体积",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（三）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-07-0371",
+      "stem": "设 $y=y(x)\\ (x>0)$ 是微分方程 $xy'-6y=-6$ 满足条件 $y(\\sqrt3)=10$ 的解。（1）求 $y(x)$；（2）设 $P$ 为曲线 $y=y(x)$ 上一点，记曲线在点 $P$ 的法线在 $y$ 轴上的截距为 $I_P$，当 $I_P$ 最小时，求点 $P$ 的坐标。",
+      "options": [],
+      "answer": "（1）$y(x)=1+\\frac{x^{6}}{3}$；（2）$P\\left(1,\\frac43\\right)$，$I_P$ 最小值 $\\frac{11}{6}$",
+      "solution": [
+        "（1）方程化为 $y'-\\frac6x y=-\\frac6x$，通解 $y=e^{\\int\\frac6x\\mathrm{d}x}\\left[\\int(-\\frac6x)e^{-\\int\\frac6x\\mathrm{d}x}\\mathrm{d}x+C\\right]=x^{6}\\left(\\frac{1}{x^{6}}+C\\right)=1+Cx^{6}$；代入 $y(\\sqrt3)=10$ 得 $C=\\frac13$，故 $y(x)=1+\\frac{x^{6}}{3}$。（2）$y'=2x^{5}$，法线 $Y-y=-\\frac{1}{2x^{5}}(X-x)$，令 $X=0$ 得 $I_P=y+\\frac{1}{2x^{5}}=1+\\frac{x^{6}}{3}+\\frac{1}{2x^{5}}$；偶函数，只考虑 $(0,+\\infty)$，令 $(I_P)'=2x^{5}-\\frac{2}{x^{5}}=0$ 得 $x=1$，二阶导在 $x=1$ 处为正，为唯一极小值点即最小值点，$P\\left(1,\\frac43\\right)$，$I_P=\\frac{11}{6}$。"
+      ],
+      "kp_main": "一阶线性微分方程",
+      "level": 4,
+      "type": "calc",
+      "source": "考研数学（二）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-07-0428",
+      "stem": "已知微分方程 $y''+ay'+by=0$ 的解在 $(-\\infty,+\\infty)$ 上有界，则 $a,b$ 的取值范围为（ ）",
+      "options": [
+        "$a<0,b>0$",
+        "$a>0,b>0$",
+        "$a=0,b>0$",
+        "$a=0,b<0$"
+      ],
+      "answer": "C",
+      "solution": [
+        "特征方程 $\\lambda^{2}+a\\lambda+b=0$。两不同实根或重根情形下通解含 $e^{-\\lambda x}$ 或 $xe^{-\\frac{a}{2}x}$，均在 $\\mathbb{R}$ 上无界；当 $\\Delta=a^{2}-4b<0$ 时通解为 $y=e^{-\\frac{a}{2}x}\\left(C_1\\cos\\frac{\\sqrt{4b-a^{2}}}{2}x+C_2\\sin\\frac{\\sqrt{4b-a^{2}}}{2}x\\right)$，要有界须 $a=0$，再由 $\\Delta<0$ 知 $b>0$，选 C。"
+      ],
+      "kp_main": "二阶齐次通解",
+      "level": 4,
+      "type": "single",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-07-0429",
+      "stem": "已知微分方程 $y''+ay'+by=0$ 的解在 $(-\\infty,+\\infty)$ 上有界，则 $a,b$ 的取值范围为（ ）",
+      "options": [
+        "$a<0,b>0$",
+        "$a>0,b>0$",
+        "$a=0,b>0$",
+        "$a=0,b<0$"
+      ],
+      "answer": "C",
+      "solution": [
+        "特征方程 $\\lambda^{2}+a\\lambda+b=0$。两不同实根或重根情形下通解含 $e^{-\\lambda x}$ 或 $xe^{-\\frac{a}{2}x}$，均在 $\\mathbb{R}$ 上无界；当 $\\Delta=a^{2}-4b<0$ 时通解为 $y=e^{-\\frac{a}{2}x}\\left(C_1\\cos\\frac{\\sqrt{4b-a^{2}}}{2}x+C_2\\sin\\frac{\\sqrt{4b-a^{2}}}{2}x\\right)$，要有界须 $a=0$，再由 $\\Delta<0$ 知 $b>0$，选 C。"
+      ],
+      "kp_main": "二阶齐次通解",
+      "level": 4,
+      "type": "single",
+      "source": "考研数学（三）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-07-2060",
+      "stem": "将 $y(x)$ 作为微分方程 $x^{2}y''+xy'-9y=0$ 满足条件 $y\\big|_{x=1}=2$，$y'\\big|_{x=1}=6$ 的解。1）利用变换 $x=e^{t}$ 将上述方程化为常系数方程，并求 $y(x)$；2）计算 $\\int_{1}^{2}y(x)\\sqrt{4-x^{2}}\\,\\mathrm{d}x$。",
+      "options": [],
+      "answer": "$y(x)=2x^{3}$；积分 $=\\frac{22}{5}\\sqrt{3}$",
+      "solution": [
+        "(1) $t=\\ln x$，$\\frac{\\mathrm{d}y}{\\mathrm{d}x}=\\frac{\\mathrm{d}y}{\\mathrm{d}t}\\cdot\\frac1x$，代入原方程化为 $\\frac{\\mathrm{d}^{2}y}{\\mathrm{d}t^{2}}-9y=0$，通解 $y=C_{1}e^{3t}+C_{2}e^{-3t}=C_{1}x^{3}+C_{2}x^{-3}$；代入 $y\\big|_{x=1}=2,\\ y'\\big|_{x=1}=6$，解得 $C_{1}=2,C_{2}=0$，故 $y(x)=2x^{3}$。(2) $\\int_{1}^{2}2x^{3}\\sqrt{4-x^{2}}\\,\\mathrm{d}x=\\frac{22}{5}\\sqrt{3}$。"
+      ],
+      "kp_main": "欧拉方程",
+      "level": 4,
+      "type": "calc",
+      "source": "考研数学（二）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-07-2794",
+      "stem": "微分方程 $y'''-y=0$ 的通解为 $y=$________",
+      "options": [],
+      "answer": "$y=C_1e^{x}+e^{-\\frac{x}{2}}\\left(C_2\\cos\\frac{\\sqrt3}{2}x+C_3\\sin\\frac{\\sqrt3}{2}x\\right)$（$C_1,C_2,C_3$ 为任意常数）",
+      "solution": [
+        "特征方程 $\\lambda^{3}-1=0$，特征根 $\\lambda_{1}=1$，$\\lambda_{2,3}=-\\frac12\\pm\\frac{\\sqrt3}{2}i$，故通解 $y=C_1e^{x}+e^{-\\frac{x}{2}}\\left(C_2\\cos\\frac{\\sqrt3}{2}x+C_3\\sin\\frac{\\sqrt3}{2}x\\right)$。"
+      ],
+      "kp_main": "三阶常系数齐次",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（二）2021 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-07-3425",
+      "stem": "设函数 $y(x)$ 是微分方程 $y'+\\frac{1}{2\\sqrt{x}}y=2+\\sqrt{x}$ 满足条件 $y(1)=3$ 的解，求曲线 $y=y(x)$ 的渐近线。",
+      "options": [],
+      "answer": "$y(x)=2x+e^{1-\\sqrt{x}}$，斜渐近线 $y=2x$",
+      "solution": [
+        "由一阶线性方程通解公式，$y=e^{-\\int\\frac{1}{2\\sqrt{x}}\\,\\mathrm{d}x}\\left[\\int(2+\\sqrt{x})e^{\\int\\frac{1}{2\\sqrt{x}}\\,\\mathrm{d}x}\\,\\mathrm{d}x+C\\right]=e^{-\\sqrt{x}}[2xe^{\\sqrt{x}}+C]=2x+Ce^{-\\sqrt{x}}$；代入 $y(1)=3$ 得 $C=e$，故 $y(x)=2x+e^{1-\\sqrt{x}}$。$a=\\lim_{x\\to+\\infty}\\frac{y}{x}=2$，$b=\\lim_{x\\to+\\infty}(y-2x)=\\lim e^{1-\\sqrt{x}}=0$，故斜渐近线为 $y=2x$。"
+      ],
+      "kp_main": "一阶线性微分方程",
+      "level": 3,
+      "type": "calc",
+      "source": "考研数学（三）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-07-6868",
+      "stem": "微分方程 $y'''-2y''+5y'=0$ 的通解为 $y(x)=$________.",
+      "options": [],
+      "answer": "$y=C_1+e^{x}(C_2\\cos 2x+C_3\\sin 2x)$",
+      "solution": [
+        "特征方程 $r^{3}-2r^{2}+5r=0$，特征根 $r_{1}=0$，$r_{2,3}=1\\pm2i$，故通解 $y=C_1+e^{x}(C_2\\cos 2x+C_3\\sin 2x)$。"
+      ],
+      "kp_main": "三阶常系数齐次",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（二）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-07-7192",
+      "stem": "设某公司在 $t$ 时刻的资产为 $f(t)$，从 0 时刻到 $t$ 时刻的平均资产等于 $\\frac{f(t)}{t}-t$。假设 $f(t)$ 连续且 $f(0)=0$，则 $f(t)=$________。",
+      "options": [],
+      "answer": "$f(t)=2e^{t}-2t-2$",
+      "solution": [
+        "由题意 $\\frac{\\int_{0}^{t}f(x)\\,\\mathrm{d}x}{t}=\\frac{f(t)}{t}-t$，即 $\\int_{0}^{t}f(x)\\,\\mathrm{d}x=f(t)-t^{2}$。两边对 $t$ 求导得 $f(t)=f'(t)-2t$，即 $f'(t)-f(t)=2t$。由通解公式 $f(t)=e^{\\int\\mathrm{d}t}\\left(\\int 2t e^{-\\int\\mathrm{d}t}\\mathrm{d}t+C\\right)=Ce^{t}-2t-2$；由 $f(0)=0$ 得 $C=2$，故 $f(t)=2e^{t}-2t-2$。"
+      ],
+      "kp_main": "一阶线性微分方程",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（三）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "GS1-07-7353",
+      "stem": "设函数 $y(x)$ 是微分方程 $2xy'-4y=2\\ln x-1$ 满足条件 $y(1)=\\frac14$ 的解，求曲线 $y=y(x)\\ (1\\leq x\\leq e)$ 的弧长。",
+      "options": [],
+      "answer": "$L=\\frac14(e^{2}+1)$",
+      "solution": [
+        "方程化为 $y'-\\frac2x y=\\frac{2\\ln x-1}{2x}$，通解 $y=x^{2}\\left[\\int\\frac{2\\ln x-1}{2x^{3}}\\,\\mathrm{d}x+C\\right]=-\\frac12\\ln x+Cx^{2}$；代入 $y(1)=\\frac14$ 得 $C=\\frac14$，故 $y(x)=-\\frac12\\ln x+\\frac14x^{2}$，$y'=\\frac{x}{2}-\\frac{1}{2x}$。弧长 $L=\\int_{1}^{e}\\sqrt{1+(y')^{2}}\\,\\mathrm{d}x=\\int_{1}^{e}\\left(\\frac{x}{2}+\\frac{1}{2x}\\right)\\mathrm{d}x=\\left[\\frac14x^{2}+\\frac12\\ln x\\right]\\Big|_{1}^{e}=\\frac14(e^{2}+1)$。"
+      ],
+      "kp_main": "一阶线性微分方程",
+      "level": 4,
+      "type": "calc",
+      "source": "考研数学（二）2022 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-07-9207",
+      "stem": "微分方程 $y'=\\frac{1}{(x+y)^{2}}$ 满足条件 $y(1)=0$ 的解为________",
+      "options": [],
+      "answer": "$y-\\arctan(x+y)=-\\frac{\\pi}{4}$",
+      "solution": [
+        "令 $x+y=u$，两边对 $x$ 求导得 $u'=1+y'$，代入原式得 $u'-1=\\frac{1}{u^{2}}$，即 $\\frac{du}{dx}=\\frac{1+u^{2}}{u^{2}}$，$\\int\\frac{u^{2}}{u^{2}+1}\\,\\mathrm{d}u=\\int\\mathrm{d}x$，求得 $u-\\arctan u=x+c$，即 $y-\\arctan(x+y)=c$；代入 $y(1)=0$ 得 $c=-\\frac{\\pi}{4}$。"
+      ],
+      "kp_main": "可分离变量的方程",
+      "level": 3,
+      "type": "blank",
+      "source": "考研数学（二）2024 年公开真题（来源：郑州工商学院基础教学部试题解析 PDF）",
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    },
+    {
+      "id": "GS1-07-9750",
+      "stem": "设曲线 $L:y=y(x)\\ (x>e)$ 经过点 $(e^{2},0)$，$L$ 上任一点 $P(x,y)$ 到 $y$ 轴的距离等于该点处的切线在 $y$ 轴上的截距。（I）求 $y(x)$；（II）在 $L$ 上求一点，使该点的切线与两坐标轴所围三角形面积最小，并求此最小面积。",
+      "options": [],
+      "answer": "（I）$y(x)=x(2-\\ln x)$；（II）切点 $x=e^{\\frac32}$，最小面积 $e^{3}$",
+      "solution": [
+        "（I）切线方程 $Y-y=y'(X-x)$，令 $X=0$ 得截距 $Y=y-xy'$，题设 $x=y-xy'$，即 $y'-\\frac{y}{x}=-1$，解得 $y=x(C-\\ln x)$；由 $y(e^{2})=0$ 得 $C=2$，故 $y(x)=x(2-\\ln x)$。（II）切点 $(x,x(2-\\ln x))$，切线 $Y-x(2-\\ln x)=(1-\\ln x)(X-x)$；令 $Y=0$ 得 $X=\\frac{x}{\\ln x-1}$，令 $X=0$ 得 $Y=x$。面积 $S(x)=\\frac12 XY=\\frac{x^{2}}{2(\\ln x-1)}$，$S'(x)=\\frac{x(2\\ln x-3)}{2(\\ln x-1)^{2}}$，驻点 $x=e^{\\frac32}$；$e<x<e^{\\frac32}$ 时 $S'<0$，$x>e^{\\frac32}$ 时 $S'>0$，故取极小即最小，$S(e^{\\frac32})=e^{3}$。"
+      ],
+      "kp_main": "一阶线性微分方程",
+      "level": 5,
+      "type": "calc",
+      "source": "考研数学（二）2023 年公开真题（来源：郑州工商学院试题解析 PDF）",
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    }
+  ],
+  "exam_meta": {
+    "GS1-00-0040": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-1960": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-3504": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-3644": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-3654": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-3975": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-4113": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-4401": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-4735": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-4895": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-4969": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-5767": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-6530": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-6540": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-6685": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-7341": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-7673": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-7880": {
+      "exam_year": 2022,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-9316": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-00-9680": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-0082": {
+      "exam_year": 2003,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-0334": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-0335": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-0363": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-01-0364": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-01-0395": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-0532": {
+      "exam_year": 2020,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-0603": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-0604": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-0744": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-0903": {
+      "exam_year": 1990,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-1553": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-1573": {
+      "exam_year": 2022,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-1759": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-1765": {
+      "exam_year": 2007,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-1931": {
+      "exam_year": 2019,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-2219": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-01-2267": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-01-2392": {
+      "exam_year": 1992,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-2398": {
+      "exam_year": 2018,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-2789": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-2879": {
+      "exam_year": 1987,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-2948": {
+      "exam_year": 1991,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-3010": {
+      "exam_year": 2017,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-3017": {
+      "exam_year": 2010,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-3070": {
+      "exam_year": 2010,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-3904": {
+      "exam_year": 2018,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-4199": {
+      "exam_year": 1987,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-4227": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-01-4233": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-01-4327": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-4435": {
+      "exam_year": 2011,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-4626": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-01-4961": {
+      "exam_year": 1995,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-5091": {
+      "exam_year": 2008,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-5134": {
+      "exam_year": 1991,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-5172": {
+      "exam_year": 2013,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-5367": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-5683": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-5684": {
+      "exam_year": 2004,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-5870": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-01-5871": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-01-5945": {
+      "exam_year": 1998,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-5949": {
+      "exam_year": 1997,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-6077": {
+      "exam_year": 2009,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-6217": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-01-6468": {
+      "exam_year": 2000,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-6540": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-6613": {
+      "exam_year": 2015,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-6656": {
+      "exam_year": 2022,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-6814": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-6888": {
+      "exam_year": 2003,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-7288": {
+      "exam_year": 1996,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-7292": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-7326": {
+      "exam_year": 1988,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-7327": {
+      "exam_year": 1990,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-7396": {
+      "exam_year": 1993,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-7399": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-7426": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-7561": {
+      "exam_year": 1996,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-7607": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-7828": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-7987": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-8128": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-8281": {
+      "exam_year": 1996,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-8287": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-8384": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-8581": {
+      "exam_year": 2005,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-8593": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-8654": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-8662": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-8663": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-8818": {
+      "exam_year": 2014,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-8823": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-8825": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-8844": {
+      "exam_year": 2022,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-8921": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-01-9083": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-9108": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-01-9304": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-9390": {
+      "exam_year": 1993,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-9488": {
+      "exam_year": 2006,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-9689": {
+      "exam_year": 1988,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-9783": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-9784": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-9801": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-01-9846": {
+      "exam_year": 2005,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-01-9946": {
+      "exam_year": 2006,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-0013": {
+      "exam_year": 2006,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-0169": {
+      "exam_year": 1998,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-0445": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-0552": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-02-0883": {
+      "exam_year": 2004,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-1066": {
+      "exam_year": 1988,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-1247": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-1283": {
+      "exam_year": 1992,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-1460": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-1465": {
+      "exam_year": 2013,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-1621": {
+      "exam_year": 1998,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-1946": {
+      "exam_year": 2022,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-2293": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-2422": {
+      "exam_year": 1997,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-2479": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-02-2870": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-3195": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-3213": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-02-3579": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-3675": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-02-3692": {
+      "exam_year": 2019,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-3970": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-4084": {
+      "exam_year": 2002,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-4166": {
+      "exam_year": 2020,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-4303": {
+      "exam_year": 1999,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-4430": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-02-4504": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-4645": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-02-4660": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-02-4706": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-02-4739": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-5179": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-5717": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-02-5773": {
+      "exam_year": 2007,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-5859": {
+      "exam_year": 2010,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-5874": {
+      "exam_year": 2014,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-5996": {
+      "exam_year": 2012,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-6077": {
+      "exam_year": 1990,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-6102": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-02-6285": {
+      "exam_year": 2022,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-6668": {
+      "exam_year": 2022,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-6699": {
+      "exam_year": 2017,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-6942": {
+      "exam_year": 1992,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-7003": {
+      "exam_year": 2004,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-7162": {
+      "exam_year": 1989,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-7236": {
+      "exam_year": 2008,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-7433": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-02-7643": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-8115": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-02-8152": {
+      "exam_year": 1991,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-8442": {
+      "exam_year": 2020,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-8483": {
+      "exam_year": 2016,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-8618": {
+      "exam_year": 2017,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-8681": {
+      "exam_year": 2018,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-8768": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-02-8769": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-02-8780": {
+      "exam_year": 2013,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-8852": {
+      "exam_year": 2012,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-8950": {
+      "exam_year": 2015,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-9038": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-9632": {
+      "exam_year": 2002,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-9812": {
+      "exam_year": 2001,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-02-9948": {
+      "exam_year": 1995,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-0155": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-0157": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-0216": {
+      "exam_year": 2014,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-0557": {
+      "exam_year": 2011,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-0630": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-1029": {
+      "exam_year": 1987,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-1207": {
+      "exam_year": 2017,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-1234": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-1257": {
+      "exam_year": 2014,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-1462": {
+      "exam_year": 1991,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-1494": {
+      "exam_year": 2017,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-1553": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-1565": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-03-1610": {
+      "exam_year": 1989,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-1740": {
+      "exam_year": 1990,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-2013": {
+      "exam_year": 2003,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-2027": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-2156": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-2264": {
+      "exam_year": 1987,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-2272": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-03-2284": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-2380": {
+      "exam_year": 2022,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-2592": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-03-2686": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-2789": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-3104": {
+      "exam_year": 2022,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-3189": {
+      "exam_year": 2009,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-3341": {
+      "exam_year": 1997,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-3547": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-03-3573": {
+      "exam_year": 2001,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-3755": {
+      "exam_year": 2016,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-3820": {
+      "exam_year": 1999,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-3855": {
+      "exam_year": 2012,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-3887": {
+      "exam_year": 2025,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-3975": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-4070": {
+      "exam_year": 1992,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-4109": {
+      "exam_year": 2020,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-4233": {
+      "exam_year": 2000,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-4244": {
+      "exam_year": 2005,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-4277": {
+      "exam_year": 1996,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-4450": {
+      "exam_year": 2014,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-4504": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-4710": {
+      "exam_year": 2013,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-4759": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-03-4860": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-03-4861": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-03-5042": {
+      "exam_year": 1992,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-5141": {
+      "exam_year": 1988,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-5518": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-5534": {
+      "exam_year": 2025,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-5683": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-5760": {
+      "exam_year": 2012,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-5889": {
+      "exam_year": 2008,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-5958": {
+      "exam_year": 1990,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-6051": {
+      "exam_year": 2004,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-6150": {
+      "exam_year": 2020,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-6299": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-03-6352": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-6353": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-6522": {
+      "exam_year": 1995,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-6531": {
+      "exam_year": 1998,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-6601": {
+      "exam_year": 1993,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-6635": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-03-6689": {
+      "exam_year": 2007,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-6716": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-03-6726": {
+      "exam_year": 1996,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-6848": {
+      "exam_year": 1991,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-7047": {
+      "exam_year": 2007,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-7114": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-7252": {
+      "exam_year": 2007,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-7255": {
+      "exam_year": 2002,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-7259": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-7368": {
+      "exam_year": 2015,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-7399": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-7431": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-7475": {
+      "exam_year": 2001,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-7920": {
+      "exam_year": 2011,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-7936": {
+      "exam_year": 2025,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-8309": {
+      "exam_year": 1998,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-8734": {
+      "exam_year": 2010,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-8772": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-8833": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-03-8955": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-8999": {
+      "exam_year": 1989,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-9083": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-9089": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-9090": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-9194": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-03-9225": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-03-9280": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-03-9281": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-03-9315": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-03-9374": {
+      "exam_year": 1999,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-9433": {
+      "exam_year": 2000,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-9828": {
+      "exam_year": 2015,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-9871": {
+      "exam_year": 2011,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-03-9911": {
+      "exam_year": 1995,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-04-0529": {
+      "exam_year": 2005,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-04-0573": {
+      "exam_year": 2001,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-04-1219": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-04-1733": {
+      "exam_year": 2004,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-04-2158": {
+      "exam_year": 1999,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-04-2617": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-04-3399": {
+      "exam_year": 2025,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-04-4620": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-04-4817": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-04-8055": {
+      "exam_year": 2000,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-04-8155": {
+      "exam_year": 2012,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-04-8237": {
+      "exam_year": 2018,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-04-8244": {
+      "exam_year": 1993,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-04-8304": {
+      "exam_year": 2016,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-04-9858": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-04-9859": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-05-0062": {
+      "exam_year": 1988,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-0073": {
+      "exam_year": 1997,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-0410": {
+      "exam_year": 2009,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-0444": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-0683": {
+      "exam_year": 1995,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-0844": {
+      "exam_year": 2019,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-0938": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-0971": {
+      "exam_year": 2017,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-0991": {
+      "exam_year": 1989,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-1022": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-1035": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-1219": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-1509": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-1510": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-1822": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-05-1823": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-05-2019": {
+      "exam_year": 2007,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-2135": {
+      "exam_year": 2004,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-2213": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-2366": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-2391": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-2430": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-2561": {
+      "exam_year": 2002,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-2615": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-2805": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-2863": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-05-2875": {
+      "exam_year": 1997,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-3124": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-05-3272": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-3340": {
+      "exam_year": 2012,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-3342": {
+      "exam_year": 1999,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-3353": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-3356": {
+      "exam_year": 2018,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-3417": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-3576": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-05-3651": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-05-3654": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-3737": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-3896": {
+      "exam_year": 1995,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-3974": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-4004": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-4055": {
+      "exam_year": 2016,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-4135": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-05-4174": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-4175": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-4341": {
+      "exam_year": 2016,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-4387": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-4589": {
+      "exam_year": 2018,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-4620": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-4679": {
+      "exam_year": 2022,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-4859": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-4895": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-5181": {
+      "exam_year": 2002,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-5391": {
+      "exam_year": 2008,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-5636": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-5645": {
+      "exam_year": 1991,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-5874": {
+      "exam_year": 2019,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-6068": {
+      "exam_year": 1989,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-6320": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-05-6433": {
+      "exam_year": 2010,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-6530": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-6607": {
+      "exam_year": 2007,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-6666": {
+      "exam_year": 2025,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-6736": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-05-6751": {
+      "exam_year": 2014,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-6795": {
+      "exam_year": 1987,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-6936": {
+      "exam_year": 1992,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-7091": {
+      "exam_year": 1998,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-7169": {
+      "exam_year": 2005,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-7249": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-7285": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-7352": {
+      "exam_year": 2010,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-7385": {
+      "exam_year": 2008,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-7404": {
+      "exam_year": 2015,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-7556": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-7642": {
+      "exam_year": 2013,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-7666": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-7673": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-8102": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-8135": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-8201": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-8279": {
+      "exam_year": 2011,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-8305": {
+      "exam_year": 2013,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-8393": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-05-8507": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-8523": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-8770": {
+      "exam_year": 1990,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-8829": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-05-8965": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-05-9085": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-9137": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-05-9201": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-9283": {
+      "exam_year": 2017,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-9420": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-05-9442": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-05-9450": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-05-9451": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-05-9508": {
+      "exam_year": 1990,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-05-9802": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-9930": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-06-0190": {
+      "exam_year": 1987,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-06-0824": {
+      "exam_year": 1993,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-06-3067": {
+      "exam_year": 2011,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-06-3351": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-06-3615": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-06-3861": {
+      "exam_year": 2009,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-06-4374": {
+      "exam_year": 2003,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-06-4381": {
+      "exam_year": 1988,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-06-5542": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-06-5744": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-06-5788": {
+      "exam_year": 1996,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-06-5982": {
+      "exam_year": 1999,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-06-6268": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-06-6400": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-06-7029": {
+      "exam_year": 2003,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-06-7194": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-06-7195": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-06-8428": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-06-8429": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-06-8732": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-06-9230": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-07-0133": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-0229": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-07-0230": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-07-0264": {
+      "exam_year": 2006,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-0331": {
+      "exam_year": 2016,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-0371": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-07-0428": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-07-0429": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-07-0430": {
+      "exam_year": 2004,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-0991": {
+      "exam_year": 1988,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-1254": {
+      "exam_year": 1998,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-1968": {
+      "exam_year": 2015,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-2060": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-07-2167": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-07-2572": {
+      "exam_year": 1993,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-2794": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-07-3319": {
+      "exam_year": 1992,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-3425": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-07-3437": {
+      "exam_year": 2019,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-3598": {
+      "exam_year": 2019,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-3738": {
+      "exam_year": 2024,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-07-3910": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-07-3948": {
+      "exam_year": 2008,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-4054": {
+      "exam_year": 1997,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-4385": {
+      "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-07-4539": {
+      "exam_year": 2021,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-4735": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-5184": {
+      "exam_year": 1999,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-5200": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-07-5573": {
+      "exam_year": 2020,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-5767": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-07-5816": {
+      "exam_year": 1990,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-6044": {
+      "exam_year": 2000,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-6185": {
+      "exam_year": 2011,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-6673": {
+      "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-07-6679": {
+      "exam_year": 2012,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-6685": {
+      "exam_year": 2020,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-07-6868": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-07-7184": {
+      "exam_year": 1996,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-7192": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）"
+    },
+    "GS1-07-7270": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-07-7282": {
+      "exam_year": 1999,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-7353": {
+      "exam_year": 2022,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-07-7362": {
+      "exam_year": 2016,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-7469": {
+      "exam_year": 2005,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-7607": {
+      "exam_year": 2002,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-7688": {
+      "exam_year": 1987,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-7880": {
+      "exam_year": 2022,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-07-8224": {
+      "exam_year": 1992,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-8261": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-8803": {
+      "exam_year": 2008,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-8860": {
+      "exam_year": 2014,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-9126": {
+      "exam_year": 2004,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-9207": {
+      "exam_year": 2024,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-07-9588": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-9615": {
+      "exam_year": 1995,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-9700": {
+      "exam_year": 2018,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-9750": {
+      "exam_year": 2023,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）"
+    },
+    "GS1-07-9770": {
+      "exam_year": 1993,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    },
+    "GS1-07-9894": {
+      "exam_year": 1996,
+      "exam_type": "考研",
+      "exam_org": "考研数学（一）"
+    }
+  }
+}

@@ -19,7 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import auth, auto_upload, db, import_csv, paths
+from app import auth, auto_upload, data_update, db, import_csv, paths
 from app.routes_admin import router as admin_router
 from app.routes_ai import router as ai_router
 from app.routes_auth import router as auth_router
@@ -156,6 +156,22 @@ def _start_leaderboard_worker():
 def seed_if_empty():
     paths.ensure_runtime_files()
     db.init_db()
+    try:
+        migration = data_update.apply_data_update(db.DB_PATH)
+        if migration.get("present") and not migration.get("skipped"):
+            print(
+                "[data-update] %s：新增 %d 题，补齐 %d 条年份"
+                % (
+                    os.path.basename(migration.get("path") or ""),
+                    migration.get("inserted_questions", 0),
+                    migration.get("updated_exam_meta", 0),
+                ),
+                flush=True,
+            )
+        elif migration.get("present"):
+            print("[data-update] 已应用，跳过重复合并", flush=True)
+    except Exception as exc:
+        print("[data-update] 合并失败，继续使用现有题库：%s" % exc, flush=True)
     try:
         n = db.count_questions(student_view=False)
     except Exception:

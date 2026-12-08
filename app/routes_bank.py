@@ -29,6 +29,31 @@ def get_topics():
     return db.topics()
 
 
+@router.get("/api/exam-papers")
+def get_exam_papers():
+    papers = db.exam_papers()
+    return {
+        "items": papers,
+        "total": len(papers),
+        "question_total": sum(item["question_count"] for item in papers),
+    }
+
+
+@router.get("/api/exam-papers/questions")
+def get_exam_paper_questions(year: int = Query(..., ge=1980, le=2100),
+                             paper: str = Query(..., min_length=1)):
+    items = db.exam_paper_questions(year, paper)
+    if not items:
+        raise HTTPException(404, "这套真题不存在或暂无可练题目")
+    return {
+        "year": year,
+        "paper": paper,
+        "title": f"{year} 年 · {paper}",
+        "count": len(items),
+        "items": items,
+    }
+
+
 @router.get("/api/questions")
 def get_questions(
     kp: Optional[str] = None,
@@ -39,6 +64,9 @@ def get_questions(
     source: Optional[str] = None,
     src: Optional[str] = None,
     type: Optional[str] = None,
+    exam_year: Optional[int] = None,
+    exam_type: Optional[str] = None,
+    exam_org: Optional[str] = None,
     q: Optional[str] = None,
     sort: str = "created_at",
     user_id: Optional[int] = None,
@@ -57,7 +85,8 @@ def get_questions(
     items, total = db.list_questions(
         page=page, size=size, sort=sort, user_id=user_id, include_hidden=include_hidden,
         kp=kp, chapter=chapter, section=section,
-        level_min=level_min, level_max=level_max, source=source, src=src, type=type, q=q)
+        level_min=level_min, level_max=level_max, source=source, src=src, type=type,
+        exam_year=exam_year, exam_type=exam_type, exam_org=exam_org, q=q)
     # page 超出实际页数时钳到最后一页：否则手改 URL 的 page=99999 会得到一个
     # 页面明明有 63 道题、列表却空白的界面（回显的 page 也会是个假页码）。
     if not items and page > 1 and total > 0:
@@ -67,7 +96,9 @@ def get_questions(
             items, total = db.list_questions(
                 page=page, size=size, sort=sort, user_id=user_id, include_hidden=include_hidden,
                 kp=kp, chapter=chapter, section=section,
-                level_min=level_min, level_max=level_max, source=source, src=src, type=type, q=q)
+                level_min=level_min, level_max=level_max, source=source, src=src,
+                type=type, exam_year=exam_year, exam_type=exam_type,
+                exam_org=exam_org, q=q)
     return {"items": [_public_question(q) for q in items],
             "total": total, "page": page, "size": size}
 
