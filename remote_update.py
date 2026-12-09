@@ -948,6 +948,19 @@ def _apply(remote, config, auto):
         )
         return get_status()
 
+    # Python/updater files are already imported into the running process.
+    # Replacing them on disk cannot make the current process use the new code,
+    # so a backend update must restart even when auto_restart is disabled for
+    # frontend-only updates.
+    code_paths = [
+        item["path"] for item in changed
+    ] + list(removed)
+    requires_restart = any(
+        (path.startswith("app/") and path.endswith(".py"))
+        or path == "remote_update.py"
+        for path in code_paths
+    )
+
     _set_status(
         state="available",
         message="发现新版本 %s" % remote["version"],
@@ -1092,7 +1105,7 @@ def _apply(remote, config, auto):
             warnings=warnings,
         )
         if (
-            config.get("auto_restart", True)
+            (requires_restart or config.get("auto_restart", True))
             and os.environ.get("GS_UPDATE_SUPPRESS_RESTART") != "1"
         ):
             _restart_requested.set()
