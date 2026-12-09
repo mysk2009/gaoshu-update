@@ -948,17 +948,18 @@ def _apply(remote, config, auto):
         )
         return get_status()
 
-    # Python/updater files are already imported into the running process.
-    # Replacing them on disk cannot make the current process use the new code,
-    # so a backend update must restart even when auto_restart is disabled for
-    # frontend-only updates.
-    code_paths = [
+    # Backend code is already imported, and the WebView keeps serving the
+    # frontend assets it loaded at startup. Both must restart even when
+    # auto_restart is disabled. Pure data updates still respect that setting
+    # and are merged during the next normal app start.
+    restart_paths = [
         item["path"] for item in changed
     ] + list(removed)
     requires_restart = any(
         (path.startswith("app/") and path.endswith(".py"))
+        or path.startswith(WEB_DIST_PREFIX)
         or path == "remote_update.py"
-        for path in code_paths
+        for path in restart_paths
     )
 
     _set_status(
