@@ -8,8 +8,8 @@
     },
     {
       "path": "app/_data_updates/update_20261209.json",
-      "sha256": "f0f158182e4328f6dd36644d60764997401e37f60a3ed7e511aa1272d4f2fbf4",
-      "size": 3613749,
+      "sha256": "6a68060ffe94049588a34b6f3f8c55b7f19fe8a71a77dfea37b283c49baf270b",
+      "size": 3612709,
       "url": "https://gaoshu-update.onrender.com/app/_data_updates/update_20261209.json"
     },
     {
@@ -242,8 +242,8 @@
     },
     {
       "path": "app/version.py",
-      "sha256": "dc5a7830d4f50143449064ea5fed3e21635cd698e8b0320b44c1e0d9a3acc28b",
-      "size": 129,
+      "sha256": "f9a4c198d72eb9958ef9bfe2353f463c5302bc11c3fa26a6d23b9d22bab24e48",
+      "size": 137,
       "url": "https://gaoshu-update.onrender.com/app/version.py"
     },
     {
