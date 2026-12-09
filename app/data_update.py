@@ -266,6 +266,35 @@ def _merge_knowledge_points(db_path, additions):
     return changed
 
 
+def _database_updates_pending(connection, ext_kp_map, exam_meta):
+    old_names = [old for old, new in ext_kp_map.items() if old != new]
+    for start in range(0, len(old_names), 500):
+        chunk = old_names[start:start + 500]
+        if not chunk:
+            continue
+        row = connection.execute(
+            "SELECT 1 FROM questions WHERE id LIKE 'EXT-%%' AND kp_main IN (%s) "
+            "LIMIT 1" % ",".join("?" * len(chunk)),
+            chunk,
+        ).fetchone()
+        if row is not None:
+            return True
+    qids = list(exam_meta)
+    for start in range(0, len(qids), 500):
+        chunk = qids[start:start + 500]
+        if not chunk:
+            continue
+        row = connection.execute(
+            "SELECT 1 FROM questions WHERE id IN (%s) AND "
+            "(exam_year IS NULL OR TRIM(CAST(exam_year AS TEXT))='') LIMIT 1"
+            % ",".join("?" * len(chunk)),
+            chunk,
+        ).fetchone()
+        if row is not None:
+            return True
+    return False
+
+
 def _load_payload(path):
     with open(path, "rb") as handle:
         raw = handle.read()
@@ -321,6 +350,7 @@ def apply_data_update(db_path, json_path=None, force=False):
             row is not None
             and str(row["v"]) == payload_sha256
             and _knowledge_points_satisfied(db_path, knowledge_points)
+            and not _database_updates_pending(connection, ext_kp_map, exam_meta)
             and not force
         ):
             return {
@@ -351,6 +381,7 @@ def apply_data_update(db_path, json_path=None, force=False):
                 marker is not None
                 and str(marker["v"]) == payload_sha256
                 and _knowledge_points_satisfied(db_path, knowledge_points)
+                and not _database_updates_pending(connection, ext_kp_map, exam_meta)
                 and not force
             ):
                 connection.execute("ROLLBACK")
@@ -414,6 +445,8 @@ def apply_data_update(db_path, json_path=None, force=False):
 
             updated_ext_kp = 0
             for old_name, new_name in ext_kp_map.items():
+                if old_name == new_name:
+                    continue
                 cursor = connection.execute(
                     "UPDATE questions SET kp_main=? "
                     "WHERE id LIKE 'EXT-%' AND kp_main=?",

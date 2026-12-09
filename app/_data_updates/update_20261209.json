@@ -80495,6 +80495,11 @@
       "exam_type": "考研",
       "exam_org": "考研数学（一）"
     },
+    "GS1-01-0784": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
     "GS1-01-0903": {
       "exam_year": 1990,
       "exam_type": "考研",
@@ -80705,6 +80710,11 @@
       "exam_type": "考研",
       "exam_org": "考研数学（一）"
     },
+    "GS1-01-7187": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
     "GS1-01-7288": {
       "exam_year": 1996,
       "exam_type": "考研",
@@ -80914,6 +80924,11 @@
       "exam_year": 1988,
       "exam_type": "考研",
       "exam_org": "考研数学（一）"
+    },
+    "GS1-02-1145": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
     },
     "GS1-02-1247": {
       "exam_year": 2023,
@@ -81222,6 +81237,11 @@
     },
     "GS1-03-0630": {
       "exam_year": 2021,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-03-0784": {
+      "exam_year": 2018,
       "exam_type": "竞赛",
       "exam_org": "全国大学生数学竞赛"
     },
@@ -81595,6 +81615,11 @@
       "exam_type": "考研",
       "exam_org": "考研数学（一）"
     },
+    "GS1-03-8380": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
     "GS1-03-8734": {
       "exam_year": 2010,
       "exam_type": "考研",
@@ -81755,6 +81780,11 @@
       "exam_type": "考研",
       "exam_org": "考研数学（一）"
     },
+    "GS1-04-9175": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
     "GS1-04-9858": {
       "exam_year": 2023,
       "exam_type": "考研",
@@ -81832,6 +81862,11 @@
     },
     "GS1-05-1510": {
       "exam_year": 2023,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
+    },
+    "GS1-05-1599": {
+      "exam_year": 2018,
       "exam_type": "竞赛",
       "exam_org": "全国大学生数学竞赛"
     },
@@ -81939,6 +81974,11 @@
       "exam_year": 2024,
       "exam_type": "考研",
       "exam_org": "考研数学（二）"
+    },
+    "GS1-05-3584": {
+      "exam_year": 2018,
+      "exam_type": "竞赛",
+      "exam_org": "全国大学生数学竞赛"
     },
     "GS1-05-3651": {
       "exam_year": 2023,
