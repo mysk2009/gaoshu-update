@@ -1019,10 +1019,11 @@ def _where(filters, student_view=True):
         # 与 kp 同一口径：% 和 _ 是 LIKE 通配符，用户输入必须转义，
         # 否则 q=% 会命中全库（等同空搜索，语义不对）
         esc = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        sql.append("(stem LIKE ? ESCAPE '\\' OR IFNULL(kp_main,'') LIKE ? ESCAPE '\\'"
+        sql.append("(id LIKE ? ESCAPE '\\' OR stem LIKE ? ESCAPE '\\'"
+                   " OR IFNULL(kp_main,'') LIKE ? ESCAPE '\\'"
                    " OR IFNULL(source,'') LIKE ? ESCAPE '\\')")
         like = "%" + esc + "%"
-        args += [like, like, like]
+        args += [like, like, like, like]
     return " WHERE " + " AND ".join(sql) if sql else "", args
 
 

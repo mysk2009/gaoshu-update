@@ -172,6 +172,100 @@ def _validate_exam_meta(exam_meta):
     return normalized
 
 
+def _validate_ext_kp_map(ext_kp_map):
+    if ext_kp_map is None:
+        return {}
+    if not isinstance(ext_kp_map, dict):
+        raise ValueError("ext_kp_map 必须是对象")
+    normalized = {}
+    for raw_old, raw_new in ext_kp_map.items():
+        old = str(raw_old or "").strip()
+        new = str(raw_new or "").strip()
+        if not old or not new:
+            raise ValueError("ext_kp_map 的原名和目标名都不能为空")
+        normalized[old] = new
+    return normalized
+
+
+def _validate_knowledge_points(knowledge_points):
+    if knowledge_points is None:
+        return {}
+    if not isinstance(knowledge_points, dict):
+        raise ValueError("knowledge_points 必须是对象")
+    normalized = {}
+    for raw_name, raw_meta in knowledge_points.items():
+        name = str(raw_name or "").strip()
+        if not name or not isinstance(raw_meta, dict):
+            raise ValueError("knowledge_points 条目格式错误")
+        chapter = str(raw_meta.get("chapter") or "").strip()
+        section = str(raw_meta.get("section") or "").strip()
+        if not chapter:
+            raise ValueError("%s 缺少 chapter" % name)
+        try:
+            grade = int(raw_meta.get("grade") or 1)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("%s.grade 不是整数" % name) from exc
+        normalized[name] = {
+            "chapter": chapter,
+            "section": section,
+            "grade": grade,
+        }
+    return normalized
+
+
+def _knowledge_points_path(db_path):
+    return os.path.join(os.path.dirname(os.path.abspath(db_path)), "knowledge_points.json")
+
+
+def _read_knowledge_points(db_path):
+    path = _knowledge_points_path(db_path)
+    try:
+        with open(path, "r", encoding="utf-8-sig") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError, TypeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _knowledge_points_satisfied(db_path, additions):
+    if not additions:
+        return True
+    current = _read_knowledge_points(db_path)
+    for name, meta in additions.items():
+        if current.get(name) != meta:
+            return False
+    return True
+
+
+def _merge_knowledge_points(db_path, additions):
+    if not additions:
+        return 0
+    current = _read_knowledge_points(db_path)
+    changed = 0
+    for name, meta in additions.items():
+        if current.get(name) != meta:
+            current[name] = meta
+            changed += 1
+    if not changed:
+        return 0
+    path = _knowledge_points_path(db_path)
+    temporary = path + ".tmp"
+    try:
+        with open(temporary, "w", encoding="utf-8", newline="\n") as handle:
+            json.dump(current, handle, ensure_ascii=False, indent=2)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            try:
+                os.remove(temporary)
+            except OSError:
+                pass
+    return changed
+
+
 def _load_payload(path):
     with open(path, "rb") as handle:
         raw = handle.read()
@@ -183,7 +277,15 @@ def _load_payload(path):
         raise ValueError("数据迁移文件根节点必须是对象")
     questions = _validate_questions(payload.get("questions"))
     exam_meta = _validate_exam_meta(payload.get("exam_meta"))
-    return questions, exam_meta, hashlib.sha256(raw).hexdigest()
+    ext_kp_map = _validate_ext_kp_map(payload.get("ext_kp_map"))
+    knowledge_points = _validate_knowledge_points(payload.get("knowledge_points"))
+    return (
+        questions,
+        exam_meta,
+        ext_kp_map,
+        knowledge_points,
+        hashlib.sha256(raw).hexdigest(),
+    )
 
 
 def apply_data_update(db_path, json_path=None, force=False):
@@ -202,7 +304,7 @@ def apply_data_update(db_path, json_path=None, force=False):
             "path": "",
         }
 
-    questions, exam_meta, payload_sha256 = _load_payload(path)
+    questions, exam_meta, ext_kp_map, knowledge_points, payload_sha256 = _load_payload(path)
     connection = sqlite3.connect(
         os.fspath(db_path),
         timeout=15,
@@ -215,7 +317,12 @@ def apply_data_update(db_path, json_path=None, force=False):
             "SELECT v FROM settings WHERE k=?",
             (UPDATE_SETTING_KEY,),
         ).fetchone()
-        if row is not None and str(row["v"]) == payload_sha256 and not force:
+        if (
+            row is not None
+            and str(row["v"]) == payload_sha256
+            and _knowledge_points_satisfied(db_path, knowledge_points)
+            and not force
+        ):
             return {
                 "ok": True,
                 "present": True,
@@ -226,6 +333,8 @@ def apply_data_update(db_path, json_path=None, force=False):
                 "inserted_questions": 0,
                 "skipped_questions": len(questions),
                 "updated_exam_meta": 0,
+                "updated_ext_kp": 0,
+                "updated_knowledge_points": 0,
             }
 
         connection.execute("BEGIN IMMEDIATE")
@@ -238,7 +347,12 @@ def apply_data_update(db_path, json_path=None, force=False):
                 "SELECT v FROM settings WHERE k=?",
                 (UPDATE_SETTING_KEY,),
             ).fetchone()
-            if marker is not None and str(marker["v"]) == payload_sha256 and not force:
+            if (
+                marker is not None
+                and str(marker["v"]) == payload_sha256
+                and _knowledge_points_satisfied(db_path, knowledge_points)
+                and not force
+            ):
                 connection.execute("ROLLBACK")
                 return {
                     "ok": True,
@@ -250,6 +364,8 @@ def apply_data_update(db_path, json_path=None, force=False):
                     "inserted_questions": 0,
                     "skipped_questions": len(questions),
                     "updated_exam_meta": 0,
+                    "updated_ext_kp": 0,
+                    "updated_knowledge_points": 0,
                 }
 
             now = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")
@@ -296,6 +412,19 @@ def apply_data_update(db_path, json_path=None, force=False):
                 )
                 updated_exam_meta += max(cursor.rowcount, 0)
 
+            updated_ext_kp = 0
+            for old_name, new_name in ext_kp_map.items():
+                cursor = connection.execute(
+                    "UPDATE questions SET kp_main=? "
+                    "WHERE id LIKE 'EXT-%' AND kp_main=?",
+                    (new_name, old_name),
+                )
+                updated_ext_kp += max(cursor.rowcount, 0)
+            updated_knowledge_points = _merge_knowledge_points(
+                db_path,
+                knowledge_points,
+            )
+
             connection.execute(
                 "INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)",
                 (UPDATE_SETTING_KEY, payload_sha256),
@@ -317,4 +446,8 @@ def apply_data_update(db_path, json_path=None, force=False):
         "skipped_questions": len(questions) - inserted,
         "updated_exam_meta": updated_exam_meta,
         "exam_meta_total": len(exam_meta),
+        "updated_ext_kp": updated_ext_kp,
+        "ext_kp_total": len(ext_kp_map),
+        "updated_knowledge_points": updated_knowledge_points,
+        "knowledge_points_total": len(knowledge_points),
     }
