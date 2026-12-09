@@ -1120,8 +1120,8 @@ def exam_papers():
         "SELECT exam_year, exam_org, MIN(exam_type) AS exam_type, "
         "COUNT(*) AS question_count, MIN(id) AS first_question_id "
         "FROM questions" + where +
-        " AND id LIKE 'GS1-%'"
-        " AND exam_year IS NOT NULL AND exam_org IS NOT NULL AND exam_org <> ''"
+        " AND TRIM(CAST(exam_year AS TEXT)) <> ''"
+        " AND exam_org IS NOT NULL AND TRIM(exam_org) <> ''"
         " GROUP BY exam_year, exam_org"
         " ORDER BY exam_year DESC, exam_org ASC"
     )
@@ -1145,7 +1145,7 @@ def exam_paper_questions(year, paper):
     sql = (
         "SELECT id, stem, type, level, kp_main, source, exam_year, exam_type, exam_org "
         "FROM questions" + where +
-        " AND id LIKE 'GS1-%' AND exam_year = ? AND exam_org = ?"
+        " AND exam_year = ? AND exam_org = ?"
         " ORDER BY type ASC, level ASC, id ASC"
     )
     with conn() as c:
