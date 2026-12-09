@@ -7,10 +7,10 @@
       "url": "https://gaoshu-update.onrender.com/app/__init__.py"
     },
     {
-      "path": "app/_data_updates/update_20261208.json",
-      "sha256": "8e2c68a3a52bd9b49eb0a40754d4e11a952c2114110b8ef63a228d6cbc742afc",
-      "size": 143445,
-      "url": "https://gaoshu-update.onrender.com/app/_data_updates/update_20261208.json"
+      "path": "app/_data_updates/update_20261209.json",
+      "sha256": "9d177bf83b78bfa2301509af04b342f1cc18803fcad030b7d0f5863c5ecc98ef",
+      "size": 3546852,
+      "url": "https://gaoshu-update.onrender.com/app/_data_updates/update_20261209.json"
     },
     {
       "path": "app/ai.py",
@@ -38,8 +38,8 @@
     },
     {
       "path": "app/data_update.py",
-      "sha256": "ff3b7fb14b80ab0b9fa41820a18dd8723c2d08a17ca306854367e2869bcad5f2",
-      "size": 10058,
+      "sha256": "224f624182700d87ae21ddda908af493b187f9d178464ad5a24bbb6c15eb6580",
+      "size": 10738,
       "url": "https://gaoshu-update.onrender.com/app/data_update.py"
     },
     {
@@ -248,7 +248,7 @@
     },
     {
       "path": "remote_update.py",
-      "sha256": "f02f92d50abf09d46808fcc2c39cc4cc49bde76c28161f4343d87ee672571e40",
+      "sha256": "debaf9c198e40430fb4eb4d078aed02791c6b617abe79b19674cf542a0c96bdd",
       "size": 44162,
       "url": "https://gaoshu-update.onrender.com/remote_update.py"
     },
@@ -1251,5 +1251,5 @@
   ],
   "generated_at": "",
   "schema": 1,
-  "version": "87"
+  "version": "88"
 }

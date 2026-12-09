@@ -29,7 +29,7 @@ SCHEMA_VERSION = 1
 ALLOWED_PREFIXES = ("app/", "web/dist/")
 # 根目录下允许单独更新的文件（精确匹配，不做前缀放行）
 ALLOWED_ROOT_FILES = ("remote_update.py",)
-ALLOWED_DATA_FILES = ("data/update_20261208.json",)
+ALLOWED_DATA_FILES = ("data/update_20261209.json",)
 ALLOWED_EXACT_FILES = ALLOWED_ROOT_FILES + ALLOWED_DATA_FILES
 WEB_DIST_PREFIX = "web/dist/"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")

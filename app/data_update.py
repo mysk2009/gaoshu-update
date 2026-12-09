@@ -11,8 +11,8 @@ from datetime import datetime
 from app.paths import DATA_DIR, RES_DIR
 
 
-UPDATE_FILENAME = "update_20261208.json"
-UPDATE_SETTING_KEY = "data_update_20261208_applied"
+UPDATE_FILENAME = "update_20261209.json"
+UPDATE_SETTING_KEY = "data_update_20261209_applied"
 QUESTION_FIELDS = (
     "id",
     "stem",
@@ -87,6 +87,31 @@ def _json_column(value, field):
     return json.dumps(value, ensure_ascii=False)
 
 
+def _images_column(value, qid):
+    """Normalize payload images to the database's legacy comma-separated form."""
+    if value is None:
+        return ""
+    if isinstance(value, (list, tuple)):
+        items = value
+    else:
+        raw = str(value).strip()
+        if not raw:
+            return ""
+        try:
+            parsed = json.loads(raw)
+        except ValueError:
+            items = raw.split(",")
+        else:
+            if not isinstance(parsed, list):
+                raise ValueError("%s.images 必须使用文件名数组" % qid)
+            items = parsed
+    return ",".join(
+        str(item).strip()
+        for item in items
+        if str(item).strip()
+    )
+
+
 def _validate_questions(questions):
     if not isinstance(questions, list):
         raise ValueError("questions 必须是数组")
@@ -119,7 +144,7 @@ def _validate_questions(questions):
             raise ValueError("%s.level 不是整数" % qid) from exc
         item["options"] = _json_column(item["options"], qid + ".options")
         item["solution"] = _json_column(item["solution"], qid + ".solution")
-        item["images"] = _json_column(item["images"], qid + ".images")
+        item["images"] = _images_column(item["images"], qid)
         normalized.append(item)
     return normalized
 
