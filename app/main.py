@@ -2,7 +2,7 @@
 """FastAPI 入口。
 
 启动：uvicorn app.main:app --port 8000
-     或双击根目录的 启动大学数学学科题目推荐系统.bat
+     或双击根目录的 启动高数题库.bat
 
 首次启动会自动建库；如果库里没有题、而 data/questions.csv 存在，就自动导入一次。
 """

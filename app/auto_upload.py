@@ -250,7 +250,7 @@ def _upload_once() -> None:
                     "class_code": identity["class_code"],
                     "device_uuid": identity["device_uuid"],
                     "nickname": nickname,
-                    "app_version": "1.10",
+                    "app_version": "1.0",
                     "student_no": identity["student_no"],
                     "real_name": identity["real_name"],
                     "attempts": batch,

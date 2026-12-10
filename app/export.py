@@ -201,7 +201,7 @@ def latex_to_text(latex):
 
 
 class _Writer:
-    def __init__(self, title="大学数学学科题目推荐系统 · 练习卷", subtitle=""):
+    def __init__(self, title="一人一档高等数学练习推荐系统 · 练习卷", subtitle=""):
         self.doc = pymupdf.open()
         self.pages = []
         self.inserted_images = 0
@@ -868,7 +868,7 @@ def build_pdf(questions, mode="paper", per_page=4, blank_lines=6, levels=None, t
     subtitle = "共 %d 道　｜　作答人：%s　｜　%s" % (
         len(qs), student or "＿＿＿＿", "题卷" if mode == "paper" else
         ("答案卷" if mode == "answer" else "题卷 + 答案"))
-    w = _Writer(title or "大学数学学科题目推荐系统 · 练习卷", subtitle)
+    w = _Writer(title or "一人一档高等数学练习推荐系统 · 练习卷", subtitle)
 
     count_on_page = 0
     for idx, q in enumerate(qs, start=1):
