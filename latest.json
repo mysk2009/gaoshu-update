@@ -50,8 +50,8 @@
     },
     {
       "path": "app/export.py",
-      "sha256": "2aa1a9c22b57fc49453abae2f277650c216b0c88dea645e0f7f0114a52bc47f5",
-      "size": 39048,
+      "sha256": "b3fc771e941e16b2cba24590acb810e159bcae739bf09b9c8f2fced14d148a18",
+      "size": 39037,
       "url": "https://gaoshu-update.onrender.com/app/export.py"
     },
     {
@@ -140,8 +140,8 @@
     },
     {
       "path": "app/roster.py",
-      "sha256": "4932c0e4792ba0f64433253e7f511278ad45764969be253f5cdb68f915686fe3",
-      "size": 15897,
+      "sha256": "950263573695df9b498865707a2bfbd1d4816b47d43444d6352e64c45850074e",
+      "size": 15869,
       "url": "https://gaoshu-update.onrender.com/app/roster.py"
     },
     {
@@ -182,8 +182,8 @@
     },
     {
       "path": "app/routes_export.py",
-      "sha256": "97d114fb9af114864f4613135204d70cbcae84207a1291c9c876263cd049be4d",
-      "size": 3156,
+      "sha256": "88e4d1fd02d97716f2caf5d56548019cb362aab73fcdc3dfd07a66c8f9e574cf",
+      "size": 3023,
       "url": "https://gaoshu-update.onrender.com/app/routes_export.py"
     },
     {
@@ -613,10 +613,10 @@
       "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-4QJhJJxC.css"
     },
     {
-      "path": "web/dist/assets/index-CkFfWOby.js",
-      "sha256": "f5a1b2b95b8d06d371bc7f05a0308a9bc7ed3891a5a7a81c52b4deb7709c38c1",
-      "size": 1077172,
-      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-CkFfWOby.js"
+      "path": "web/dist/assets/index-Gk3pzLgE.js",
+      "sha256": "1b6ce13a55ff1f2e0dffa650095e5b47dcbdf0e3e8a02711f083268033a94748",
+      "size": 1078009,
+      "url": "https://gaoshu-update.onrender.com/web/dist/assets/index-Gk3pzLgE.js"
     },
     {
       "path": "web/dist/bg/bg-abstract-20261108-160041-0.png",
@@ -1244,12 +1244,12 @@
     },
     {
       "path": "web/dist/index.html",
-      "sha256": "d473bcc32ae7c529a015616a2d6ff9854de7ce81af084e53a3a0d31ac53316f7",
+      "sha256": "2c91339e0622f992c2aa571dbf34d40f7cf1be997bd0ecb98195cb873b2f273a",
       "size": 692,
       "url": "https://gaoshu-update.onrender.com/web/dist/index.html"
     }
   ],
   "generated_at": "",
   "schema": 1,
-  "version": "90"
+  "version": "92"
 }

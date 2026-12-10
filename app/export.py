@@ -866,7 +866,7 @@ def build_pdf(questions, mode="paper", per_page=4, blank_lines=6, levels=None, t
     blank_lines = max(0, min(20, int(blank_lines or 0)))
 
     subtitle = "共 %d 道　｜　作答人：%s　｜　%s" % (
-        len(qs), student or "＿＿＿＿", "题卷" if mode == "paper" else
+        len(qs), "测试学生", "题卷" if mode == "paper" else
         ("答案卷" if mode == "answer" else "题卷 + 答案"))
     w = _Writer(title or "一人一档高等数学练习推荐系统 · 练习卷", subtitle)
 

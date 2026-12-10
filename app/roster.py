@@ -19,8 +19,7 @@ AUTO_PREFIX_RE = re.compile(r"^[A-Za-z0-9-]{1,16}$")
 _BLANK_ROW_LIMIT = 20
 ROSTER_TEMPLATE_ROWS = (
     ("学号", "姓名"),
-    ("202601001", "张小明"),
-    ("202601002", "李小红"),
+    ("ANON001", "测试学生001"),
 )
 
 

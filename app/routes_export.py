@@ -55,10 +55,7 @@ def export_pdf(body: ExportIn, authorization: Optional[str] = Header(None)):
             qs.append(q)
     if not qs:
         raise HTTPException(404, "选中的题目都不存在或已下架")
-    student = body.student or ""
-    if not student and body.user_id:
-        u = db.get_user(body.user_id)
-        student = (u or {}).get("nickname") or ""
+    student = "测试学生"
     try:
         pdf = export.build_pdf(qs, mode=body.mode, per_page=body.per_page,
                                blank_lines=body.blank_lines, levels=body.levels,
