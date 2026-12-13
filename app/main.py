@@ -158,11 +158,17 @@ def seed_if_empty():
     db.init_db()
     try:
         migration = data_update.apply_data_update(db.DB_PATH)
-        if migration.get("present") and not migration.get("skipped"):
+        if migration.get("failed_packages"):
             print(
-                "[data-update] %s：新增 %d 题，补齐 %d 条年份"
+                "[data-update] 有数据包应用失败：%s"
+                % ", ".join(migration["failed_packages"]),
+                flush=True,
+            )
+        elif migration.get("applied_packages"):
+            print(
+                "[data-update] 已应用数据包 %s：新增 %d 题，补齐 %d 条年份"
                 % (
-                    os.path.basename(migration.get("path") or ""),
+                    ", ".join(migration["applied_packages"]),
                     migration.get("inserted_questions", 0),
                     migration.get("updated_exam_meta", 0),
                 ),

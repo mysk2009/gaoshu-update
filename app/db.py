@@ -1172,7 +1172,6 @@ def exam_candidates(years=None, sources=None, types=None, level_min=None,
     where, args = _where({}, student_view=True)
     clauses = [where]
     args = list(args)
-    clauses.append("id LIKE 'GS1-%'")
     clauses.append("exam_year IS NOT NULL")
 
     year_values = []

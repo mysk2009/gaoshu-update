@@ -5,14 +5,16 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sqlite3
 from datetime import datetime
 
 from app.paths import DATA_DIR, RES_DIR
 
 
-UPDATE_FILENAME = "update_20261209.json"
-UPDATE_SETTING_KEY = "data_update_20261209_applied"
+UPDATE_FILENAME_PATTERN = re.compile(r"^update_(\d{8})\.json$")
+UPDATE_SETTING_PREFIX = "data_update_"
+UPDATE_SETTING_SUFFIX = "_applied"
 QUESTION_FIELDS = (
     "id",
     "stem",
@@ -41,34 +43,64 @@ def _dedupe(paths):
         yield absolute
 
 
-def update_file_candidates():
-    """Return install-local and bundled locations for the data payload."""
+def update_setting_key(update_date):
+    return "%s%s%s" % (
+        UPDATE_SETTING_PREFIX,
+        str(update_date),
+        UPDATE_SETTING_SUFFIX,
+    )
+
+
+def _update_roots():
     app_dir = os.path.dirname(os.path.abspath(__file__))
     runtime_root = os.path.dirname(app_dir)
     install_root = os.path.dirname(runtime_root)
     return tuple(
         _dedupe(
             (
-                os.path.join(app_dir, "_data_updates", UPDATE_FILENAME),
-                os.path.join(runtime_root, "data", UPDATE_FILENAME),
-                os.path.join(install_root, "data", UPDATE_FILENAME),
-                os.path.join(RES_DIR, "data", UPDATE_FILENAME),
-                os.path.join(DATA_DIR, UPDATE_FILENAME),
+                os.path.join(app_dir, "_data_updates"),
+                os.path.join(runtime_root, "data"),
+                os.path.join(install_root, "data"),
+                os.path.join(RES_DIR, "data"),
+                DATA_DIR,
             )
         )
     )
 
 
-def resolve_update_file(json_path=None):
+def update_file_candidates():
+    """Return every OTA payload, ordered by filename date ascending."""
+    by_date = {}
+    for root in _update_roots():
+        try:
+            names = sorted(os.listdir(root))
+        except OSError:
+            continue
+        for name in names:
+            match = UPDATE_FILENAME_PATTERN.match(name)
+            if match is None:
+                continue
+            update_date = match.group(1)
+            path = os.path.join(root, name)
+            if os.path.isfile(path) and update_date not in by_date:
+                by_date[update_date] = os.path.abspath(path)
+    return tuple(by_date[update_date] for update_date in sorted(by_date))
+
+
+def resolve_update_files(json_path=None):
+    """Resolve an explicit payload, or all discovered payloads in date order."""
     if json_path:
         path = os.path.abspath(json_path)
         if not os.path.isfile(path):
             raise FileNotFoundError(path)
-        return path
-    for path in update_file_candidates():
-        if os.path.isfile(path):
-            return path
-    return None
+        return (path,)
+    return update_file_candidates()
+
+
+def resolve_update_file(json_path=None):
+    """Return the first payload for compatibility with older callers."""
+    paths = resolve_update_files(json_path)
+    return paths[0] if paths else None
 
 
 def _json_column(value, field):
@@ -317,23 +349,18 @@ def _load_payload(path):
     )
 
 
-def apply_data_update(db_path, json_path=None, force=False):
-    """Merge one OTA payload without overwriting any existing question data.
-
-    Questions are inserted by id with ``INSERT OR IGNORE``. Exam metadata is
-    written only while the row's ``exam_year`` is empty. The settings marker
-    is the payload SHA-256, so a normal repeat launch only reads one key.
-    """
-    path = resolve_update_file(json_path)
-    if path is None:
-        return {
-            "ok": True,
-            "present": False,
-            "skipped": True,
-            "path": "",
-        }
-
-    questions, exam_meta, ext_kp_map, knowledge_points, payload_sha256 = _load_payload(path)
+def _apply_one_data_update(db_path, path, force=False):
+    """Apply one dated OTA payload and record its own idempotency marker."""
+    filename_match = UPDATE_FILENAME_PATTERN.match(os.path.basename(path))
+    if filename_match is None:
+        raise ValueError(
+            "data update filename must match update_YYYYMMDD.json: %s" % path
+        )
+    update_date = filename_match.group(1)
+    setting_key = update_setting_key(update_date)
+    questions, exam_meta, ext_kp_map, knowledge_points, payload_sha256 = (
+        _load_payload(path)
+    )
     connection = sqlite3.connect(
         os.fspath(db_path),
         timeout=15,
@@ -342,25 +369,27 @@ def apply_data_update(db_path, json_path=None, force=False):
     connection.row_factory = sqlite3.Row
     try:
         connection.execute("PRAGMA busy_timeout=15000")
+        connection.execute(
+            "CREATE TABLE IF NOT EXISTS settings ("
+            "k TEXT PRIMARY KEY, v TEXT)"
+        )
         row = connection.execute(
             "SELECT v FROM settings WHERE k=?",
-            (UPDATE_SETTING_KEY,),
+            (setting_key,),
         ).fetchone()
-        if (
-            row is not None
-            and str(row["v"]) == payload_sha256
-            and _knowledge_points_satisfied(db_path, knowledge_points)
-            and not _database_updates_pending(connection, ext_kp_map, exam_meta)
-            and not force
-        ):
+        if row is not None and not force:
             return {
                 "ok": True,
+                "failed": False,
                 "present": True,
                 "skipped": True,
                 "reason": "marker",
+                "date": update_date,
+                "setting_key": setting_key,
                 "path": path,
                 "payload_sha256": payload_sha256,
                 "inserted_questions": 0,
+                "updated_questions": 0,
                 "skipped_questions": len(questions),
                 "updated_exam_meta": 0,
                 "updated_ext_kp": 0,
@@ -375,24 +404,22 @@ def apply_data_update(db_path, json_path=None, force=False):
             )
             marker = connection.execute(
                 "SELECT v FROM settings WHERE k=?",
-                (UPDATE_SETTING_KEY,),
+                (setting_key,),
             ).fetchone()
-            if (
-                marker is not None
-                and str(marker["v"]) == payload_sha256
-                and _knowledge_points_satisfied(db_path, knowledge_points)
-                and not _database_updates_pending(connection, ext_kp_map, exam_meta)
-                and not force
-            ):
+            if marker is not None and not force:
                 connection.execute("ROLLBACK")
                 return {
                     "ok": True,
+                    "failed": False,
                     "present": True,
                     "skipped": True,
                     "reason": "marker",
+                    "date": update_date,
+                    "setting_key": setting_key,
                     "path": path,
                     "payload_sha256": payload_sha256,
                     "inserted_questions": 0,
+                    "updated_questions": 0,
                     "skipped_questions": len(questions),
                     "updated_exam_meta": 0,
                     "updated_ext_kp": 0,
@@ -401,13 +428,20 @@ def apply_data_update(db_path, json_path=None, force=False):
 
             now = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")
             inserted = 0
+            upserted = 0
             for item in questions:
+                exists = connection.execute(
+                    "SELECT 1 FROM questions WHERE id=? LIMIT 1",
+                    (item["id"],),
+                ).fetchone()
                 cursor = connection.execute(
-                    "INSERT OR IGNORE INTO questions("
+                    "INSERT INTO questions("
                     "id,stem,options,answer,solution,kp_main,kp_rel,level,"
                     "type,source,exam_year,exam_type,exam_org,images,"
                     "proof_state,created_at,updated_at"
-                    ") VALUES(?,?,?,?,?,?,'[]',?,?,?,?,?,?,?,'rendered',?,?)",
+                    ") VALUES(?,?,?,?,?,?,'[]',?,?,?,?,?,?,?,'rendered',?,?) "
+                    "ON CONFLICT(id) DO UPDATE SET "
+                    "updated_at=excluded.updated_at",
                     (
                         item["id"],
                         item["stem"],
@@ -426,14 +460,16 @@ def apply_data_update(db_path, json_path=None, force=False):
                         now,
                     ),
                 )
-                inserted += max(cursor.rowcount, 0)
+                if exists is None:
+                    inserted += max(cursor.rowcount, 0)
+                else:
+                    upserted += max(cursor.rowcount, 0)
 
             updated_exam_meta = 0
             for qid, meta in exam_meta.items():
                 cursor = connection.execute(
                     "UPDATE questions SET exam_year=?,exam_type=?,exam_org=? "
-                    "WHERE id=? AND (exam_year IS NULL "
-                    "OR TRIM(CAST(exam_year AS TEXT))='')",
+                    "WHERE id=?",
                     (
                         meta["exam_year"],
                         meta["exam_type"],
@@ -459,8 +495,9 @@ def apply_data_update(db_path, json_path=None, force=False):
             )
 
             connection.execute(
-                "INSERT OR REPLACE INTO settings(k,v) VALUES(?,?)",
-                (UPDATE_SETTING_KEY, payload_sha256),
+                "INSERT INTO settings(k,v) VALUES(?,?) "
+                "ON CONFLICT(k) DO UPDATE SET v=excluded.v",
+                (setting_key, payload_sha256),
             )
             connection.execute("COMMIT")
         except Exception:
@@ -471,11 +508,15 @@ def apply_data_update(db_path, json_path=None, force=False):
 
     return {
         "ok": True,
+        "failed": False,
         "present": True,
         "skipped": False,
+        "date": update_date,
+        "setting_key": setting_key,
         "path": path,
         "payload_sha256": payload_sha256,
         "inserted_questions": inserted,
+        "updated_questions": upserted,
         "skipped_questions": len(questions) - inserted,
         "updated_exam_meta": updated_exam_meta,
         "exam_meta_total": len(exam_meta),
@@ -483,4 +524,114 @@ def apply_data_update(db_path, json_path=None, force=False):
         "ext_kp_total": len(ext_kp_map),
         "updated_knowledge_points": updated_knowledge_points,
         "knowledge_points_total": len(knowledge_points),
+    }
+
+
+def apply_data_update(db_path, json_path=None, force=False):
+    """Apply every dated payload in order while isolating per-package failures."""
+    paths = resolve_update_files(json_path)
+    if not paths:
+        return {
+            "ok": True,
+            "present": False,
+            "skipped": True,
+            "path": "",
+            "paths": [],
+            "packages": [],
+            "applied_packages": [],
+            "skipped_packages": [],
+            "failed_packages": [],
+        }
+
+    packages = []
+    for path in paths:
+        filename_match = UPDATE_FILENAME_PATTERN.match(os.path.basename(path))
+        update_date = filename_match.group(1)
+        print(
+            "[data-update] 开始处理 %s" % os.path.basename(path),
+            flush=True,
+        )
+        try:
+            result = _apply_one_data_update(db_path, path, force=force)
+        except Exception as exc:
+            result = {
+                "ok": False,
+                "failed": True,
+                "present": True,
+                "skipped": False,
+                "reason": "error",
+                "date": update_date,
+                "setting_key": update_setting_key(update_date),
+                "path": path,
+                "error": "%s: %s" % (type(exc).__name__, exc),
+                "inserted_questions": 0,
+                "updated_questions": 0,
+                "updated_exam_meta": 0,
+                "updated_ext_kp": 0,
+                "updated_knowledge_points": 0,
+            }
+            print(
+                "[data-update][ERROR] %s 应用失败，继续处理后续包：%s"
+                % (os.path.basename(path), result["error"]),
+                flush=True,
+            )
+        else:
+            if result["skipped"]:
+                print(
+                    "[data-update] %s 已应用，跳过重复合并" % update_date,
+                    flush=True,
+                )
+            else:
+                print(
+                    "[data-update] %s 应用完成：新增 %d 题，UPSERT %d 题，"
+                    "补齐年级 %d 条，映射知识点 %d 条"
+                    % (
+                        update_date,
+                        result["inserted_questions"],
+                        result["updated_questions"],
+                        result["updated_exam_meta"],
+                        result["updated_ext_kp"],
+                    ),
+                    flush=True,
+                )
+        packages.append(result)
+
+    failed_packages = [
+        item["date"] for item in packages if item.get("failed")
+    ]
+    applied_packages = [
+        item["date"]
+        for item in packages
+        if not item.get("failed") and not item.get("skipped")
+    ]
+    skipped_packages = [
+        item["date"]
+        for item in packages
+        if not item.get("failed") and item.get("skipped")
+    ]
+    return {
+        "ok": not failed_packages,
+        "present": True,
+        "skipped": not applied_packages and not failed_packages,
+        "path": packages[-1]["path"],
+        "paths": [item["path"] for item in packages],
+        "packages": packages,
+        "applied_packages": applied_packages,
+        "skipped_packages": skipped_packages,
+        "failed_packages": failed_packages,
+        "inserted_questions": sum(
+            item.get("inserted_questions", 0) for item in packages
+        ),
+        "updated_questions": sum(
+            item.get("updated_questions", 0) for item in packages
+        ),
+        "updated_exam_meta": sum(
+            item.get("updated_exam_meta", 0) for item in packages
+        ),
+        "updated_ext_kp": sum(
+            item.get("updated_ext_kp", 0) for item in packages
+        ),
+        "updated_knowledge_points": sum(
+            item.get("updated_knowledge_points", 0) for item in packages
+        ),
     }
