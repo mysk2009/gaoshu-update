@@ -54,7 +54,7 @@ LEVELS = 6
 KINDS = ("single", "blank", "calc", "proof")
 STATES = ("pending", "proofed", "rendered", "offline", "rejected")
 SOURCE_GROUPS = (
-    ("kaoyan", "考研真题（1987–2025）"),
+    ("kaoyan", "考研真题（1987–2026）"),
     ("contest", "竞赛真题（第 9–16 届）"),
 )
 OTHER_SOURCE_GROUP = ("other", "其他来源")

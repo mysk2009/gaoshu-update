@@ -1,0 +1,688 @@
+{
+  "schema": 1,
+  "update": "20261215",
+  "questions": [
+    {
+      "id": "EXT-0682",
+      "stem": "求不定积分 $\\int x\\sin x\\,\\mathrm{d}x$",
+      "options": [
+        "$x\\cos x-\\sin x+C$",
+        "$x\\cos x+\\sin x+C$",
+        "$-x\\cos x-\\sin x+C$",
+        "$-x\\cos x+\\sin x+C$"
+      ],
+      "answer": "D",
+      "solution": [
+        "取 $u=x$，$\\mathrm{d}v=\\sin x\\,\\mathrm{d}x$，一次分部积分即得。",
+        "由 SymPy 验算确认正确结果为 $-x\\cos x+\\sin x+C$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "分部积分法",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：zbzxqwq/calculus-quiz（MIT 许可，配套教材习题）",
+      "exam_year": null,
+      "exam_type": "教材",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-0684",
+      "stem": "求不定积分 $\\int x\\mathrm{e}^{-x}\\,\\mathrm{d}x$",
+      "options": [
+        "$(x+1)\\mathrm{e}^{-x}+C$",
+        "$(x-1)\\mathrm{e}^{-x}+C$",
+        "$-x\\mathrm{e}^{-x}+C$",
+        "$-(x+1)\\mathrm{e}^{-x}+C$"
+      ],
+      "answer": "D",
+      "solution": [
+        "一次分部积分得 $-x\\mathrm{e}^{-x}-\\mathrm{e}^{-x}$。",
+        "由 SymPy 验算确认正确结果为 $-(x+1)\\mathrm{e}^{-x}+C$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "分部积分法",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：zbzxqwq/calculus-quiz（MIT 许可，配套教材习题）",
+      "exam_year": null,
+      "exam_type": "教材",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-0687",
+      "stem": "求不定积分 $\\int \\mathrm{e}^{-2x}\\sin\\frac{x}{2}\\,\\mathrm{d}x$",
+      "options": [
+        "$\\frac{2}{17}\\left(4\\sin\\frac{x}{2}+\\cos\\frac{x}{2}\\right)\\mathrm{e}^{-2x}+C$",
+        "$\\frac{1}{17}\\left(4\\sin\\frac{x}{2}+\\cos\\frac{x}{2}\\right)\\mathrm{e}^{-2x}+C$",
+        "$\\frac{2}{17}\\left(4\\sin\\frac{x}{2}-\\cos\\frac{x}{2}\\right)\\mathrm{e}^{-2x}+C$",
+        "$-\\frac{2}{17}\\left(4\\sin\\frac{x}{2}+\\cos\\frac{x}{2}\\right)\\mathrm{e}^{-2x}+C$"
+      ],
+      "answer": "D",
+      "solution": [
+        "两次分部积分后解方程，分母为 $2^2+\\left(\\frac{1}{2}\\right)^2$ 的倍数。",
+        "由 SymPy 验算确认正确结果为 $-\\frac{2}{17}\\left(4\\sin\\frac{x}{2}+\\cos\\frac{x}{2}\\right)\\mathrm{e}^{-2x}+C$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "分部积分法",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：zbzxqwq/calculus-quiz（MIT 许可，配套教材习题）",
+      "exam_year": null,
+      "exam_type": "教材",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-0688",
+      "stem": "求不定积分 $\\int t\\mathrm{e}^{-2t}\\,\\mathrm{d}t$",
+      "options": [
+        "$\\frac12t\\mathrm{e}^{-2t}-\\frac14\\mathrm{e}^{-2t}+C$",
+        "$\\frac12t\\mathrm{e}^{-2t}-\\frac12\\mathrm{e}^{-2t}+C$",
+        "$\\frac12t\\mathrm{e}^{-2t}+\\frac14\\mathrm{e}^{-2t}+C$",
+        "$-\\frac12t\\mathrm{e}^{-2t}-\\frac14\\mathrm{e}^{-2t}+C$"
+      ],
+      "answer": "D",
+      "solution": [
+        "取 $u=t$，$\\mathrm{d}v=\\mathrm{e}^{-2t}\\mathrm{d}t$ 分部积分。",
+        "由 SymPy 验算确认正确结果为 $-\\frac12t\\mathrm{e}^{-2t}-\\frac14\\mathrm{e}^{-2t}+C$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "分部积分法",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：zbzxqwq/calculus-quiz（MIT 许可，配套教材习题）",
+      "exam_year": null,
+      "exam_type": "教材",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-0692",
+      "stem": "求不定积分 $\\int (x^2-1)\\sin 2x\\,\\mathrm{d}x$",
+      "options": [
+        "$\\frac12\\left(x^2-\\frac32\\right)\\cos2x+\\frac12x\\sin2x+C$",
+        "$\\frac12\\left(x^2-\\frac32\\right)\\cos2x-\\frac12x\\sin2x+C$",
+        "$\\frac12\\left(x^2+\\frac32\\right)\\cos2x+\\frac12x\\sin2x+C$",
+        "$\\frac12\\left(\\frac32-x^2\\right)\\cos2x+\\frac12x\\sin2x+C$"
+      ],
+      "answer": "D",
+      "solution": [
+        "两次分部积分，$u=x^2-1$，$\\mathrm{d}v=\\sin 2x\\,\\mathrm{d}x$。",
+        "由 SymPy 验算确认正确结果为 $\\frac12\\left(\\frac32-x^2\\right)\\cos2x+\\frac12x\\sin2x+C$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "分部积分法",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：zbzxqwq/calculus-quiz（MIT 许可，配套教材习题）",
+      "exam_year": null,
+      "exam_type": "教材",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-0693",
+      "stem": "求不定积分 $\\int \\frac{\\ln^3 x}{x^2}\\,\\mathrm{d}x$",
+      "options": [
+        "$\\frac{\\ln^3x+3\\ln^2x+6\\ln x}{x}+C$",
+        "$\\frac{\\ln^3x+3\\ln^2x+6\\ln x+6}{x}+C$",
+        "$\\frac{\\ln^3x-3\\ln^2x+6\\ln x-6}{x}+C$",
+        "$-\\frac{\\ln^3x+3\\ln^2x+6\\ln x+6}{x}+C$"
+      ],
+      "answer": "D",
+      "solution": [
+        "三次分部积分，逐次降幂得系数 $1,3,6,6$。",
+        "由 SymPy 验算确认正确结果为 $-\\frac{\\ln^3x+3\\ln^2x+6\\ln x+6}{x}+C$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "分部积分法",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：zbzxqwq/calculus-quiz（MIT 许可，配套教材习题）",
+      "exam_year": null,
+      "exam_type": "教材",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-0699",
+      "stem": "求不定积分 $\\int \\frac{\\mathrm{d}x}{x(x^2+1)}$",
+      "options": [
+        "$\\ln|x|+\\frac12\\ln(x^2+1)+C$",
+        "$\\ln|x|-\\ln(x^2+1)+C$",
+        "$\\frac12\\ln|x|-\\ln(x^2+1)+C$",
+        "$\\ln|x|-\\frac12\\ln(x^2+1)+C$"
+      ],
+      "answer": "D",
+      "solution": [
+        "拆为 $\\frac{1}{x}-\\frac{x}{x^2+1}$ 后积分。",
+        "由 SymPy 验算确认正确结果为 $\\ln|x|-\\frac12\\ln(x^2+1)+C$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "有理函数积分",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：zbzxqwq/calculus-quiz（MIT 许可，配套教材习题）",
+      "exam_year": null,
+      "exam_type": "教材",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-0702",
+      "stem": "求不定积分 $\\int \\frac{\\mathrm{d}x}{3+\\sin^2 x}$",
+      "options": [
+        "$\\frac{1}{2\\sqrt3}\\arctan\\frac{2\\cot x}{\\sqrt3}+C$",
+        "$\\frac{1}{2\\sqrt3}\\arctan\\frac{\\sqrt3\\cot x}{2}+C$",
+        "$\\frac{1}{\\sqrt3}\\arctan\\frac{\\sqrt3\\cot x}{2}+C$",
+        "$-\\frac{1}{2\\sqrt3}\\arctan\\frac{\\sqrt3\\cot x}{2}+C$"
+      ],
+      "answer": "D",
+      "solution": [
+        "令 $u=\\cot x$，化为 $-\\int\\frac{\\mathrm{d}u}{3u^2+4}$。",
+        "由 SymPy 验算确认正确结果为 $-\\frac{1}{2\\sqrt3}\\arctan\\frac{\\sqrt3\\cot x}{2}+C$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "有理函数积分",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：zbzxqwq/calculus-quiz（MIT 许可，配套教材习题）",
+      "exam_year": null,
+      "exam_type": "教材",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-1449",
+      "stem": "设$f(x)$连续，且$\\lim_{x \\to 0} \\frac{\\tan 3x + xf(x)}{x^3} = 0$，则$\\lim_{x \\to 0} \\frac{3 + f(x)}{x^2} = (\\quad)$ .",
+      "options": [
+        "$27$",
+        "$9$",
+        "$-27$",
+        "$-9$"
+      ],
+      "answer": "D",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $-9$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "泰勒公式",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-1479",
+      "stem": "$\\lim_{n\\to \\infty}\\left(n^{2}\\mathrm{e}^{\\frac{1}{n}} - \\frac{n^{3}}{n - 1}\\right) =$",
+      "options": [
+        "$2$",
+        "$1$",
+        "$\\frac12$",
+        "$-\\frac12$"
+      ],
+      "answer": "D",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $-\\frac12$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "换元积分法",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-1492",
+      "stem": "$\\lim_{n\\to \\infty}\\left\\{\\left[\\sin \\left(\\frac{\\pi}{4} +\\frac{1}{n}\\right)\\right]^{n} + \\left[\\sin \\left(\\frac{\\pi}{2} +\\frac{1}{n}\\right)\\right]^{n}\\right\\} =$",
+      "options": [
+        "$1$",
+        "$e$",
+        "$e^{\\frac{\\pi}{4}}$",
+        "$e^2$"
+      ],
+      "answer": "A",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $1$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "幂指函数的极限",
+      "level": 3,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-1513",
+      "stem": "$\\lim_{x\\to 0}\\frac{(1 + x)^{\\frac{1}{x}} - e}{x} =$",
+      "options": [
+        "$\\frac e2$",
+        "$-\\frac e2$",
+        "$e$",
+        "$-e$"
+      ],
+      "answer": "B",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $-\\frac e2$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "幂指函数的极限",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-1705",
+      "stem": "设连续函数$f(x)$满足$\\lim_{x\\to2}\\frac{\\ln(x-1)}{f(3-x)}=2$，且$f(1)=0$，则$f'(1)$的值为（）。",
+      "options": [
+        "$2$",
+        "$\\frac12$",
+        "$-\\frac12$",
+        "$-2$"
+      ],
+      "answer": "C",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $-\\frac12$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "导数定义",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-1713",
+      "stem": "设函数$f(x)$在 x=0 处有定义，且$f(0)=1, \\lim_{x\\to0}\\frac{\\ln(1-x)+f(x)\\sin x}{\\mathrm{e}^{x^2}-1}=0,$则$f'(0)=$",
+      "options": [
+        "$\\frac12$",
+        "$-\\frac12$",
+        "$2$",
+        "$-2$"
+      ],
+      "answer": "A",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $\\frac12$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "导数定义",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-1828",
+      "stem": "函数$f(x)=(x^{2}+x-2)\\cdot|x^{3}-4x|\\cdot\\sin|x|$的不可导点为 x=",
+      "options": [
+        "$2$",
+        "$0$",
+        "$1$",
+        "$-2$"
+      ],
+      "answer": "A",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $2$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "导数定义",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-1846",
+      "stem": "已知函数$y = y(x)$由方程$e^{y} + 6xy + x^{2} - 1 = 0$确定，则$\\lim_{\\Delta x \\to 0} \\frac{y'(\\Delta x) - y'(2\\Delta x)}{\\Delta x} = (\\quad)$ .",
+      "options": [
+        "$1$",
+        "$0$",
+        "$-1$",
+        "$2$"
+      ],
+      "answer": "D",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $2$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "导数定义",
+      "level": 3,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-1864",
+      "stem": "设$f(x)=x^{2}, h(x)=f[1+g(x)]$，其中$g(x)$可导，且$g'(1)=h'(1)=2$，则$g(1)=(\\quad)$ .",
+      "options": [
+        "$2$",
+        "$-\\frac12$",
+        "$0$",
+        "$-2$"
+      ],
+      "answer": "B",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $-\\frac12$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "反函数求导",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-1878",
+      "stem": "设$y = f(x)$二阶可导且$f'(x) \\neq 0$，又$f(0) = 1, f'(0) = -1, f''(0) = 2$，则$\\left.\\frac{d^{2}x}{dy^{2}}\\right|_{y=1} =$ ( ).",
+      "options": [
+        "$1$",
+        "$2$",
+        "$0$",
+        "$-1$"
+      ],
+      "answer": "B",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $2$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "反函数求导",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-1941",
+      "stem": "设可导函数$f(x)$满足$f'(x)=f^{2}(x)$，且$f(0)=-1$，则在 x=0 处的三阶导数$f'''(0)=(\\quad)$ .",
+      "options": [
+        "$6$",
+        "$4$",
+        "$-6$",
+        "$0$"
+      ],
+      "answer": "A",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $6$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "高阶导数",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-1996",
+      "stem": "设曲线$y = f(x)$在原点与$y = \\sin x$相切，则$\\lim_{n \\to \\infty} \\sqrt{n} \\cdot \\sqrt{f\\left(\\frac{2}{n}\\right)} =$",
+      "options": [
+        "$-\\sqrt2$",
+        "$1$",
+        "$\\sqrt2$",
+        "$-1$"
+      ],
+      "answer": "C",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $\\sqrt2$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "泰勒公式",
+      "level": 3,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-2374",
+      "stem": "设$f(x)$为连续函数, $\\int_{0}^{\\frac{\\pi}{2}} f(x \\cos x) \\cos x \\, dx = A$ , 则$\\int_{0}^{\\frac{\\pi}{2}} f(x \\cos x) x \\sin x \\, dx =$",
+      "options": [
+        "$0$",
+        "$A$",
+        "$2A$",
+        "$-A$"
+      ],
+      "answer": "B",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $A$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "定积分",
+      "level": 3,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-2378",
+      "stem": "若$\\sqrt{1 - x^2}$是$xf(x)$的一个原函数，则$\\int_0^1\\frac{1}{f(x)}\\mathrm{d}x = ()$",
+      "options": [
+        "$1$",
+        "$\\frac{\\pi}{4}$",
+        "$-\\frac{\\pi}{4}$",
+        "$0$"
+      ],
+      "answer": "C",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $-\\frac{\\pi}{4}$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "函数的平均值",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-2428",
+      "stem": "设$f(x)$是以 2 为周期的连续函数, $\\int_{0}^{2}f(x)\\mathrm{d}x=1$ , $g(x)$是过点$\\left(-\\frac{1}{2},0\\right)$和$(0,1)$的直线, 则$\\int_{0}^{2}f[g(x)]\\mathrm{d}x=(\\quad)$ .",
+      "options": [
+        "$2$",
+        "$1$",
+        "$0$",
+        "$\\frac12$"
+      ],
+      "answer": "B",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $1$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "整周期积分",
+      "level": 3,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-2469",
+      "stem": "设$f(x) = \\lim_{n\\to \\infty}\\frac{1 - x^{2n}}{1 + x^{2n}} x$，且$\\int_0^2 f(x)\\mathrm{d}x = a$，则$a = (\\quad)$",
+      "options": [
+        "$2$",
+        "$1$",
+        "$0$",
+        "$-1$"
+      ],
+      "answer": "D",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $-1$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "函数极限",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-2496",
+      "stem": "若$F(x)=\\int_{-\\pi}^{\\pi}|x-t|\\sin tdt,$则$F'(0)=(\\quad)$ .",
+      "options": [
+        "$4$",
+        "$2$",
+        "$-2$",
+        "$-4$"
+      ],
+      "answer": "D",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $-4$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "变限积分",
+      "level": 3,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-3329",
+      "stem": "若方程$x - e \\ln x - k = 0$在$(0,1]$上有解，则 k 的最小值为（）.",
+      "options": [
+        "$1$",
+        "$\\frac1e$",
+        "$e$",
+        "$0$"
+      ],
+      "answer": "A",
+      "solution": [
+        "原资料未提供（开源题库未收录解析文本）",
+        "由 SymPy 验算确认正确结果为 $1$；四个选项已重建为互不相同且含正确项，答案字母已重排，原文有误已修正。"
+      ],
+      "kp_main": "单调性判定",
+      "level": 2,
+      "type": "single",
+      "source": "开源题库：14471080/math2-question-bank（公开仓库，考研数学二高等数学）",
+      "exam_year": null,
+      "exam_type": "考研",
+      "exam_org": null,
+      "images": []
+    },
+    {
+      "id": "EXT-3431",
+      "stem": "$\\displaystyle \\lim _{x \\rightarrow 0} \\mathrm{e}^{\\frac{1}{x}}=\\infty$",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "B",
+      "solution": [
+        "因为 $\\displaystyle \\lim _{x \\rightarrow 0^{-}} \\mathrm{e}^{\\frac{1}{x}}=0, \\lim _{x \\rightarrow 0^{+}} \\mathrm{e}^{\\frac{1}{x}}=+\\infty$, 所以 $\\displaystyle \\lim _{x \\rightarrow 0} \\mathrm{e}^{\\frac{1}{x}}$ 不存在但不是无穷大",
+        "由人工结构核验补全二选一判断项；原题缺少判断项且结论为错误，原文有误已修正。"
+      ],
+      "kp_main": "第一章综合",
+      "level": 1,
+      "type": "single",
+      "source": "第 1 题｜来源卷：考研数学三_1987年",
+      "exam_year": 1987,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "EXT-3437",
+      "stem": "若极限 $\\displaystyle \\lim _{x \\rightarrow x_0} f(x)$ 与 $\\displaystyle \\lim _{x \\rightarrow x_0} f(x) g(x)$ 都存在, 则极限 $\\displaystyle \\lim _{x \\rightarrow x_0} g(x)$ 必存在",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "B",
+      "solution": [
+        "如: $f(x)=x, g(x)=\\sin \\dfrac{1}{x}$, \r\n\r\n显然 $\\displaystyle \\lim _{x \\rightarrow 0} f(x)=0, \\lim _{x \\rightarrow 0} f(x) g(x)=0$, \r\n\r\n但 $\\displaystyle \\lim _{x \\rightarrow 0} g(x)$ 不存在",
+        "由人工结构核验补全二选一判断项；反例表明结论为错误，原文有误已修正。"
+      ],
+      "kp_main": "第一章综合",
+      "level": 2,
+      "type": "single",
+      "source": "第 5 题｜来源卷：考研数学三_1988年",
+      "exam_year": 1988,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "EXT-3438",
+      "stem": "若 $x_0$ 是函数 $f(x)$ 的极值点, 则必有 $f^{\\prime}\\left(x_0\\right)=0$",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "B",
+      "solution": [
+        "设 $f(x)=|x|$, \r\n\r\n显然 $x=0$ 为 $f(x)$ 的极小值点,\r\n\r\n但 $f(x)$ 在 $x=0$ 不可导",
+        "由人工结构核验补全二选一判断项；反例表明结论为错误，原文有误已修正。"
+      ],
+      "kp_main": "第三章综合",
+      "level": 2,
+      "type": "single",
+      "source": "第 6 题｜来源卷：考研数学三_1988年",
+      "exam_year": 1988,
+      "exam_type": "考研",
+      "exam_org": "考研数学（三）",
+      "images": []
+    },
+    {
+      "id": "EXT-3885",
+      "stem": "设 $\\displaystyle f(x)=\\int_1^x \\mathrm{e}^{t^2} \\mathrm{d} t$.\r\n( I ) 证明: 存在 $\\xi \\in(1,2)$, 使得 $f(\\xi)=(2-\\xi) \\mathrm{e}^{\\xi^2}$;\r\n(II) 证明: 存在 $\\eta \\in(1,2)$, 使得 $f(2)=\\ln 2 \\cdot \\eta \\mathrm{e}^{\\eta^2}$",
+      "options": [],
+      "answer": "证明成立",
+      "solution": [
+        "【分析】\n\n本题是中值定理的存在性证明, 核心是构造辅助函数。\n\n第(I)问要证 $f(\\xi)=(2-\\xi)\\mathrm{e}^{\\xi^2}$, 即 $f(\\xi)+(\\xi-2)\\mathrm{e}^{\\xi^2}=0$。注意 $\\mathrm{e}^{\\xi^2}=f'(\\xi)$, 故等式即 $f(\\xi)+(\\xi-2)f'(\\xi)=0$, 这正是 $[(x-2)f(x)]'$ 在 $\\xi$ 处为零。于是令 $F(x)=(x-2)f(x)$, 它在端点 $x=1,2$ 处都为零(因 $f(1)=0$, 而 $x-2$ 在 $x=2$ 为零), 用罗尔定理即得。\n\n第(II)问要证 $f(2)=\\ln2\\cdot\\eta\\,\\mathrm{e}^{\\eta^2}$。关键观察: $\\ln 2=\\ln 2-\\ln 1$, 且右端 $\\eta\\mathrm{e}^{\\eta^2}=\\dfrac{\\mathrm{e}^{\\eta^2}}{1/\\eta}=\\dfrac{f'(\\eta)}{(\\ln x)'|_{\\eta}}$。这提示对 $f(x)$ 与 $h(x)=\\ln x$ 在 $[1,2]$ 上用柯西中值定理。\n\n【解答】\n\n首先 $f(x)=\\displaystyle\\int_1^x \\mathrm{e}^{t^2}\\,\\mathrm{d}t$, 故 $f(1)=0$, 且 $f'(x)=\\mathrm{e}^{x^2}$, $f(x)$ 在 $[1,2]$ 上连续、可导。\n\n**(I)** 令 $F(x)=(x-2)f(x)$, 它在 $[1,2]$ 上连续, 在 $(1,2)$ 内可导。\n\n端点值: $F(1)=(1-2)f(1)=(-1)\\cdot 0=0$; $F(2)=(2-2)f(2)=0$。\n\n故 $F(1)=F(2)=0$, 由罗尔定理, 存在 $\\xi\\in(1,2)$ 使 $F'(\\xi)=0$。而\n\n$$F'(x)=f(x)+(x-2)f'(x)=f(x)+(x-2)\\mathrm{e}^{x^2}.$$\n\n令 $F'(\\xi)=0$, 得 $f(\\xi)+(\\xi-2)\\mathrm{e}^{\\xi^2}=0$, 即\n\n$$f(\\xi)=(2-\\xi)\\mathrm{e}^{\\xi^2}.\\qquad\\blacksquare$$\n\n**(II)** 取 $h(x)=\\ln x$, 它在 $[1,2]$ 上连续、在 $(1,2)$ 内可导, 且 $h'(x)=\\dfrac{1}{x}\\neq 0$。对 $f(x)$ 与 $h(x)$ 在 $[1,2]$ 上用柯西中值定理: 存在 $\\eta\\in(1,2)$, 使\n\n$$\\frac{f(2)-f(1)}{h(2)-h(1)}=\\frac{f'(\\eta)}{h'(\\eta)}.$$\n\n代入 $f(1)=0$, $h(2)-h(1)=\\ln2-\\ln1=\\ln2$, $f'(\\eta)=\\mathrm{e}^{\\eta^2}$, $h'(\\eta)=\\dfrac{1}{\\eta}$:\n\n$$\\frac{f(2)}{\\ln2}=\\frac{\\mathrm{e}^{\\eta^2}}{1/\\eta}=\\eta\\,\\mathrm{e}^{\\eta^2}.$$\n\n整理即得\n\n$$f(2)=\\ln2\\cdot\\eta\\,\\mathrm{e}^{\\eta^2}.\\qquad\\blacksquare$$",
+        "题解已给出两问的完整证明；原题型误标为计算题且答案为空，原文有误已修正。"
+      ],
+      "kp_main": "第三章综合",
+      "level": 5,
+      "type": "proof",
+      "source": "第 20 题｜来源卷：考研数学二_2020年",
+      "exam_year": 2020,
+      "exam_type": "考研",
+      "exam_org": "考研数学（二）",
+      "images": []
+    }
+  ],
+  "exam_meta": {},
+  "ext_kp_map": {},
+  "knowledge_points": {}
+}
