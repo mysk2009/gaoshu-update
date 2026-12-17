@@ -223,7 +223,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="高数题目推荐系统", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="一人一档高等数学练习推荐系统", version="V1.0", lifespan=lifespan)
 
 # 同源部署优先；开发期放行 5173
 app.add_middleware(

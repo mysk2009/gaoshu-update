@@ -23,7 +23,7 @@ from app.kp_alias import normalize_kp
 
 
 DEFAULT_BASE = "https://api.deepseek.com"
-DEFAULT_MODEL = "deepseek-v4-flash-vision-exp"
+DEFAULT_MODEL = "deepseek-flash"
 MAX_PAGES_PER_JOB = 1000
 CHUNK_SIZE = 30
 TEXT_SAMPLE_PAGES = 10
@@ -51,8 +51,8 @@ class ScanPageError(RuntimeError):
         self.request_count = max(1, int(request_count or 1))
 
 
-PROMPT = """逐题转录图片中页面上已经印出的全部内容，只输出下列 JSON 对象：
-{"questions":[{"number":"题号","stem":"题干","options":{"A":"选项内容"},"answer":"最终答案","solution":"页面上的解法/解答原文","kp_main":"页面标注的知识点","level":2,"note":"其他备注"}]}
+PROMPT = """图片上印着什么就逐题抄下来，抄完按下面这个 JSON 回：
+{"questions":[{"number":"1","stem":"…","options":{"A":"…"},"answer":"…","solution":"…","kp_main":"…","level":2,"note":"…"}]}
 
 必须遵守：
 1. solution：抽取页面上已有的解法/解答原文，按步骤换行保留；一题多解必须保留
@@ -60,7 +60,7 @@ PROMPT = """逐题转录图片中页面上已经印出的全部内容，只输�
    不得因为篇幅长而留空、省略或自行编写。
 2. answer：只放最终结果；不要用 solution 代替 answer。
 3. stem：只放题干本身。不得把页眉、页码、书名、章节标题混进 stem，例如
-   「第1章 极限与连续」「12 高等数学一题多解 300 例」只能忽略，不能复制到题干。
+   「第1章 极限与连续」「12 高等数学一题多解 300 例」这类书眉直接丢掉，别抄进题干。
 4. 整道题的公式必须写在同一对 $...$ 里，公式内部绝对禁止插入另一个 $
    定界符，也不得把一条公式拆成多个 $...$ 片段。
 5. 圆周率一律写 \\pi，不得写 pi；双阶乘 !! 和单阶乘 ! 必须紧跟在字母或
@@ -71,10 +71,10 @@ PROMPT = """逐题转录图片中页面上已经印出的全部内容，只输�
 7. 不确定的符号宁可保留原样，不要臆造 LaTeX 命令。
 8. 只转录页面可见文字，不补题、不改写、不猜测缺失内容。
 9. kp_main 和 level 只填页面明确印出的知识点与 0–5 难度；没有就分别填空字符串和 null，
-   不得为了凑字段自行分类。解析里的中文必须留在 $...$ 外，不得写进 \\text{}。"""
+   别为了把字段填满硬凑分类。解析里的中文放 $...$ 外头，别塞进 \\text{}。"""
 TRUNCATION_RETRY_PROMPT = (
     PROMPT
-    + "\n输出必须是一个完整 JSON 对象。题目多时可以压缩重复排版说明，"
+    + "\n最后要回一个完整的 JSON。题多的时候排版说明可以合并，但别省信息，"
       "但每题页面已有的 solution 必须保留，JSON 结构不能断。"
 )
 

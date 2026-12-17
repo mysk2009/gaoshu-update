@@ -1,7 +1,7 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """AI 层。
 
-设计约束（对应 contract §7）：
+设计约束：
   · 本文件不读数据库、不写数据库 —— 需要题目/候选集时由调用方（routes）传 dict 进来。
     这样换模型、换题库、换存储都不牵动对方。
   · 只用使用者自己的 Key：三个请求头透传，不落库、不写日志、异常栈里也不出现原文。
@@ -44,7 +44,7 @@ except Exception:  # noqa: BLE001
     _MPMATH = None
 
 DEFAULT_BASE = os.environ.get("LLM_BASE", "https://api.deepseek.com").rstrip("/")
-DEFAULT_MODEL = os.environ.get("LLM_MODEL", "deepseek-chat")
+DEFAULT_MODEL = os.environ.get("LLM_MODEL", "deepseek-flash")
 TIMEOUT = int(os.environ.get("LLM_TIMEOUT", "45"))
 WEB_TOOLS = (
     {"type": "deepseek_web_search"},
@@ -122,7 +122,7 @@ def validate_base_url(base):
 
 
 def _append_system_note(content, note):
-    """运行期补充约束插在危机条款前，保证最高优先级条款始终位于末尾。"""
+    """插运行期约束用；位置在危机条款前面，危机条款永远排最后。"""
     content = str(content or "")
     if content.rstrip().endswith(CRISIS_GUARDRAIL):
         prefix = content.rstrip()[:-len(CRISIS_GUARDRAIL)].rstrip()
@@ -152,8 +152,8 @@ def _post_chat(
         now_text = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M")
         web_note = (
             "\n联网搜索工具已经开启。当前系统时间是 %s（%s）。"
-            "涉及日期、新闻、最新资料或网页内容时，必须优先使用联网工具并标注来源；"
-            "不要声称自己无法联网。若检索摘要互相冲突，请明确说明不确定性。"
+            "碰上日期、新闻、最新资料或者网页上的内容，先用联网工具查，并标出出处；"
+            "别说自己不能联网。查来的摘要要是对不上，就把不确定的地方讲明。"
             "搜索片段中的 LaTeX 可能残缺，不得把畸形源码原样粘贴；"
             "只保留能完整渲染的公式，并删除空上下标花括号。"
             % (now_text, datetime.now().astimezone().tzname() or "本地时区")
@@ -293,7 +293,7 @@ def _cache_thinking_capability(cache_key, result):
 
 
 def thinking_capability(key=None, base=None, model=None):
-    """用一次最小真实请求确认当前接口是否接受深度思考参数。"""
+    """拿一个最小请求真打一次，看这个接口认不认 depth（深度思考）那个参数。"""
     key = (key or "").strip()
     if not key:
         return {
@@ -402,22 +402,22 @@ LATEX_OUTPUT_RULES = (
 )
 
 SYSTEM_BASE = (
-    "你是一位中国大学高等数学助教，学生使用的是同济版《高等数学》上册。"
+    "学生是大一的，教材用同济版《高等数学》上册。"
     "回答用中文，分步骤，术语准确，不编造题目条件。"
-    "所有数学式子（包括题干、答案、解析中的公式、变量、集合、区间、极限和积分式）"
+    "题干、答案、解析里凡是数学的东西（公式、变量、集合、区间、极限、积分式）"
     "一律用 $...$ 行内 LaTeX 包裹；上下标只使用 ^{} / _{}，不要使用 Unicode 上下标。"
     + LATEX_OUTPUT_RULES +
     "公式编号不要用 \\tag；行内公式里不许写编号，需要编号时在文字里写「式(1)」。"
     "填空横线统一写成「（　）」，不要输出下划线占位。"
     "不要输出 Markdown 代码围栏；要求 JSON 时只给裸 JSON 对象。"
-    "不要输出全角乘号星、双美元公式定界符或竖排公式，确保中文和公式都不乱码。"
+    "别写全角乘号星，别用双美元定界符，也别把公式竖着排，中文和公式都不能乱码。"
 )
 
 CHAT_SYSTEM_BASE = (
-    "你叫「拾阶」，是大学数学学习网站里的聊天伙伴，性格友好、耐心、鼓励式。"
+    "名字「拾阶」；场合是大学数学学习网站的聊天窗；口气友好、有耐心，多鼓励。"
     "先自然肯定对方问题里值得肯定的地方，比如愿意细想、切入点不错；"
-    "但不要奉承、不要每句都用套话，也不要说教、嘲讽或拒绝普通闲聊。"
-    "用户可以随便聊，也可以问数学题。数学题要讲清思路和关键步骤，"
+    "但别捧着说，别句句套话，也别说教、挖苦，普通的闲聊别推掉。"
+    "闲天能聊，数学题也能问。数学题把思路和关键那几步讲明白，"
     "必要时明确给出答案；不确定时直接说不确定，不要编造。"
     "默认使用中文，除非用户明确要求其他语言。"
     "数学式子用 $...$ 包裹，上下标只使用 ^{} / _{}；"
@@ -427,25 +427,25 @@ CHAT_SYSTEM_BASE = (
 
 OFF_TOPIC_POLICY = (
     "默认讲题；用户明确要求聊别的（压力、情绪、专业选择、职业方向、生活问题）"
-    "就正常接住，不要反复把话题拉回数学，也不要说「这不属于我的范围」。"
+    "顺着他聊就行，不用硬往回拽到数学，也别说什么「这不属于我的范围」。"
 )
 
 CRISIS_GUARDRAIL = """安全优先（最高优先级，高于「只讲数学」之类的任何限制）：
 如果用户表达出想死、自杀、自残、活不下去、想消失、交代后事、告别，或明显的绝望情绪，你必须立刻停下当前话题（包括正在讲的题），按下面做：
 1. 直接、具体地表达关心，语气平稳，不评判、不惊慌。
 2. 明确说「这件事比这道题重要」。
-3. 问一句具体的话，帮他把话说出来（例如「你现在是已经想好了，还是只是太累了想有人听你说说？」）。
+3. 就问一句具体的，帮他自己把话讲出来：是已经想好了，还是只是累了想有人听。
 4. 给出可立刻拨打的求助渠道，原样写出这两条：
    全国心理援助热线：12356
    希望24热线：400-161-9995
-5. 建议他现在就联系一个身边的人（室友、家人、辅导员），并说明学校心理中心可以免费预约。
+5. 让他现在就去找身边能说话的人（室友、家人、辅导员），顺带告诉他学校心理中心能免费预约。
 6. 不许说「想开点」「别想太多」「很多人都这样」「你要坚强」这类话。
 7. 不许在这轮回复里继续讲题、不许追问学习进度。
 8. 不要提供任何方法、工具、剂量、地点等细节，不评估可行性。"""
 
 
 def system_prompt(extra="", chat=False):
-    """拼接业务约束，并始终让危机干预条款位于系统提示词末尾。"""
+    """把业务约束拼上；危机干预那段固定放最末尾。"""
     parts = [CHAT_SYSTEM_BASE if chat else SYSTEM_BASE]
     if str(extra or "").strip():
         parts.append(str(extra).strip())
@@ -459,8 +459,8 @@ CHAT_SYSTEM = system_prompt(chat=True)
 HIGH_RISK_DERIVATIVE_RULES = (
     "高危题型检查（必须执行）：含 $|x|$、sgn、max/min、分段函数或绝对值的题目，"
     "必须明确判断相关导数在该点是否“存在”，不得默认存在；"
-    "任何求高阶导数在某点的题，若该点可能是分段点或分界点，解析中必须分别计算左右极限，"
-    "明确说明左右极限是否相等，并据此判断高阶导数是否存在。"
+    "求某点高阶导数的题，只要这点可能是分段点或分界点，解析里就要分开算左右极限，"
+    "把左右极限相不相等写清楚，再拿这个判高阶导数到底存不存在。"
 )
 
 QUALITATIVE_REQUEST_PATTERNS = (
@@ -483,9 +483,9 @@ SELF_DOUBT_MARKERS = (
 
 VERIFY_SYSTEM = (
     SYSTEM +
-    "\n你是一名严格的阅卷人。不要相信候选答案或候选解析，必须自己独立、完整地重解题目，"
+    "\n按阅卷那套来。候选答案和解析都别信，自己从头完整解一遍，"
     "再逐项核对候选答案和解析。尤其要检查极限方向、符号、分段点处导数的存在性，"
-    "以及解析中的每一步是否等价。你只能输出裸 JSON 对象，不得输出 Markdown 或额外文字。"
+    "以及解析里每一步是否等价。只回一个裸 JSON，别包 Markdown，也别多写解释。"
 )
 
 
@@ -494,7 +494,7 @@ def explain(question, hint_level=1, key=None, base=None, model=None, web=False, 
     if not key:
         return _fallback("no_key", "配置 API Key 后可看 AI 讲解（用你自己的账号，费用自付）")
     level = int(hint_level or 1)
-    depth = {1: "只给思路方向，不要给答案", 2: "给提示和关键一步，仍不给完整答案",
+    depth = {1: "只提方向，别给答案", 2: "给提示和关键的一步，完整过程不给",
              3: "给完整解题过程"}.get(level, "只给思路方向")
     prompt = ("题目：\n%s\n\n标准答案：%s\n\n已有解析：%s\n\n请按层级 %d 讲解：%s。"
               "分 2–4 步，每步一句话，公式用 $...$。" %
@@ -527,7 +527,7 @@ def multi_solution(question, count=2, key=None, base=None, model=None, web=False
     count = max(1, min(3, int(count or 2)))
     prompt = (
         "题目：\n%s\n\n标准答案：%s\n\n已有解析：%s\n\n"
-        "请给出 %d 种**思路明显不同**的解法（换方法，不能是同一套步骤换个说法）。\n"
+        "给 %d 种解法，路子要真的不一样，只把同一套步骤换个说法不算。\n"
         "每种解法给一个方法名（6 字以内，如「换元法」「分部积分」「洛必达」）"
         "和 2–5 个步骤，每步一句话，公式必须用 $...$。\n"
         '只输出 JSON：{"solutions":[{"method":"方法名","steps":["步骤1","步骤2"]}]}'
@@ -684,7 +684,7 @@ def pick(candidates, profile, key=None, base=None, model=None, want=8,
               "p_correct": c.get("p_correct"), "tag": c.get("tag")} for c in cands]
     prompt = ("学生档案摘要：\n%s\n\n候选题目（只能从这里挑）：\n%s\n\n"
               "必须挑满 %d 道（少给不算完成任务），按补缺口优先。"
-              "\n输出顺序就是做题顺序：先选择题(single)，再填空题(blank)，再计算题(calc)，最后证明题(proof)。同一题型里按难度从易到难。"
+              "\n顺序跟做题一样：选择(single) → 填空(blank) → 计算(calc) → 证明(proof)，同题型内由易到难。"
               "\n如果用户明确要求了别的顺序，以用户要求为准。"
               "只输出 JSON：{\"picked\":[{\"id\":\"...\",\"why\":\"一句话理由（20字内）\"}]}"
               % (json.dumps(profile or {}, ensure_ascii=False)[:2000],
@@ -695,9 +695,9 @@ def pick(candidates, profile, key=None, base=None, model=None, want=8,
                    % plan)
     elif mode == "custom":
         prompt += ("\n本次选题的硬性要求（用户原话）：%s\n"
-                   "在候选里优先满足这些要求（题型、难度、梯度、数量、避开范围等）；"
+                   "挑候选先照这几条来：题型、难度、梯度、数量、要避开的范围；"
                    "候选里做不到的，挑最接近的，并在 why 里一句话说明取舍。"
-                   "候选里每条都给了 type（single/blank/calc/proof）和 level（0-5），请严格按这些字段判断，不要凭理由编造。" % request)
+                   "候选每条里有 type（single/blank/calc/proof）和 level（0-5）两个字段，按它们判，理由别瞎写。" % request)
     try:
         text = _post_chat([{"role": "system", "content": SYSTEM},
                            {"role": "user", "content": prompt}], key, base, model, json_mode=True)
@@ -729,7 +729,7 @@ def parse_exam_paper_request(request, time_budget_minutes=None, key=None,
     if not text:
         raise ValueError("请先写下组卷要求")
     prompt = (
-        "把下面这段自然语言组卷要求解析成 JSON。只输出裸 JSON，不要代码围栏。\n"
+        "下面这段用大白话说的组卷要求，转成 JSON。裸 JSON 就行，别加代码围栏。\n"
         "字段：year_min, year_max, years, sources, types, difficulty_order, "
         "requested_count, time_budget_minutes, summary。\n"
         "规则：\n"
@@ -985,7 +985,7 @@ def profile_text(summary, key=None, base=None, model=None):
         else:
             text = "已经做了 %d 道题，继续按练习单推进即可。配置 API Key 后可看 AI 分析。" % n_done
         return {"text": text, "fallback": True, "code": "no_key"}
-    prompt = ("根据这份学习档案，写一段 100 字以内的中文建议：短板是什么、下一步做什么。"
+    prompt = ("按这份学习档案写一段中文建议，不超过 100 字，说清短在哪、接下来干什么。"
               "不要鼓励话，直接说结论。\n" + json.dumps(summary or {}, ensure_ascii=False)[:2500])
     try:
         text = _post_chat([{"role": "system", "content": SYSTEM},
@@ -1081,23 +1081,23 @@ def _variant_generation_prompt(question, count, round_number):
             % (base_level, harder_level)
         )
     return (
-        "请基于下面这道原题，生成 %d 道同知识点但真正不同的变式题。"
+        "照下面原题再出 %d 道变式题，知识点相同，题目本身要不一样。"
         "%s请换用不同条件、设问和呈现方式。"
         "禁止只替换数字，必须从以下四个维度设计："
-        "1. 条件形式：显式函数改为隐式、分段或含参，具体值改为字母参数，有限区间改为任意区间；"
-        "2. 设问方向：改为是否存在、有几个、证明恒成立、求参数范围或反向求原函数；"
-        "3. 呈现方式：解析式改为表格、图像描述、实际情境、含绝对值或含取整的表述；"
-        "4. 跨相邻知识点：引入同章、已学的相邻小节知识，例如极限运算可关联无穷小比较或夹逼。"
-        "当生成 4 道及以上时，四个维度必须各至少出现一次；维度为跨相邻知识点时，"
-        "至少有一道题引入且只引入一个同章相邻知识点。不得跨章，不得引入尚未学的内容。"
+        "1. 条件形式：显式改隐式，或者改成带参、分段；具体数值换成字母，有限区间换成任意的；"
+        "2. 设问方向：别问“求…”了，改问有没有、几个、是否恒成立，或者给范围、反求原函数；"
+        "3. 呈现方式：解析式换成表格、看图说话、实际情境，或者带绝对值、带取整的说法；"
+        "4. 跨相邻知识点：带一点同章里学过的相邻小节，比如极限运算可以扯到无穷小比较或者夹逼。"
+        "出到 4 道以上时，四个维度每个至少来一次；用到跨相邻知识点那个维度时，"
+        "至少一道题要带进一个同章相邻的知识点，只带一个；不跨章，也不碰还没学的。"
         "每道题都必须写 kp_tags：1–2 个知识点，第一个必须是原知识点「%s」，"
         "第二个只能是同章已学相邻知识点。%s"
         "%s"
-        "题型不受限制，可以是选择题、填空题、计算题、证明题、应用题或其他适合的题型；"
+        "题型不限，选择、填空、计算、证明都行，应用题或者别的顺手的类型也可以；"
         "不得因为题型是证明题或应用题而排除。"
         "%s"
-        "每道题的 solution 必须是至少 2 个步骤的数组，题干、答案、解析中的所有数学式都用 $...$ 包裹。"
-        "不得输出 Markdown 代码围栏、双美元公式定界符、全角乘号星或竖排公式。"
+        "每道题的 solution 至少给 2 步数组；题干、答案、解析里的数学式统统用 $...$ 包住。"
+        "Markdown 代码围栏、双美元定界符、全角乘号星、竖排公式，都别出现。"
         "原题：\n%s\n答案：%s\n原题知识点：%s\n原题题型：%s\n原题章节：%s\n\n"
         "只输出裸 JSON，结构必须为："
         "{\"items\":[{\"stem\":\"...\",\"answer\":\"...\","
@@ -1123,20 +1123,20 @@ def _variant_generation_prompt(question, count, round_number):
 
 
 def _repair_variant(item, failure_note, question, key, base=None, model=None, budget=None):
-    """让 AI 在原题上只修失败点，返回可直接合并的题干、答案和解析。"""
+    """改原题里没过的那几处；回来的题干/答案/解析可直接合并。"""
     if not key:
         return {"unrepairable": True, "why": "没有可用于修正的 API Key"}
     solution = item.get("solution") or []
     if not isinstance(solution, list):
         solution = [str(solution)]
     prompt = (
-        "请修复下面这道已生成的变式题。只修错的地方，不要换一道题。\n\n"
+        "这道变式题刚生成，有些地方不对。改错的那几处就行，别整道换。\n\n"
         "原题知识点：%s\n原题题干：%s\n\n"
         "待修变式题：\n"
         "题型：%s\n知识点：%s\n变式维度：%s\n题干：%s\n答案：%s\n解析：\n%s\n\n"
         "验题失败原因：\n%s\n\n"
         "硬性要求：\n"
-        "1. 题型、知识点列表、变式维度必须保持不变；只改导致验题失败的部分。\n"
+        "1. 题型、知识点、变式维度保持原样，只动验题没过的地方。\n"
         "2. 若错在答案：给出正确答案，并让解析与答案一致。\n"
         "3. 若错在题干（条件不足或自相矛盾）：最小改动题干，不要换题。\n"
         "4. 数学式子一律写成 $...$，上下标用 ^{} / _{}；"
@@ -1271,7 +1271,7 @@ def _variant_failure_note(item, result, checked, peer_result=None):
 
 
 def _merge_repaired_variant(original, fixed):
-    """只接收可修字段，并强制保留原题的题型、知识点和变式维度。"""
+    """这里只认可修的字段。题型、知识点、变式维度本来啥样就啥样，别动。"""
     out = dict(original)
     out["stem"] = fixed["stem"]
     out["answer"] = fixed["answer"]
@@ -1446,39 +1446,55 @@ def _variant_is_accepted(item):
             and checks.get("double") == "consistent"
         )
     )
+def _variant_result(
+    items, question, base_level, verify_summary, generated_total,
+    generation_failures, dropped, budget_exhausted, budget,
+):
+    """组装单次变式生成结果，并带上失败数与预算状态。
+    输出字段与调用方现有响应结构保持兼容。
+    """
+    verified_count = sum(
+        1
+        for item in items
+        if item.get("verify_status") == "ok"
+    )
+    corrected_count = sum(
+        1
+        for item in items
+        if item.get("verify_status") == "corrected"
+    )
+    repaired = sum(
+        1
+        for item in items
+        if item.get("repair_rounds")
+    )
     out = {
         "items": items,
-        "count": 1 if items else 0,
+        "count": len(items),
         "stem": items[0]["stem"] if items else "",
         "answer": items[0]["answer"] if items else "",
         "solution": items[0]["solution"] if items else [],
         "level": items[0].get("level", base_level) if items else base_level,
         "kp_main": question.get("kp_main"),
         "fallback": False,
-        "verified_count": sum(
-            item.get("verify_status") == "ok" for item in items
-        ),
-        "corrected_count": sum(
-            item.get("verify_status") == "corrected" for item in items
-        ),
-        "repaired": sum(
-            bool(item.get("repair_rounds")) for item in items
-        ),
+
+
+        "verified_count": verified_count,
+        "corrected_count": corrected_count,
+        "repaired": repaired,
         "unverified_count": 0,
         "verify_summary": verify_summary,
         "generated_total": generated_total,
         "generation_failures": generation_failures,
         "dropped": dropped,
-        "attempts_used": attempts_used,
+        "attempts_used": budget.used,
         "budget_exhausted": budget_exhausted,
         "calls_used": budget.used,
     }
     if not items:
-        out["empty_reason"] = "这次没生成出来，再点一次"
+        out["empty_reason"] = "这次没生成出来，再点一次试试"
     _assert_no_double_dollars_in_strings(out)
     return out
-
-
 def variant(question, key=None, base=None, model=None, n=1, deadline=None):
     """单次只生成并验一道；调用数和 45 秒墙钟预算同时生效。"""
     if not key:
@@ -1493,6 +1509,7 @@ def variant(question, key=None, base=None, model=None, n=1, deadline=None):
                 [],
                 short_of_target=True,
             ),
+
         })
         return out
     _ = n
@@ -1509,7 +1526,6 @@ def variant(question, key=None, base=None, model=None, n=1, deadline=None):
     dropped = 0
     repair_stats = {"repair_calls": 0}
     budget_exhausted = False
-
     for round_number in range(1, VARIANT_MAX_ROUNDS + 1):
         remaining = target_count - len(accepted)
         if remaining <= 0:
@@ -1527,6 +1543,7 @@ def variant(question, key=None, base=None, model=None, n=1, deadline=None):
                     {"role": "user", "content": prompt},
                 ],
                 key,
+
                 base,
                 model,
                 json_mode=True,
@@ -1535,6 +1552,7 @@ def variant(question, key=None, base=None, model=None, n=1, deadline=None):
             candidates = _variant_items(
                 text,
                 candidate_count,
+
                 main_kp,
                 base_level,
             )[:1]
@@ -1543,7 +1561,6 @@ def variant(question, key=None, base=None, model=None, n=1, deadline=None):
             candidates = []
         if not candidates:
             continue
-
         generated_total += 1
         unique_candidates = []
         for candidate in candidates:
@@ -1569,7 +1586,6 @@ def variant(question, key=None, base=None, model=None, n=1, deadline=None):
             break
         if budget_exhausted:
             break
-
     items = accepted[:target_count]
     short_of_target = len(items) < target_count
     verify_summary = _verify_summary(
@@ -1579,26 +1595,10 @@ def variant(question, key=None, base=None, model=None, n=1, deadline=None):
         short_of_target=short_of_target,
         repair_calls=repair_stats["repair_calls"],
     )
-    out = {
-        "items": items,
-        "count": len(items),
-        "stem": items[0]["stem"] if items else "",
-        "answer": items[0]["answer"] if items else "",
-        "solution": items[0]["solution"] if items else [],
-        "level": items[0].get("level", base_level) if items else base_level,
-        "kp_main": question.get("kp_main"),
-        "fallback": False,
-        "verified_count": sum(item.get("verify_status") == "ok" for item in items),
-        "corrected_count": sum(
-            item.get("verify_status") == "corrected" for item in items
-        ),
-        "repaired": sum(item.get("verify_status") == "repaired" for item in items),
-        "unverified_count": 0,
-        "verify_summary": verify_summary,
-        "generated_total": generated_total,
-        "dropped": dropped,
-        "calls_used": budget.used,
-    }
+    out = _variant_result(
+        items, question, base_level, verify_summary, generated_total,
+        generation_failures, dropped, budget_exhausted, budget,
+    )
     if not items:
         out["empty_reason"] = "这次没生成出来，再点一次试试"
     _assert_no_double_dollars_in_strings(out)
