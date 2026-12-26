@@ -1303,7 +1303,6 @@ def _apply_overrides(question, override, line):
             if "略" in step:
                 raise RowCommitError("解析的第 %d 步含「略」" % index)
             steps.append(step)
-        # 只有题干、没有解析是合法题库内容，不能因此阻断整道题。
         question["solution"] = steps
 
 
@@ -1329,6 +1328,9 @@ def _question_commit_error(question, allowed_kps=None, math_report=None):
         if raw_step.strip():
             steps.append(raw_step.strip())
     question["solution"] = steps
+    solution_reason = import_csv.solution_completeness_reason(steps)
+    if solution_reason:
+        return solution_reason
 
     level = question.get("level")
     if level not in (None, ""):

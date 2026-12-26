@@ -1,0 +1,6 @@
+{
+  "auto_apply": true,
+  "auto_check": true,
+  "auto_restart": true,
+  "manifest_url": "https://gaoshu-update.onrender.com/latest.json"
+}

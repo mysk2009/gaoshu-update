@@ -110,7 +110,8 @@ def find_similar(qid, limit=0):
         rows = connection.execute(
             "SELECT id,stem,kp_main,level,type FROM questions "
             "WHERE deleted_at IS NULL AND proof_state='rendered' "
-            "AND kp_main IS NOT NULL AND kp_main<>'' AND id<>?",
+            "AND kp_main IS NOT NULL AND kp_main<>'' "
+            "AND " + db.solution_steps_present_sql() + " AND id<>?",
             (qid,),
         ).fetchall()
 

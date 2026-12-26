@@ -51,6 +51,7 @@ BANNED = {"略", "同上"}
 IMG_PAT = re.compile(r"!\[[^\]]*\]\(|<img\b|data:image|base64,", re.I)
 MIN_STEP_CHARS = 12
 MAX_STEP_CHARS = 220
+MIN_SOLUTION_TOTAL_CHARS = 15
 CONTINUATION_WORDS = (
     "由", "所以", "因此", "从而", "于是", "令", "则", "即", "其中",
     "又", "代入", "通常", "方法", "及", "并", "且", "而", "得", "故", "若",
@@ -88,6 +89,23 @@ def ensure_math_dollars(value):
     if not text or "$" in text:
         return text
     return "$%s$" % text if LATEX_HINT_RE.search(text) else text
+
+
+def solution_completeness_reason(solution):
+    """Return a blocking reason when parsed solution steps are empty or too short."""
+    if isinstance(solution, (list, tuple)):
+        steps = [str(step).strip() for step in solution if str(step or "").strip()]
+    else:
+        steps = split_solution_text(solution)
+    if not steps:
+        return "解析没有有效步骤，拒绝入库"
+    total_chars = sum(len(step) for step in steps)
+    if total_chars < MIN_SOLUTION_TOTAL_CHARS:
+        return "解析总长不足 %d 字符（当前 %d），拒绝入库" % (
+            MIN_SOLUTION_TOTAL_CHARS,
+            total_chars,
+        )
+    return ""
 
 
 def _has_unpaired_dollar(value):
@@ -714,6 +732,9 @@ def validate(row, line_no, math_validate=True):
     # 证明题通常没有独立的最终答案文本；答案只作展示字段，空字符串可正常入库。
     # 先按行切；未到句末标点的行继续接到下一行，避免源文件一行一个短句时被硬拆。
     steps = split_solution_text(solution_raw)
+    solution_reason = solution_completeness_reason(steps)
+    if solution_reason:
+        return None, solution_reason, None
     banned_hit = [x for x in steps if x in BANNED]
     if banned_hit:
         return None, "解析里出现「%s」，这类占位一律驳回" % banned_hit[0], None
@@ -1160,8 +1181,8 @@ def preview_questions(entries, filename):
     entries 是 ``{"line", "question", "reason", "notes", ...}`` 序列：
     - ``question`` 有值时沿用现有 validate 产出的题目对象；
     - ``question`` 为空时表示该行已驳回；
-    - 只有题干为空或公式结构/渲染异常才 reject；
-    - 缺答案、缺解析、疑似 OCR 拍平、公式未包裹、缺知识点等
+    - 题干为空、解析缺失/过短或公式结构/渲染异常才 reject；
+    - 缺答案、疑似 OCR 拍平、公式未包裹、缺知识点等
       都写入 ``notes``，状态仍为 pass。
     """
     report = {

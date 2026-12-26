@@ -954,12 +954,34 @@ def question_stats(qid):
 
 
 # ------------------------------------------------------------------ 题库
+def solution_steps_present_sql(alias=""):
+    """SQL predicate for an array containing at least one non-blank text step."""
+    column = f"{alias}.solution" if alias else "solution"
+    return (
+        f"json_valid({column})=1 AND json_type({column})='array' "
+        f"AND EXISTS (SELECT 1 FROM json_each({column}) AS solution_step "
+        "WHERE solution_step.type='text' "
+        "AND TRIM(solution_step.value)<>'')"
+    )
+
+
+def has_solution_steps(question):
+    """Return whether a materialized question contains at least one text step."""
+    solution = (question or {}).get("solution")
+    return isinstance(solution, list) and any(
+        isinstance(step, str) and step.strip() for step in solution
+    )
+
+
 def _where(filters, student_view=True):
     sql, args = [], []
     if student_view:
         # 契约：没有知识点的题不进学生可见库（打标后才能出现）
         sql.append("deleted_at IS NULL")
         sql.append("proof_state='rendered' AND kp_main IS NOT NULL AND kp_main <> ''")
+        # 学生端只能看到有实际解析步骤的题；管理端用 student_view=False
+        # 仍可读取待修复题，避免数据修复入口被过滤掉。
+        sql.append(solution_steps_present_sql())
     kp = (filters.get("kp") or "").strip()
     if kp:
         # LIKE 里的 % 和 _ 是通配符：用户输入必须转义，否则 kp=% 会命中所有 kp_rel 非空的题
@@ -1287,7 +1309,8 @@ def get_visible_question(qid):
     if not q:
         return None
     if (q.get("deleted_at") or q.get("proof_state") != "rendered"
-            or not (q.get("kp_main") or "").strip()):
+            or not (q.get("kp_main") or "").strip()
+            or not has_solution_steps(q)):
         return None
     return q
 
@@ -1355,6 +1378,7 @@ def list_wrongbook(user_id, page=1, size=20):
             "AND q.deleted_at IS NULL "
             "AND q.proof_state='rendered' "
             "AND q.kp_main IS NOT NULL AND q.kp_main<>'' "
+            "AND " + solution_steps_present_sql("q") + " "
             "ORDER BY CASE WHEN latest.result='right' THEN 1 ELSE 0 END, "
             "         stats.last_wrong_at DESC, q.id ASC",
             (uid, uid, uid, uid, uid),
@@ -1405,6 +1429,7 @@ def _batch_visible_question_ids(c, ids):
         "SELECT id FROM questions "
         "WHERE deleted_at IS NULL AND proof_state='rendered' "
         "AND kp_main IS NOT NULL AND kp_main<>'' "
+        "AND " + solution_steps_present_sql() + " "
         "AND id IN (%s)" % placeholders,
         unique_ids,
     ).fetchall()
@@ -1423,6 +1448,7 @@ def _batch_wrongbook_ids(c, user_id, ids):
         "AND q.deleted_at IS NULL "
         "AND q.proof_state='rendered' "
         "AND q.kp_main IS NOT NULL AND q.kp_main<>'' "
+        "AND " + solution_steps_present_sql("q") + " "
         "AND NOT EXISTS ("
         "  SELECT 1 FROM wrongbook_dismissed dismissed "
         "  WHERE dismissed.user_id=? AND dismissed.question_id=q.id"
@@ -1480,6 +1506,7 @@ def list_favorites(user_id, page=1, size=20):
             "WHERE favorites.user_id=? AND q.deleted_at IS NULL "
             "AND q.proof_state='rendered' "
             "AND q.kp_main IS NOT NULL AND q.kp_main<>'' "
+            "AND " + solution_steps_present_sql("q") + " "
             "ORDER BY favorites.created_at DESC, q.id ASC",
             (uid,),
         ).fetchall()

@@ -113,7 +113,8 @@ def get_question(qid: str, user_id: Optional[int] = None,
     if not q:
         raise HTTPException(404, "题目不存在")
     if (q.get("deleted_at") or q["proof_state"] != "rendered"
-            or not (q.get("kp_main") or "").strip()):
+            or not (q.get("kp_main") or "").strip()
+            or not db.has_solution_steps(q)):
         # 未审核/已下架：只有管理员或教师能看（审核走 /api/admin/queue）
         try:
             auth.require_editor(authorization, x_admin_token)

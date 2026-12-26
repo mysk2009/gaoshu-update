@@ -152,6 +152,51 @@ def _validate_questions(questions):
     for index, source in enumerate(questions):
         if not isinstance(source, dict):
             raise ValueError("questions[%d] 不是对象" % index)
+        source_keys = set(source)
+        compact_keys = {"id", "answer", "solution"}
+        is_compact = source_keys <= compact_keys
+        if is_compact:
+            missing = sorted(compact_keys - source_keys)
+            if missing:
+                raise ValueError(
+                    "questions[%d] 缺少字段：%s"
+                    % (index, ", ".join(missing))
+                )
+            qid = str(source.get("id") or "").strip()
+            if not qid:
+                raise ValueError("questions[%d].id 为空" % index)
+            if qid in seen:
+                raise ValueError("questions 包含重复 id：%s" % qid)
+            seen.add(qid)
+            answer = source.get("answer")
+            if answer is None:
+                answer = ""
+            if not isinstance(answer, str):
+                raise ValueError("%s.answer 必须是字符串" % qid)
+            normalized.append(
+                {
+                    "id": qid,
+                    "answer": answer,
+                    "solution": _json_column(
+                        source.get("solution"),
+                        qid + ".solution",
+                    ),
+                    "_compact_patch": True,
+                }
+            )
+            continue
+        partial_known = source_keys & set(QUESTION_FIELDS)
+        if partial_known and not set(QUESTION_FIELDS).issubset(source_keys):
+            excess = sorted(source_keys - set(QUESTION_FIELDS))
+            detail = (
+                "；额外字段：%s" % ", ".join(excess)
+                if excess
+                else ""
+            )
+            raise ValueError(
+                "questions[%d] 是半完整对象，只允许完整 question 或仅含 "
+                "id/answer/solution 的紧凑更新%s" % (index, detail)
+            )
         missing = [
             field for field in QUESTION_FIELDS
             if field not in source
@@ -337,7 +382,10 @@ def _load_payload(path):
     if not isinstance(payload, dict):
         raise ValueError("数据迁移文件根节点必须是对象")
     questions = _validate_questions(payload.get("questions"))
-    exam_meta = _validate_exam_meta(payload.get("exam_meta"))
+    raw_exam_meta = payload.get("exam_meta")
+    exam_meta = _validate_exam_meta(
+        {} if raw_exam_meta is None else raw_exam_meta
+    )
     ext_kp_map = _validate_ext_kp_map(payload.get("ext_kp_map"))
     knowledge_points = _validate_knowledge_points(payload.get("knowledge_points"))
     return (
@@ -430,6 +478,21 @@ def _apply_one_data_update(db_path, path, force=False):
             inserted = 0
             upserted = 0
             for item in questions:
+                if item.get("_compact_patch"):
+                    cursor = connection.execute(
+                        "UPDATE questions SET answer=?, solution=? WHERE id=?",
+                        (
+                            item["answer"],
+                            item["solution"],
+                            item["id"],
+                        ),
+                    )
+                    if cursor.rowcount != 1:
+                        raise ValueError(
+                            "紧凑更新目标题不存在：%s" % item["id"]
+                        )
+                    upserted += 1
+                    continue
                 exists = connection.execute(
                     "SELECT 1 FROM questions WHERE id=? LIMIT 1",
                     (item["id"],),
